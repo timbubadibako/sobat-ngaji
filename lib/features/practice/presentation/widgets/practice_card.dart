@@ -14,6 +14,9 @@ class PracticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLetterDrill = item.tags.any(
+      (tag) => tag.toLowerCase() == 'letters',
+    );
 
     return AppCard(
       onTap: onTap,
@@ -30,13 +33,22 @@ class PracticeCard extends StatelessWidget {
               color: AppColors.aqua.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
-            child: Text(
-              '${item.surahNumber}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: AppColors.teal,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
+            child: isLetterDrill
+                ? Text(
+                    item.arabicName.isEmpty ? 'ح' : item.arabicName,
+                    textDirection: TextDirection.rtl,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  )
+                : Text(
+                    '${item.surahNumber}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -55,16 +67,17 @@ class PracticeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            item.arabicName,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(
-              fontSize: 22,
-              height: 34 / 22,
-              color: AppColors.ink,
-              fontWeight: FontWeight.w600,
+          if (!isLetterDrill)
+            Text(
+              item.arabicName,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                fontSize: 22,
+                height: 34 / 22,
+                color: AppColors.ink,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
         ],
       ),
     );

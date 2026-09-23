@@ -1,32 +1,89 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/recording/domain/entities/recording_state.dart';
+import '../features/recording/presentation/controllers/recording_controller.dart';
 import 'theme.dart';
 
-class AppShell extends StatelessWidget {
+const _navBarColor = AppColors.navy;
+const _navActiveColor = AppColors.aqua;
+const _navMutedColor = AppColors.line;
+const _navCenterStart = AppColors.cyan;
+const _navCenterEnd = AppColors.aqua;
+
+class AppShell extends ConsumerWidget {
   const AppShell({required this.child, super.key});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final selectedIndex = _selectedIndex(context);
 
     return Scaffold(
-      body: _SwipeTabBody(
-        selectedIndex: selectedIndex,
-        onSelected: (index) => context.go(_routes[index]),
-        child: child,
-      ),
-      extendBody: true,
-      bottomNavigationBar: SizedBox(
-        height: 104,
-        child: _FloatingPillNav(
-          selectedIndex: selectedIndex,
-          onSelected: (index) => context.go(_routes[index]),
-        ),
+      backgroundColor: AppColors.surface,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _SwipeTabBody(
+              selectedIndex: selectedIndex,
+              onSelected: (index) => _selectRoute(context, ref, index),
+              child: child,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _FloatingPillNav(
+              selectedIndex: selectedIndex,
+              onSelected: (index) => _selectRoute(context, ref, index),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Future<void> _selectRoute(
+    BuildContext context,
+    WidgetRef ref,
+    int index,
+  ) async {
+    final recording = ref.read(recordingControllerProvider);
+    if (recording.status == RecordingStatus.uploading ||
+        recording.status == RecordingStatus.processing) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tunggu sampai pemrosesan bacaan selesai.'),
+        ),
+      );
+      return;
+    }
+    if (recording.status == RecordingStatus.recording ||
+        recording.status == RecordingStatus.paused) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Batalkan rekaman?'),
+          content: const Text('Rekaman saat ini akan dihapus.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Lanjut merekam'),
+            ),
+            FilledButton.tonal(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Batalkan rekaman'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      await ref.read(recordingControllerProvider.notifier).cancel();
+    }
+    if (context.mounted) context.go(_routes[index]);
   }
 
   int _selectedIndex(BuildContext context) {
@@ -147,51 +204,137 @@ class _FloatingPillNav extends StatelessWidget {
         AppSpacing.sm,
         0,
         AppSpacing.sm,
-        AppSpacing.xs,
+        AppSpacing.sm,
       ),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 430),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.navy.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(color: AppColors.cyan.withValues(alpha: 0.18)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.ink.withValues(alpha: 0.26),
-                  blurRadius: 34,
-                  offset: const Offset(0, 18),
+          child: SizedBox(
+            height: 86,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomCenter,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: PhysicalShape(
+                    key: const ValueKey('floating-nav-shape'),
+                    clipper: const _NavBarNotchClipper(),
+                    color: _navBarColor,
+                    elevation: 12,
+                    shadowColor: AppColors.ink,
+                    clipBehavior: Clip.antiAlias,
+                    child: const SizedBox(height: 64),
+                  ),
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xs,
-                AppSpacing.xs,
-                AppSpacing.xs,
-                AppSpacing.xs,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (var index = 0; index < _items.length; index++)
-                    Expanded(
-                      child: _AnimatedPillNavItem(
-                        item: _items[index],
-                        selected: selectedIndex == index,
-                        onTap: () => onSelected(index),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                    ),
+                    child: SizedBox(
+                      height: 64,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          for (var index = 0; index < _items.length; index++)
+                            Expanded(
+                              child: _AnimatedPillNavItem(
+                                item: _items[index],
+                                selected: selectedIndex == index,
+                                onTap: () => onSelected(index),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _NavBarNotchClipper extends CustomClipper<Path> {
+  const _NavBarNotchClipper();
+
+  @override
+  Path getClip(Size size) {
+    const cornerRadius = 32.0;
+    const notchRadius = 33.0;
+    const shoulderStart = 50.0;
+    const joinX = 28.5788;
+    const joinY = 16.5;
+    const transitionControlX = 4.0;
+    const transitionControlY = 6.9282;
+    const arcControlX = 5.8949;
+    const arcControlY = 10.2102;
+    const bottomControlX = 11.7898;
+    final centerX = size.width / 2;
+
+    return Path()
+      ..moveTo(cornerRadius, 0)
+      ..lineTo(centerX - shoulderStart, 0)
+      ..cubicTo(
+        centerX - 40,
+        0,
+        centerX - joinX - transitionControlX,
+        joinY - transitionControlY,
+        centerX - joinX,
+        joinY,
+      )
+      ..cubicTo(
+        centerX - joinX + arcControlX,
+        joinY + arcControlY,
+        centerX - bottomControlX,
+        notchRadius,
+        centerX,
+        notchRadius,
+      )
+      ..cubicTo(
+        centerX + bottomControlX,
+        notchRadius,
+        centerX + joinX - arcControlX,
+        joinY + arcControlY,
+        centerX + joinX,
+        joinY,
+      )
+      ..cubicTo(
+        centerX + joinX + transitionControlX,
+        joinY - transitionControlY,
+        centerX + 40,
+        0,
+        centerX + shoulderStart,
+        0,
+      )
+      ..lineTo(size.width - cornerRadius, 0)
+      ..quadraticBezierTo(size.width, 0, size.width, cornerRadius)
+      ..lineTo(size.width, size.height - cornerRadius)
+      ..quadraticBezierTo(
+        size.width,
+        size.height,
+        size.width - cornerRadius,
+        size.height,
+      )
+      ..lineTo(cornerRadius, size.height)
+      ..quadraticBezierTo(0, size.height, 0, size.height - cornerRadius)
+      ..lineTo(0, cornerRadius)
+      ..quadraticBezierTo(0, 0, cornerRadius, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_NavBarNotchClipper oldClipper) => false;
 }
 
 class _AnimatedPillNavItem extends StatelessWidget {
@@ -212,7 +355,7 @@ class _AnimatedPillNavItem extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
-    final color = selected ? AppColors.surfaceElevated : AppColors.muted;
+    final color = selected ? _navActiveColor : _navMutedColor;
 
     return Semantics(
       button: true,
@@ -231,7 +374,7 @@ class _AnimatedPillNavItem extends StatelessWidget {
               children: [
                 Icon(
                   selected ? item.selectedIcon : item.icon,
-                  size: 20,
+                  size: 19,
                   color: color,
                 ),
                 const SizedBox(height: 3),
@@ -243,7 +386,7 @@ class _AnimatedPillNavItem extends StatelessWidget {
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: color,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-                    fontSize: 10.5,
+                    fontSize: 9.5,
                     height: 1.1,
                   ),
                 ),
@@ -283,50 +426,59 @@ class _CenterNavItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           child: SizedBox(
-            height: 76,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
+            height: 64,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
               children: [
-                AnimatedContainer(
-                  duration: duration,
-                  curve: Curves.easeInOutCubic,
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF7C4DFF), AppColors.aqua],
-                    ),
-                    border: Border.all(
-                      color: AppColors.surfaceElevated,
-                      width: selected ? 4 : 3,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.aqua.withValues(alpha: 0.36),
-                        blurRadius: selected ? 24 : 18,
-                        offset: const Offset(0, 10),
+                Positioned(
+                  top: -29,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: Curves.easeInOutCubic,
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [_navCenterStart, _navCenterEnd],
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    color: AppColors.surfaceElevated,
-                    size: 25,
+                      border: Border.all(
+                        color: AppColors.surfaceElevated,
+                        width: 3,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.aqua.withValues(alpha: 0.32),
+                          blurRadius: selected ? 20 : 15,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      selected ? item.selectedIcon : item.icon,
+                      color: AppColors.ink,
+                      size: 25,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: selected ? AppColors.aqua : AppColors.muted,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 10.5,
-                    height: 1.05,
+                Positioned(
+                  bottom: 16,
+                  left: 0,
+                  right: 0,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: selected ? _navActiveColor : _navMutedColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 9.5,
+                      height: 1.05,
+                    ),
                   ),
                 ),
               ],

@@ -1,0 +1,199 @@
+[
+  {
+    "name": "exact",
+    "target": "بِسْمِ",
+    "prediction": "بِسْمِ",
+    "expected": {
+      "target_clean": "بِسْمِ",
+      "prediction_clean": "بِسْمِ",
+      "self_corrections": [],
+      "edit_count": 0,
+      "cer": 0.0,
+      "similarity": 100.0,
+      "exact_match": true,
+      "differences": [],
+      "tajwid_feedback": []
+    }
+  },
+  {
+    "name": "makhraj",
+    "target": "حَ",
+    "prediction": "هَ",
+    "expected": {
+      "target_clean": "حَ",
+      "prediction_clean": "هَ",
+      "self_corrections": [],
+      "edit_count": 1,
+      "cer": 0.5,
+      "similarity": 50.0,
+      "exact_match": false,
+      "differences": [
+        {
+          "type": "replace",
+          "target": "ح",
+          "detected": "ه",
+          "target_index": 0,
+          "prediction_index": 0
+        }
+      ],
+      "tajwid_feedback": [
+        {
+          "category": "makhraj",
+          "status": "warning",
+          "target": "ح",
+          "detected": "ه",
+          "message": "Perhatikan makhraj huruf ح. Bunyi terdeteksi seperti ه."
+        }
+      ]
+    }
+  },
+  {
+    "name": "mad_too_short",
+    "target": "قَا",
+    "prediction": "قَ",
+    "expected": {
+      "target_clean": "قَا",
+      "prediction_clean": "قَ",
+      "self_corrections": [],
+      "edit_count": 1,
+      "cer": 0.333333,
+      "similarity": 66.67,
+      "exact_match": false,
+      "differences": [
+        {
+          "type": "delete",
+          "target": "ا",
+          "detected": "",
+          "target_index": 2,
+          "prediction_index": 2
+        }
+      ],
+      "tajwid_feedback": [
+        {
+          "category": "mad",
+          "status": "too_short",
+          "target": "ا",
+          "detected": "",
+          "message": "Bacaan mad terdeteksi terlalu pendek."
+        }
+      ]
+    }
+  },
+  {
+    "name": "mad_too_long",
+    "target": "قَ",
+    "prediction": "قَا",
+    "expected": {
+      "target_clean": "قَ",
+      "prediction_clean": "قَ",
+      "self_corrections": [
+        {
+          "type": "inline_superseded",
+          "detected": "ا",
+          "selected": "قَ",
+          "note": "Bagian pengulangan awal diabaikan karena bacaan setelahnya lebih cocok dengan target."
+        }
+      ],
+      "edit_count": 0,
+      "cer": 0.0,
+      "similarity": 100.0,
+      "exact_match": true,
+      "differences": [],
+      "tajwid_feedback": []
+    }
+  },
+  {
+    "name": "ghunnah_short",
+    "target": "مّن",
+    "prediction": "ن",
+    "expected": {
+      "target_clean": "مّن",
+      "prediction_clean": "ن",
+      "self_corrections": [],
+      "edit_count": 2,
+      "cer": 0.666667,
+      "similarity": 33.33,
+      "exact_match": false,
+      "differences": [
+        {
+          "type": "delete",
+          "target": "مّ",
+          "detected": "",
+          "target_index": 0,
+          "prediction_index": 0
+        }
+      ],
+      "tajwid_feedback": [
+        {
+          "category": "missing",
+          "status": "warning",
+          "target": "مّ",
+          "detected": "",
+          "message": "Bunyi مّ tidak terdeteksi."
+        }
+      ]
+    }
+  },
+  {
+    "name": "retry_corrects",
+    "target": "بسم",
+    "prediction": "بشمبسم",
+    "expected": {
+      "target_clean": "بسم",
+      "prediction_clean": "بسم",
+      "self_corrections": [
+        {
+          "type": "prefix_superseded",
+          "detected": "بشم",
+          "selected": "بسم",
+          "note": "Bacaan awal diabaikan karena ada pengulangan yang lebih cocok."
+        }
+      ],
+      "edit_count": 0,
+      "cer": 0.0,
+      "similarity": 100.0,
+      "exact_match": true,
+      "differences": [],
+      "tajwid_feedback": []
+    }
+  },
+  {
+    "name": "retry_latest_worse",
+    "target": "بسم",
+    "prediction": "بسمبشم",
+    "expected": {
+      "target_clean": "بسم",
+      "prediction_clean": "بشم",
+      "self_corrections": [
+        {
+          "type": "inline_superseded",
+          "detected": "بسم",
+          "selected": "بشم",
+          "note": "Bagian pengulangan awal diabaikan karena bacaan setelahnya lebih cocok dengan target."
+        }
+      ],
+      "edit_count": 1,
+      "cer": 0.333333,
+      "similarity": 66.67,
+      "exact_match": false,
+      "differences": [
+        {
+          "type": "replace",
+          "target": "س",
+          "detected": "ش",
+          "target_index": 1,
+          "prediction_index": 1
+        }
+      ],
+      "tajwid_feedback": [
+        {
+          "category": "makhraj",
+          "status": "warning",
+          "target": "س",
+          "detected": "ش",
+          "message": "Perhatikan makhraj huruf س. Bunyi terdeteksi seperti ش."
+        }
+      ]
+    }
+  }
+]

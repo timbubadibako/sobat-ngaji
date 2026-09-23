@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../../shared/widgets/smooth_content_transition.dart';
+import '../../../home/domain/entities/home_summary.dart';
+import '../../../home/presentation/controllers/home_controller.dart';
 import '../controllers/practice_controller.dart';
 import '../widgets/practice_card.dart';
 import '../widgets/practice_filter_chip.dart';
 import '../widgets/practice_search_bar.dart';
-import '../widgets/step_progress.dart';
 
 /// Practice list screen for curated ayah and phrase materials.
 class PracticeScreen extends ConsumerWidget {
@@ -21,15 +23,17 @@ class PracticeScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: state.when(
-          loading: () =>
-              const LoadingState(message: 'Memuat materi latihan...'),
-          error: (error, _) => ErrorStateView(
-            error: error,
-            onRetry: () =>
-                ref.read(practiceControllerProvider.notifier).refresh(),
+        child: SmoothContentTransition(
+          child: state.when(
+            loading: () =>
+                const LoadingState(message: 'Memuat materi latihan...'),
+            error: (error, _) => ErrorStateView(
+              error: error,
+              onRetry: () =>
+                  ref.read(practiceControllerProvider.notifier).refresh(),
+            ),
+            data: (practiceState) => _PracticeContent(state: practiceState),
           ),
-          data: (practiceState) => _PracticeContent(state: practiceState),
         ),
       ),
     );
@@ -44,65 +48,69 @@ class _PracticeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final visibleItems = state.visibleItems;
+    final recommendation = ref
+        .watch(homeControllerProvider)
+        .valueOrNull
+        ?.recommendation;
 
-    return RefreshIndicator(
-      onRefresh: () => ref.read(practiceControllerProvider.notifier).refresh(),
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          const _PracticeHeader(),
-          const SizedBox(height: AppSpacing.md),
-          PracticeSearchBar(
-            onChanged: ref.read(practiceControllerProvider.notifier).search,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: PracticeFilter.values.map((filter) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: PracticeFilterChip(
-                    label: filter.label,
-                    selected: state.filter == filter,
-                    onSelected: () => ref
-                        .read(practiceControllerProvider.notifier)
-                        .setFilter(filter),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const _PracticeAiRecommendation(),
-          const SizedBox(height: AppSpacing.md),
-          SectionHeader(
-            title: 'Frasa kurasi',
-            actionLabel: '${visibleItems.length} butir',
-            onAction: () {},
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const SectionHeader(title: 'Progres latihan'),
-          const SizedBox(height: AppSpacing.xs),
-          const StepProgress(currentStep: 1, totalSteps: 4),
-          const SizedBox(height: AppSpacing.xs),
-          if (visibleItems.isEmpty)
-            const EmptyState(
-              title: 'Materi tidak ditemukan',
-              message: 'Coba kata kunci atau filter lain.',
-            )
-          else
-            ...visibleItems.map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: PracticeCard(
-                  item: item,
-                  onTap: () => context.go('/practice/${item.id}'),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.navClearance,
+      ),
+      children: [
+        const _PracticeHeader(),
+        const SizedBox(height: AppSpacing.md),
+        PracticeSearchBar(
+          onChanged: ref.read(practiceControllerProvider.notifier).search,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: PracticeFilter.values.map((filter) {
+              return Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: PracticeFilterChip(
+                  label: filter.label,
+                  selected: state.filter == filter,
+                  onSelected: () => ref
+                      .read(practiceControllerProvider.notifier)
+                      .setFilter(filter),
                 ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (recommendation != null) ...[
+          _PracticeAiRecommendation(recommendation: recommendation),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        SectionHeader(
+          title: 'Frasa kurasi',
+          actionLabel: '${visibleItems.length} butir',
+          onAction: () {},
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (visibleItems.isEmpty)
+          const EmptyState(
+            title: 'Materi tidak ditemukan',
+            message: 'Coba kata kunci atau filter lain.',
+          )
+        else
+          ...visibleItems.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: PracticeCard(
+                item: item,
+                onTap: () => context.go('/practice/${item.id}'),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -148,7 +156,9 @@ class _PracticeHeader extends StatelessWidget {
 }
 
 class _PracticeAiRecommendation extends StatelessWidget {
-  const _PracticeAiRecommendation();
+  const _PracticeAiRecommendation({required this.recommendation});
+
+  final AiRecommendation recommendation;
 
   @override
   Widget build(BuildContext context) {
@@ -197,14 +207,14 @@ class _PracticeAiRecommendation extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Mulai dari Ad-Dhuha.',
+                  recommendation.title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Frasa ini cocok untuk fokus huruf ض dan tempo pendek sebelum latihan yang lebih panjang.',
+                  recommendation.reason,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.muted,
                     height: 1.45,

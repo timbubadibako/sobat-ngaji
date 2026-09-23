@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,9 +13,21 @@ import '../features/profile/profile.dart';
 import '../features/recording/recording.dart';
 import 'app_shell.dart';
 import '../core/config/app_config.dart';
+import 'theme.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshListenable = ref.watch(_authRouteRefreshProvider);
+
+  void prepareHome(AsyncValue<AuthSession?> authState) {
+    if (AppConfig.authBypassEnabled || authState.valueOrNull != null) {
+      ref.read(homeControllerProvider.future);
+    }
+  }
+
+  prepareHome(ref.read(authControllerProvider));
+  ref.listen<AsyncValue<AuthSession?>>(authControllerProvider, (_, next) {
+    prepareHome(next);
+  });
 
   return GoRouter(
     initialLocation: '/splash',
@@ -26,6 +37,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final location = state.uri.path;
       final isAuthRoute = location == '/login' || location == '/signup';
       final isSplashRoute = location == '/splash';
+
+      if (isSplashRoute && !AppConfig.splashBypassEnabled) {
+        return null;
+      }
 
       if (AppConfig.authBypassEnabled) {
         return isSplashRoute || isAuthRoute ? '/home' : null;
@@ -52,64 +67,120 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/splash',
-        builder: (context, state) => const SplashScreen(),
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const SplashScreen()),
       ),
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/login',
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const LoginScreen()),
+      ),
       GoRoute(
         path: '/signup',
-        builder: (context, state) => const SignupScreen(),
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const SignupScreen()),
       ),
       ShellRoute(
-        builder: (context, state, child) => AppShell(child: child),
+        pageBuilder: (context, state, child) => NoTransitionPage(
+          key: state.pageKey,
+          child: AppShell(child: child),
+        ),
         routes: [
           GoRoute(
             path: '/home',
-            builder: (context, state) => const HomeScreen(),
+            pageBuilder: (context, state) =>
+                NoTransitionPage(key: state.pageKey, child: const HomeScreen()),
           ),
           GoRoute(
             path: '/mushaf',
-            builder: (context, state) => const MushafScreen(),
+            pageBuilder: (context, state) =>
+                _smoothPage(state: state, child: const MushafScreen()),
           ),
           GoRoute(
             path: '/practice',
-            builder: (context, state) => const PracticeScreen(),
+            pageBuilder: (context, state) =>
+                _smoothPage(state: state, child: const PracticeScreen()),
             routes: [
               GoRoute(
                 path: ':practiceId',
-                builder: (context, state) {
+                pageBuilder: (context, state) {
                   final practiceId = state.pathParameters['practiceId']!;
-                  return PracticeDetailScreen(practiceId: practiceId);
+                  return _smoothPage(
+                    state: state,
+                    child: PracticeDetailScreen(practiceId: practiceId),
+                  );
                 },
               ),
             ],
           ),
           GoRoute(
             path: '/recording/:practiceId',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final practiceId = state.pathParameters['practiceId']!;
-              return RecordingScreen(practiceId: practiceId);
+              return _smoothPage(
+                state: state,
+                child: RecordingScreen(practiceId: practiceId),
+              );
             },
           ),
           GoRoute(
-            path: '/evaluation/:practiceId',
-            builder: (context, state) {
-              final practiceId = state.pathParameters['practiceId']!;
-              return EvaluationResultScreen(practiceId: practiceId);
+            path: '/evaluation/:resultId',
+            pageBuilder: (context, state) {
+              final resultId = state.pathParameters['resultId']!;
+              return _smoothPage(
+                state: state,
+                child: EvaluationResultScreen(resultId: resultId),
+              );
             },
           ),
           GoRoute(
             path: '/insight',
-            builder: (context, state) => const InsightScreen(),
+            pageBuilder: (context, state) =>
+                _smoothPage(state: state, child: const InsightScreen()),
           ),
           GoRoute(
             path: '/profile',
-            builder: (context, state) => const ProfileScreen(),
+            pageBuilder: (context, state) =>
+                _smoothPage(state: state, child: const ProfileScreen()),
           ),
         ],
       ),
     ],
   );
 });
+
+CustomTransitionPage<void> _smoothPage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: AppMotion.slow,
+    reverseTransitionDuration: AppMotion.slow,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        return child;
+      }
+
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeOut,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.015),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
 final _authRouteRefreshProvider = Provider<Listenable>((ref) {
   return _AuthRouteRefreshNotifier(ref);

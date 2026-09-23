@@ -6,13 +6,24 @@ import '../../domain/entities/home_summary.dart';
 
 /// Weekly progress card with chart context and compact summary metrics.
 class WeeklySnapshotCard extends StatelessWidget {
-  const WeeklySnapshotCard({required this.snapshot, super.key});
+  const WeeklySnapshotCard({
+    required this.snapshot,
+    required this.trend,
+    required this.errorMessage,
+    super.key,
+  });
 
   final WeeklySnapshot snapshot;
+  final List<int> trend;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
-    final bars = _weeklyBars(snapshot);
+    final bars = _weeklyBars(trend);
+    final hasProgress =
+        errorMessage == null &&
+        bars.isNotEmpty &&
+        trend.any((value) => value > 0);
 
     return AppCard(
       borderColor: AppColors.cyan.withValues(alpha: 0.32),
@@ -21,47 +32,44 @@ class WeeklySnapshotCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            height: 112,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+          if (!hasProgress)
+            const _EmptyWeeklyBars()
+          else
+            SizedBox(
+              height: 112,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final bar in bars)
+                    Expanded(
+                      child: _DayBar(day: bar.day, value: bar.value),
+                    ),
+                ],
+              ),
+            ),
+          if (hasProgress) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
               children: [
-                for (final bar in bars)
-                  Expanded(
-                    child: _DayBar(day: bar.day, value: bar.value),
-                  ),
+                _Metric(label: 'sesi', value: '${snapshot.sessionsDone}'),
+                const SizedBox(width: AppSpacing.xs),
+                _Metric(label: 'target', value: '${snapshot.sessionsTarget}'),
+                const SizedBox(width: AppSpacing.xs),
+                _Metric(label: 'skor', value: '${snapshot.averageMatch}'),
               ],
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              _Metric(label: 'sesi', value: '${snapshot.sessionsDone}'),
-              _Metric(
-                label: 'ayat',
-                value: '${snapshot.sessionsDone * 4 + snapshot.streakDays}',
-              ),
-              _Metric(label: 'skor', value: '${snapshot.averageMatch}'),
-            ],
-          ),
+          ],
         ],
       ),
     );
   }
 
-  List<_WeeklyBar> _weeklyBars(WeeklySnapshot snapshot) {
-    final base = snapshot.sessionsDone.clamp(1, 7);
-    final scoreBoost = (snapshot.averageMatch / 100).clamp(0.0, 1.0);
-
-    return [
-      _WeeklyBar('Sen', 0.52 + (base * 0.02)),
-      const _WeeklyBar('Sel', 0.34),
-      _WeeklyBar('Rab', 0.78 + (scoreBoost * 0.12)),
-      const _WeeklyBar('Kam', 0.42),
-      const _WeeklyBar('Jum', 0.48),
-      const _WeeklyBar('Sab', 0.40),
-      _WeeklyBar('Min', 0.62 + (snapshot.streakDays.clamp(0, 7) * 0.03)),
-    ];
+  List<_WeeklyBar> _weeklyBars(List<int> trend) {
+    const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    return List.generate(
+      trend.length.clamp(0, days.length),
+      (index) => _WeeklyBar(days[index], trend[index] / 100),
+    );
   }
 }
 
@@ -73,14 +81,15 @@ class _WeeklyBar {
 }
 
 class _DayBar extends StatelessWidget {
-  const _DayBar({required this.day, required this.value});
+  const _DayBar({required this.day, required this.value, this.empty = false});
 
   final String day;
   final double value;
+  final bool empty;
 
   @override
   Widget build(BuildContext context) {
-    final clampedValue = value.clamp(0.2, 0.94);
+    final clampedValue = value.clamp(0.04, 1.0);
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -92,11 +101,14 @@ class _DayBar extends StatelessWidget {
             child: Container(
               width: 20,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.cyan, AppColors.teal],
-                ),
+                color: empty ? AppColors.line : null,
+                gradient: empty
+                    ? null
+                    : const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [AppColors.cyan, AppColors.teal],
+                      ),
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
             ),
@@ -105,6 +117,28 @@ class _DayBar extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(day, style: Theme.of(context).textTheme.labelSmall),
       ],
+    );
+  }
+}
+
+class _EmptyWeeklyBars extends StatelessWidget {
+  const _EmptyWeeklyBars();
+
+  @override
+  Widget build(BuildContext context) {
+    const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    return Semantics(
+      label: 'Belum ada progres latihan minggu ini',
+      child: SizedBox(
+        height: 112,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final day in days)
+              Expanded(child: _DayBar(day: day, value: 0.12, empty: true)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -120,18 +154,36 @@ class _Metric extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: AppColors.teal,
-              fontWeight: FontWeight.w800,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 76),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceSoft,
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: AppColors.teal,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
-          Text(label, style: theme.textTheme.labelMedium),
-        ],
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelMedium,
+            ),
+          ],
+        ),
       ),
     );
   }

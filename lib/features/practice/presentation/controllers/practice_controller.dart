@@ -105,3 +105,81 @@ final practiceItemProvider = FutureProvider.family<PracticeItem, String>((
 ) {
   return ref.watch(practiceRepositoryProvider).loadPracticeItem(id);
 });
+
+class PracticeNeighbors {
+  const PracticeNeighbors({this.previous, this.next});
+
+  final PracticeItem? previous;
+  final PracticeItem? next;
+}
+
+final practiceNeighborsProvider = FutureProvider.family<PracticeNeighbors, String>((
+  ref,
+  currentId,
+) async {
+  final items = await ref.watch(practiceRepositoryProvider).loadPracticeItems();
+  final current = items.where((item) => item.id == currentId).firstOrNull;
+  if (current == null) return const PracticeNeighbors();
+  final currentIsLetter = current.tags.contains('letters');
+
+  final siblings = items
+      .where(
+        (item) =>
+            item.surahNumber == current.surahNumber &&
+            item.tags.contains('letters') == currentIsLetter,
+      )
+      .toList()
+    ..sort((left, right) {
+      final byStart = (left.ayahNumberStart ?? 1 << 30).compareTo(
+        right.ayahNumberStart ?? 1 << 30,
+      );
+      return byStart != 0 ? byStart : left.id.compareTo(right.id);
+    });
+  final index = siblings.indexWhere((item) => item.id == currentId);
+  if (index < 0) return const PracticeNeighbors();
+  return PracticeNeighbors(
+    previous: index > 0 ? siblings[index - 1] : null,
+    next: index + 1 < siblings.length ? siblings[index + 1] : null,
+  );
+});
+
+final nextPracticeItemProvider = FutureProvider.family<PracticeItem?, String>((
+  ref,
+  currentId,
+) async {
+  final items = await ref.watch(practiceRepositoryProvider).loadPracticeItems();
+  final currentIndex = items.indexWhere((item) => item.id == currentId);
+  if (currentIndex < 0) return null;
+
+  final current = items[currentIndex];
+  final currentIsLetter = current.tags.contains('letters');
+  final candidates = items
+      .where(
+        (item) =>
+            item.id != current.id &&
+            item.surahNumber == current.surahNumber &&
+            item.tags.contains('letters') == currentIsLetter,
+      )
+      .toList();
+
+  final currentEnd = current.ayahNumberEnd ?? current.ayahNumberStart;
+  if (currentEnd != null) {
+    candidates.sort(
+      (left, right) => (left.ayahNumberStart ?? 1 << 30).compareTo(
+        right.ayahNumberStart ?? 1 << 30,
+      ),
+    );
+    for (final candidate in candidates) {
+      final start = candidate.ayahNumberStart;
+      if (start != null && start > currentEnd) return candidate;
+    }
+  }
+
+  for (var index = currentIndex + 1; index < items.length; index++) {
+    if (items[index].surahNumber == current.surahNumber &&
+        items[index].tags.contains('letters') == currentIsLetter) {
+      return items[index];
+    }
+  }
+  return null;
+});

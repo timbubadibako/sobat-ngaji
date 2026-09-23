@@ -20,8 +20,21 @@ class BackendHomeRemoteDataSource implements HomeRemoteDataSource {
   @override
   Future<HomeSummary> fetchHomeSummary({String? userName}) async {
     try {
-      final response = await _client.get<Map<String, dynamic>>('/home');
-      return _summaryFromJson(response.data ?? const {});
+      final homeFuture = _client.get<Map<String, dynamic>>('/home');
+      final trendFuture = _fetchWeeklyTrend();
+      final latestPracticeFuture = _fetchLatestPractice();
+
+      final homeResponse = await homeFuture;
+      final trendResult = await trendFuture;
+      final latestPracticeResult = await latestPracticeFuture;
+
+      return _summaryFromJson(
+        homeResponse.data ?? const {},
+        weeklyTrend: trendResult.data,
+        latestPractice: latestPracticeResult.data,
+        weeklyTrendError: trendResult.error,
+        latestPracticeError: latestPracticeResult.error,
+      );
     } on Object catch (error) {
       throw mapDioFailure(
         error,
@@ -31,12 +44,62 @@ class BackendHomeRemoteDataSource implements HomeRemoteDataSource {
     }
   }
 
-  HomeSummary _summaryFromJson(Map<String, dynamic> json) {
+  Future<({List<int> data, String? error})> _fetchWeeklyTrend() async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/insights/weekly',
+        queryParameters: const {'timezone': 'Asia/Jakarta'},
+      );
+      final insight =
+          response.data?['weeklyInsight'] as Map<String, dynamic>? ?? const {};
+      final trend = (insight['trend'] as List<dynamic>? ?? const [])
+          .map((value) {
+            if (value is num) return value;
+            if (value is Map<String, dynamic>) return value['score'] as num?;
+            return null;
+          })
+          .whereType<num>()
+          .map((value) => value.round().clamp(0, 100))
+          .toList(growable: false);
+      return (data: trend, error: null);
+    } on Object {
+      return (
+        data: const <int>[],
+        error: 'Progres mingguan belum berhasil dimuat.',
+      );
+    }
+  }
+
+  Future<({LatestPractice? data, String? error})> _fetchLatestPractice() async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/practice-sessions',
+        queryParameters: const {'status': 'completed', 'limit': 1},
+      );
+      final items = response.data?['items'] as List<dynamic>? ?? const [];
+      final item = items.whereType<Map<String, dynamic>>().firstOrNull;
+      return (
+        data: item == null ? null : _latestPracticeFromJson(item),
+        error: null,
+      );
+    } on Object {
+      return (data: null, error: 'Latihan terakhir belum berhasil dimuat.');
+    }
+  }
+
+  HomeSummary _summaryFromJson(
+    Map<String, dynamic> json, {
+    required List<int> weeklyTrend,
+    required LatestPractice? latestPractice,
+    required String? weeklyTrendError,
+    required String? latestPracticeError,
+  }) {
     final dailyQira = json['dailyQira'] as Map<String, dynamic>? ?? const {};
     final greeting = json['greeting'] as Map<String, dynamic>? ?? const {};
     final weeklySnapshot =
         json['weeklySnapshot'] as Map<String, dynamic>? ?? const {};
-    final continuePractice = json['continuePractice'] as Map<String, dynamic>?;
+    final continuePracticeJson =
+        json['continuePractice'] as Map<String, dynamic>?;
     final recommendation = json['recommendation'] as Map<String, dynamic>?;
 
     return HomeSummary(
@@ -48,6 +111,7 @@ class BackendHomeRemoteDataSource implements HomeRemoteDataSource {
         translation: dailyQira['translation'] as String? ?? '',
         reciter: dailyQira['reciter'] as String? ?? 'Reference reciter',
         estimatedMinutes: dailyQira['estimatedMinutes'] as int? ?? 5,
+        practiceItemId: dailyQira['practiceItemId'] as String?,
       ),
       greeting: AiGreeting(
         headline: greeting['headline'] as String? ?? 'Assalamualaikum.',
@@ -61,14 +125,9 @@ class BackendHomeRemoteDataSource implements HomeRemoteDataSource {
         averageMatch: weeklySnapshot['averageMatch'] as int? ?? 0,
         streakDays: weeklySnapshot['streakDays'] as int? ?? 0,
       ),
-      continuePractice: continuePractice == null
-          ? null
-          : ContinuePractice(
-              practiceId: continuePractice['practiceId'] as String? ?? '',
-              surahName: continuePractice['surahName'] as String? ?? '',
-              ayahLabel: continuePractice['ayahLabel'] as String? ?? '',
-              lastMatch: continuePractice['lastMatch'] as int? ?? 0,
-            ),
+      weeklyTrend: weeklyTrend,
+      continuePractice: _continuePracticeFromJson(continuePracticeJson),
+      latestPractice: latestPractice,
       recommendation: recommendation == null
           ? null
           : AiRecommendation(
@@ -76,6 +135,30 @@ class BackendHomeRemoteDataSource implements HomeRemoteDataSource {
               title: recommendation['title'] as String? ?? '',
               reason: recommendation['reason'] as String? ?? '',
             ),
+      weeklyTrendError: weeklyTrendError,
+      latestPracticeError: latestPracticeError,
+    );
+  }
+
+  ContinuePractice? _continuePracticeFromJson(Map<String, dynamic>? json) {
+    final practiceId = json?['practiceId'] as String?;
+    if (practiceId == null || practiceId.isEmpty) return null;
+    return ContinuePractice(
+      practiceId: practiceId,
+      surahName: json?['surahName'] as String? ?? '',
+      ayahLabel: json?['ayahLabel'] as String? ?? '',
+      lastMatch: json?['lastMatch'] as int? ?? 0,
+    );
+  }
+
+  LatestPractice _latestPracticeFromJson(Map<String, dynamic> json) {
+    return LatestPractice(
+      practiceId: json['practiceItemId'] as String? ?? '',
+      surahName: json['surahName'] as String? ?? '',
+      ayahLabel: json['ayahLabel'] as String? ?? '',
+      matchScore: json['matchScore'] as int?,
+      confidenceLevel: json['confidenceLevel'] as String?,
+      completedAt: json['completedAt'] as String?,
     );
   }
 }

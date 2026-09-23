@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../domain/entities/weekly_insight.dart';
 
 /// Simple weekly trend bars with meaningful score progression.
 class WeeklyTrendChart extends StatelessWidget {
   const WeeklyTrendChart({required this.values, super.key});
 
-  final List<int> values;
+  final List<TrendDay> values;
 
   @override
   Widget build(BuildContext context) {
@@ -21,29 +22,62 @@ class WeeklyTrendChart extends StatelessWidget {
           Text('Tren skor', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
-            height: 120,
+            height: 148,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (final value in values)
+                for (final day in values)
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: FractionallySizedBox(
-                        heightFactor: value / 100,
-                        alignment: Alignment.bottomCenter,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [AppColors.cyan, AppColors.teal],
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.small,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          SizedBox(
+                            height: 20,
+                            child: Text(
+                              day.sessionCount == 0 ? '-' : '${day.score}',
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: day.sessionCount == 0
+                                    ? AppColors.muted
+                                    : AppColors.ink,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final factor = day.sessionCount == 0
+                                    ? 0.04
+                                    : (day.score / 100).clamp(0.08, 1.0);
+                                return Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: constraints.maxHeight * factor,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: day.sessionCount == 0
+                                            ? AppColors.line
+                                            : AppColors.teal,
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.small,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            _weekday(day.date),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -54,4 +88,7 @@ class WeeklyTrendChart extends StatelessWidget {
       ),
     );
   }
+
+  String _weekday(DateTime date) =>
+      const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'][date.weekday - 1];
 }

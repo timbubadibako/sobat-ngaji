@@ -50,31 +50,51 @@ class ScoreCard extends StatelessWidget {
 
 /// Circular score visualization.
 class ScoreRing extends StatelessWidget {
-  const ScoreRing({required this.score, super.key});
+  const ScoreRing({
+    required this.score,
+    this.dimension = 88,
+    this.strokeWidth = 8,
+    super.key,
+  });
 
   final int score;
+  final double dimension;
+  final double strokeWidth;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 104,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CircularProgressIndicator(
-            value: score / 100,
-            strokeWidth: 9,
-            backgroundColor: AppColors.surfaceMuted,
-            valueColor: const AlwaysStoppedAnimation(AppColors.teal),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('$score', style: Theme.of(context).textTheme.headlineMedium),
-              Text('kecocokan', style: Theme.of(context).textTheme.labelMedium),
-            ],
-          ),
-        ],
+    final safeScore = score.clamp(0, 100);
+    return Semantics(
+      label: 'Kecocokan $safeScore persen',
+      child: SizedBox(
+        width: dimension,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: dimension,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: safeScore / 100,
+                    strokeWidth: strokeWidth,
+                    backgroundColor: AppColors.surfaceMuted,
+                    valueColor: const AlwaysStoppedAnimation(AppColors.teal),
+                  ),
+                  Text(
+                    '$safeScore',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text('Kecocokan', style: Theme.of(context).textTheme.labelSmall),
+          ],
+        ),
       ),
     );
   }

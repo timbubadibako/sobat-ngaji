@@ -19,9 +19,9 @@ class DailyQiraHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    const progressPercent = 57;
-    const progress = progressPercent / 100;
+    final activeItem = continuePractice;
+    final hasContinue = activeItem != null;
+    final score = activeItem?.lastMatch.clamp(0, 100);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -70,7 +70,7 @@ class DailyQiraHero extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Text(
-                    'CONTINUE LEARNING',
+                    hasContinue ? 'CONTINUE LEARNING' : 'DAILY QIRA',
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: AppColors.aqua,
                       fontWeight: FontWeight.w800,
@@ -81,67 +81,75 @@ class DailyQiraHero extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                dailyQira.surahName,
+                activeItem?.surahName ?? dailyQira.surahName,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: AppColors.surfaceElevated,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
-                dailyQira.ayahLabel,
+                activeItem?.ayahLabel ?? dailyQira.ayahLabel,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppColors.surfaceElevated.withValues(alpha: 0.72),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                dailyQira.arabicText,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontSize: 30,
-                  height: 44 / 30,
-                  color: AppColors.surfaceElevated,
-                  fontWeight: FontWeight.w600,
+              if (!hasContinue) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  dailyQira.arabicText,
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    height: 44 / 30,
+                    color: AppColors.surfaceElevated,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 10,
-                  backgroundColor: AppColors.surfaceElevated.withValues(
-                    alpha: 0.14,
+              ],
+              if (score != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    value: score / 100,
+                    minHeight: 10,
+                    backgroundColor: AppColors.surfaceElevated.withValues(
+                      alpha: 0.14,
+                    ),
+                    valueColor: const AlwaysStoppedAnimation(AppColors.aqua),
                   ),
-                  valueColor: const AlwaysStoppedAnimation(AppColors.aqua),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Text(
-                    'Terakhir latihan: Hari ini',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.surfaceElevated.withValues(alpha: 0.72),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    Text(
+                      'Skor latihan terakhir',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: AppColors.surfaceElevated.withValues(
+                          alpha: 0.72,
+                        ),
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '$progressPercent%',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.aqua,
-                      fontWeight: FontWeight.w800,
+                    const Spacer(),
+                    Text(
+                      '$score%',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: AppColors.aqua,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      'Lanjutkan dari titik terakhir, lalu rekam bacaan untuk evaluasi awal.',
+                      hasContinue
+                          ? 'Lanjutkan dari latihan terakhir dan rekam bacaanmu.'
+                          : 'Belum ada latihan sebelumnya. Mulai dari Daily Qira hari ini.',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: AppColors.surfaceElevated.withValues(
                           alpha: 0.72,
@@ -157,7 +165,7 @@ class DailyQiraHero extends StatelessWidget {
                       foregroundColor: AppColors.ink,
                     ),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Lanjutkan'),
+                    label: Text(hasContinue ? 'Lanjutkan' : 'Mulai'),
                   ),
                 ],
               ),

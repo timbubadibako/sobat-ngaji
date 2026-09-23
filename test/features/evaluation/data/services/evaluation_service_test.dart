@@ -13,4 +13,29 @@ void main() {
     expect(result.highlights.first.status, HighlightStatus.read);
     expect(result.events, contains('evaluation.completed'));
   });
+
+  test('maps backend evaluation payload into informative result', () {
+    final result = evaluationResultFromJson({
+      'resultId': 'result_1',
+      'practiceItemId': 'item_1',
+      'matchScore': 91.6,
+      'confidenceLevel': 'high',
+      'summary': 'Bacaan stabil.',
+      'recommendation': 'Pertahankan tempo.',
+      'highlights': [
+        {
+          'segment': 'الضُّحَىٰ',
+          'status': 'needs_check',
+          'note': 'Periksa pelafalan ض.',
+        },
+      ],
+      'letterInsights': [
+        {'letter': 'ض', 'masteryScore': 72.4, 'mistakeCount': 1},
+      ],
+    });
+
+    expect(result.matchScore, 92);
+    expect(result.highlights.single.status, HighlightStatus.needsCheck);
+    expect(result.letterInsights.single.masteryScore, 72);
+  });
 }

@@ -7,6 +7,7 @@ import '../../../../shared/widgets/aqua_screen_scaffold.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/shimmer_skeleton.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../../shared/widgets/smooth_content_transition.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/achievement_card.dart';
 import '../widgets/learning_summary_card.dart';
@@ -24,28 +25,36 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).valueOrNull?.user;
 
     return AquaScreenScaffold(
-      child: profileState.when(
-        loading: () => const _ProfileSkeleton(),
-        error: (error, _) => ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            ErrorStateView(
-              error: error,
-              onRetry: () =>
-                  ref.read(profileControllerProvider.notifier).refresh(),
+      child: SmoothContentTransition(
+        child: profileState.when(
+          loading: () => const _ProfileSkeleton(),
+          error: (error, _) => ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.navClearance,
             ),
-            const SizedBox(height: AppSpacing.md),
-            LogoutButton(
-              onLogout: () =>
-                  ref.read(authControllerProvider.notifier).logout(),
+            children: [
+              ErrorStateView(
+                error: error,
+                onRetry: () =>
+                    ref.read(profileControllerProvider.notifier).refresh(),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              LogoutButton(
+                onLogout: () =>
+                    ref.read(authControllerProvider.notifier).logout(),
+              ),
+            ],
+          ),
+          data: (profile) => ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.navClearance,
             ),
-          ],
-        ),
-        data: (profile) => RefreshIndicator(
-          onRefresh: () =>
-              ref.read(profileControllerProvider.notifier).refresh(),
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               Text(
                 'Profile',
@@ -94,7 +103,7 @@ class _ProfileSkeleton extends StatelessWidget {
           AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
-          128,
+          AppSpacing.navClearance,
         ),
         children: const [
           SkeletonBox(width: 116, height: 30, radius: AppRadius.medium),

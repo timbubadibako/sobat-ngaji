@@ -18,7 +18,7 @@ class MushafScreen extends StatelessWidget {
           AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
-          128,
+          AppSpacing.navClearance,
         ),
         children: [
           Row(

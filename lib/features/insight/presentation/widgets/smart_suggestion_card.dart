@@ -3,12 +3,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../domain/entities/weekly_insight.dart';
 
 /// Actionable next-practice suggestion.
 class SmartSuggestionCard extends StatelessWidget {
-  const SmartSuggestionCard({required this.suggestion, super.key});
+  const SmartSuggestionCard({required this.recommendation, super.key});
 
-  final String suggestion;
+  final PracticeRecommendation recommendation;
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +29,50 @@ class SmartSuggestionCard extends StatelessWidget {
             ).textTheme.labelMedium?.copyWith(color: AppColors.aqua),
           ),
           const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              Text(
+                'Latih huruf',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.surfaceElevated,
+                    ),
+              ),
+              if (recommendation.letter.isNotEmpty)
+                Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(AppRadius.small),
+                  ),
+                  child: Text(
+                    recommendation.letter,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              Text(
+                '${recommendation.durationMinutes} menit',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.surfaceElevated,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
           Text(
-            suggestion,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(color: AppColors.surfaceElevated),
+            recommendation.instruction,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.surfaceElevated,
+                ),
           ),
           const SizedBox(height: AppSpacing.sm),
           FilledButton.icon(

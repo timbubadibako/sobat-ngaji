@@ -6,8 +6,10 @@ import '../../../../shared/widgets/aqua_screen_scaffold.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/shimmer_skeleton.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../../shared/widgets/smooth_content_transition.dart';
 import '../controllers/insight_controller.dart';
 import '../widgets/letter_mastery_card.dart';
+import '../widgets/reading_activity_heatmap.dart';
 import '../widgets/smart_suggestion_card.dart';
 import '../widgets/weekly_report_card.dart';
 import '../widgets/weekly_trend_chart.dart';
@@ -21,17 +23,21 @@ class InsightScreen extends ConsumerWidget {
     final state = ref.watch(insightControllerProvider);
 
     return AquaScreenScaffold(
-      child: state.when(
-        loading: () => const _InsightSkeleton(),
-        error: (error, _) => ErrorStateView(
-          error: error,
-          onRetry: () => ref.read(insightControllerProvider.notifier).refresh(),
-        ),
-        data: (insight) => RefreshIndicator(
-          onRefresh: () =>
-              ref.read(insightControllerProvider.notifier).refresh(),
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+      child: SmoothContentTransition(
+        child: state.when(
+          loading: () => const _InsightSkeleton(),
+          error: (error, _) => ErrorStateView(
+            error: error,
+            onRetry: () =>
+                ref.read(insightControllerProvider.notifier).refresh(),
+          ),
+          data: (insight) => ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.navClearance,
+            ),
             children: [
               Text(
                 'Insight',
@@ -43,11 +49,13 @@ class InsightScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.md),
-              SmartSuggestionCard(suggestion: insight.suggestion),
+              SmartSuggestionCard(recommendation: insight.recommendation),
               const SizedBox(height: AppSpacing.md),
               WeeklyReportCard(insight: insight),
               const SizedBox(height: AppSpacing.md),
               WeeklyTrendChart(values: insight.trend),
+              const SizedBox(height: AppSpacing.md),
+              ReadingActivityHeatmap(days: insight.activityDays),
               const SizedBox(height: AppSpacing.md),
               LetterMasteryCard(
                 focusLetter: insight.focusLetter,
@@ -72,7 +80,7 @@ class _InsightSkeleton extends StatelessWidget {
           AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
-          128,
+          AppSpacing.navClearance,
         ),
         children: const [
           SkeletonBox(width: 120, height: 30, radius: AppRadius.medium),

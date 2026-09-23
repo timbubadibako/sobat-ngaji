@@ -25,23 +25,32 @@ class AyahHighlightCard extends StatelessWidget {
             textDirection: TextDirection.rtl,
             alignment: WrapAlignment.end,
             children: result.highlights.map((segment) {
-              return Container(
-                margin: const EdgeInsets.all(3),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: _backgroundColor(segment.status),
-                  borderRadius: BorderRadius.circular(AppRadius.small),
-                  border: Border(
-                    bottom: BorderSide(color: _color(segment.status), width: 3),
+              return Semantics(
+                label:
+                    '${segment.segment}, ${_statusLabel(segment.status)}. ${segment.note}',
+                child: ExcludeSemantics(
+                  child: Container(
+                    margin: const EdgeInsets.all(3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _backgroundColor(segment.status),
+                      borderRadius: BorderRadius.circular(AppRadius.small),
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _color(segment.status),
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      segment.segment,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(fontSize: 30, height: 44 / 30),
+                    ),
                   ),
-                ),
-                child: Text(
-                  segment.segment,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(fontSize: 30, height: 44 / 30),
                 ),
               );
             }).toList(),
@@ -52,6 +61,13 @@ class AyahHighlightCard extends StatelessWidget {
       ),
     );
   }
+
+  String _statusLabel(HighlightStatus status) => switch (status) {
+    HighlightStatus.read => 'terbaca baik',
+    HighlightStatus.current => 'sedang dibaca',
+    HighlightStatus.needsCheck => 'perlu dicek',
+    HighlightStatus.needsRetry => 'perlu diulang',
+  };
 
   Color _color(HighlightStatus status) {
     return switch (status) {

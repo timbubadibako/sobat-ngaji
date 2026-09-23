@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/errors/app_failure.dart';
+import 'shimmer_skeleton.dart';
 
-/// Centered loading indicator used across async feature screens.
+/// Content-shaped fallback used while async screens resolve their data.
 class LoadingState extends StatelessWidget {
   const LoadingState({this.message, super.key});
 
@@ -11,23 +12,82 @@ class LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return ShimmerSkeleton(
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          const SizedBox.square(
-            dimension: 28,
-            child: CircularProgressIndicator(strokeWidth: 2.5),
-          ),
-          if (message != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              message!,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
+          const SkeletonBox(width: 156, height: 30),
+          const SizedBox(height: AppSpacing.xs),
+          if (message != null) const SkeletonBox(width: 220),
+          const SizedBox(height: AppSpacing.md),
+          const SkeletonBox(height: 190, radius: AppRadius.hero),
+          const SizedBox(height: AppSpacing.md),
+          const SkeletonBox(height: 112, radius: AppRadius.card),
+          const SizedBox(height: AppSpacing.md),
+          const SkeletonBox(height: 112, radius: AppRadius.card),
         ],
+      ),
+    );
+  }
+}
+
+/// Compact non-circular progress for async buttons and audio actions.
+class LoadingBars extends StatefulWidget {
+  const LoadingBars({this.color, this.height = 18, this.width = 30, super.key});
+
+  final Color? color;
+  final double height;
+  final double width;
+
+  @override
+  State<LoadingBars> createState() => _LoadingBarsState();
+}
+
+class _LoadingBarsState extends State<LoadingBars>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(duration: AppMotion.slow * 2, vsync: this)
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final color = widget.color ?? Theme.of(context).colorScheme.onPrimary;
+
+    return SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: List.generate(4, (index) {
+            final phase = (_controller.value + index * 0.16) % 1;
+            final wave = reduceMotion
+                ? 0.45
+                : (1 - (phase * 2 - 1).abs()).clamp(0.25, 1.0);
+            return Container(
+              width: 4,
+              height: 5 + (widget.height - 5) * wave,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+            );
+          }),
+        ),
       ),
     );
   }

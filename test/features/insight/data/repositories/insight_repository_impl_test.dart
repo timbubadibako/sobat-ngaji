@@ -11,7 +11,8 @@ void main() {
 
       expect(insight.averageScore, 78);
       expect(insight.focusLetter, 'ض');
-      expect(insight.suggestion, contains('Ad-Dhuha'));
+      expect(insight.recommendation.letter, 'ض');
+      expect(insight.recommendation.durationMinutes, 5);
     },
   );
 }

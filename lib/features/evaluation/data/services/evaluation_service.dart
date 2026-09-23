@@ -24,8 +24,9 @@ class BackendEvaluationService implements EvaluationService {
       final response = await _client.get<Map<String, dynamic>>(
         '/evaluation-results/$resultId',
       );
-      final result = response.data?['result'] as Map<String, dynamic>? ?? {};
-      return _resultFromJson(result);
+      final data = response.data ?? const <String, dynamic>{};
+      final result = data['result'] as Map<String, dynamic>? ?? data;
+      return evaluationResultFromJson(result);
     } on Object catch (error) {
       throw mapDioFailure(
         error,
@@ -35,48 +36,46 @@ class BackendEvaluationService implements EvaluationService {
       );
     }
   }
-
-  EvaluationResult _resultFromJson(Map<String, dynamic> json) {
-    final highlights = json['highlights'] as List<dynamic>? ?? const [];
-    final letterInsights = json['letterInsights'] as List<dynamic>? ?? const [];
-
-    return EvaluationResult(
-      resultId: json['resultId'] as String? ?? '',
-      practiceId: json['practiceItemId'] as String? ?? '',
-      matchScore: json['matchScore'] as int? ?? 0,
-      confidenceLevel: json['confidenceLevel'] as String? ?? 'low',
-      summary: json['summary'] as String? ?? '',
-      recommendation: json['recommendation'] as String? ?? '',
-      highlights: highlights.whereType<Map<String, dynamic>>().map((item) {
-        return HighlightSegment(
-          segment: item['segment'] as String? ?? '',
-          status: _highlightStatus(item['status'] as String?),
-          note: item['note'] as String? ?? '',
-        );
-      }).toList(),
-      letterInsights: letterInsights.whereType<Map<String, dynamic>>().map((
-        item,
-      ) {
-        return LetterInsight(
-          letter: item['letter'] as String? ?? '',
-          masteryScore: item['masteryScore'] as int? ?? 0,
-          mistakeCount: item['mistakeCount'] as int? ?? 0,
-        );
-      }).toList(),
-      events: const [],
-    );
-  }
-
-  HighlightStatus _highlightStatus(String? status) {
-    return switch (status) {
-      'read' => HighlightStatus.read,
-      'current' => HighlightStatus.current,
-      'needs_check' => HighlightStatus.needsCheck,
-      'needs_retry' => HighlightStatus.needsRetry,
-      _ => HighlightStatus.needsCheck,
-    };
-  }
 }
+
+EvaluationResult evaluationResultFromJson(Map<String, dynamic> json) {
+  final highlights = json['highlights'] as List<dynamic>? ?? const [];
+  final letterInsights = json['letterInsights'] as List<dynamic>? ?? const [];
+
+  return EvaluationResult(
+    resultId: json['resultId'] as String? ?? '',
+    practiceId: json['practiceItemId'] as String? ?? '',
+    matchScore: (json['matchScore'] as num?)?.round() ?? 0,
+    confidenceLevel: json['confidenceLevel'] as String? ?? 'low',
+    summary: json['summary'] as String? ?? '',
+    recommendation: json['recommendation'] as String? ?? '',
+    highlights: highlights.whereType<Map<String, dynamic>>().map((item) {
+      return HighlightSegment(
+        segment: item['segment'] as String? ?? '',
+        status: _highlightStatus(item['status'] as String?),
+        note: item['note'] as String? ?? '',
+      );
+    }).toList(),
+    letterInsights: letterInsights.whereType<Map<String, dynamic>>().map((
+      item,
+    ) {
+      return LetterInsight(
+        letter: item['letter'] as String? ?? '',
+        masteryScore: (item['masteryScore'] as num?)?.round() ?? 0,
+        mistakeCount: (item['mistakeCount'] as num?)?.round() ?? 0,
+      );
+    }).toList(),
+    events: const [],
+  );
+}
+
+HighlightStatus _highlightStatus(String? status) => switch (status) {
+  'read' => HighlightStatus.read,
+  'current' => HighlightStatus.current,
+  'needs_check' => HighlightStatus.needsCheck,
+  'needs_retry' => HighlightStatus.needsRetry,
+  _ => HighlightStatus.needsCheck,
+};
 
 /// Mock evaluation service using the final result contract.
 class MockEvaluationService implements EvaluationService {
@@ -127,7 +126,5 @@ class MockEvaluationService implements EvaluationService {
 }
 
 final evaluationServiceProvider = Provider<EvaluationService>((ref) {
-  // TODO(jrilym): Switch to BackendEvaluationService after recording flow
-  // stores backend resultId instead of navigating with practiceId.
-  return const MockEvaluationService();
+  return BackendEvaluationService(ref.watch(apiClientProvider));
 });

@@ -123,6 +123,7 @@ abstract final class AppSpacing {
   static const md = 24.0;
   static const lg = 32.0;
   static const xl = 40.0;
+  static const navClearance = 128.0;
 }
 
 /// App radius tokens.

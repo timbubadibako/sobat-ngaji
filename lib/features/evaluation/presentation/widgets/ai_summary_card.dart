@@ -36,7 +36,7 @@ class AiSummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Recommendation',
+                  'Saran latihan',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppColors.teal,
                     fontWeight: FontWeight.w900,

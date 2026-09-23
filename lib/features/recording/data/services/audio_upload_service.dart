@@ -36,6 +36,7 @@ class AudioUploadService {
     required int sampleRate,
     required int channels,
     required String codec,
+    void Function(double progress)? onProgress,
   }) async {
     try {
       final fileName = filePath.split('/').last;
@@ -51,6 +52,9 @@ class AudioUploadService {
       final response = await _client.post<Map<String, dynamic>>(
         '/practice-sessions/$sessionId/audio',
         data: formData,
+        onSendProgress: (sent, total) {
+          if (total > 0) onProgress?.call(sent / total);
+        },
       );
       final audio = response.data?['audio'] as Map<String, dynamic>? ?? {};
 

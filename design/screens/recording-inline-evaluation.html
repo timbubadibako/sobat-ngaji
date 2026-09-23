@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sobat Ngaji - Inline Evaluation</title>
+  <style>
+    :root {
+      --ink: #0b1220;
+      --navy: #101a2e;
+      --navy-2: #1a2a46;
+      --surface: #f7fafc;
+      --paper: #ffffff;
+      --line: #dbe6ed;
+      --muted: #6b7a8c;
+      --aqua: #32d5c8;
+      --cyan: #53c7f0;
+      --success: #20c997;
+      --success-soft: #ddf8ef;
+      --success-text: #087c5b;
+      --warning: #f5a524;
+      --warning-soft: #fff1cf;
+      --warning-text: #9f6500;
+      --error: #ef476f;
+      --error-soft: #ffe3ea;
+      --error-text: #b42046;
+      --info-soft: #e0f0ff;
+      --shadow: 0 12px 30px rgba(11, 18, 32, .10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #dfe9ee;
+      color: var(--ink);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    button { font: inherit; letter-spacing: 0; }
+    .phone {
+      width: min(100%, 430px);
+      height: 100vh;
+      height: 100svh;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 68px;
+      padding: 16px 18px 10px;
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      background: rgba(247, 250, 252, .96);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 780; }
+    .readiness {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--success-text);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+    main {
+      padding: 16px 16px 190px;
+      display: grid;
+      gap: 12px;
+      height: calc(100vh - 68px);
+      height: calc(100svh - 68px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .verse-panel {
+      background: var(--navy);
+      color: white;
+      border: 1px solid rgba(83, 199, 240, .28);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 12px 24px rgba(16, 26, 46, .18);
+    }
+    .verse-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: rgba(255,255,255,.68);
+      font-size: 12px;
+    }
+    .attempt-pill {
+      border: 1px solid rgba(50, 213, 200, .45);
+      color: var(--aqua);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .arabic {
+      margin: 22px 0 18px;
+      text-align: right;
+      direction: rtl;
+      font-family: "Noto Naskh Arabic", "Amiri", serif;
+      font-size: 34px;
+      line-height: 1.9;
+      font-weight: 700;
+    }
+    .arabic .good { color: var(--success); }
+    .arabic .warn { color: var(--warning); background: rgba(245, 165, 36, .12); }
+    .arabic .bad { color: #ff7896; background: rgba(239, 71, 111, .14); }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: rgba(255,255,255,.65); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .reference-row {
+      min-height: 58px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .play {
+      width: 40px; height: 40px; border-radius: 50%; border: 0;
+      background: var(--navy); color: white; cursor: pointer; font-size: 18px;
+    }
+    .reference-row strong { display: block; font-size: 13px; }
+    .reference-row small { color: var(--muted); font-size: 11px; }
+    .duration { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+
+    .result-strip {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .score {
+      width: 66px; height: 66px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: conic-gradient(var(--warning) 0 82%, var(--line) 82% 100%);
+      position: relative;
+    }
+    .score::after {
+      content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--paper);
+    }
+    .score strong { position: relative; z-index: 1; font-size: 22px; line-height: 1; }
+    .result-copy h2 { margin: 0 0 4px; font-size: 16px; }
+    .result-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+    .correction {
+      background: var(--warning-soft);
+      border-left: 4px solid var(--warning);
+      border-radius: 6px;
+      padding: 12px 12px 12px 14px;
+    }
+    .correction-label { color: var(--warning-text); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .sound-pair { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+    .sound {
+      min-width: 58px; padding: 7px 10px; border-radius: 6px; background: rgba(255,255,255,.72);
+      text-align: center; font-family: "Noto Naskh Arabic", serif; font-size: 23px;
+    }
+    .sound small { display: block; font-family: inherit; font-size: 9px; color: var(--muted); }
+    .arrow { color: var(--warning-text); font-weight: 800; }
+    .correction p { margin: 0; color: #604919; font-size: 12px; line-height: 1.55; }
+
+    .evaluation-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .evaluation-toggle {
+      width: 100%; min-height: 54px; border: 0; background: transparent;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; text-align: left; cursor: pointer; color: var(--ink);
+    }
+    .evaluation-toggle strong { display: block; font-size: 14px; }
+    .evaluation-toggle small { color: var(--muted); font-size: 11px; }
+    .chevron { transition: transform .2s ease; font-size: 18px; }
+    .evaluation-card.open .chevron { transform: rotate(180deg); }
+    .evaluation-body { display: none; border-top: 1px solid var(--line); padding: 14px; }
+    .evaluation-card.open .evaluation-body { display: grid; gap: 12px; }
+    .detail-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; font-size: 12px; }
+    .detail-row span { color: var(--muted); }
+    .word-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .word-cell { padding: 8px 4px; border-radius: 5px; text-align: center; background: var(--success-soft); color: var(--success-text); }
+    .word-cell.bad { background: var(--error-soft); color: var(--error-text); }
+    .word-cell b { font-family: "Noto Naskh Arabic", serif; font-size: 19px; display: block; }
+    .word-cell small { font-size: 9px; }
+
+    .history {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .history button {
+      flex: 0 0 auto; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--paper); color: var(--muted); font-size: 11px;
+    }
+    .history .active { border-color: var(--warning); color: var(--warning-text); background: var(--warning-soft); }
+
+    .record-dock {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      min-height: 166px;
+      padding: 12px 18px max(18px, env(safe-area-inset-bottom));
+      background: rgba(247, 250, 252, .97);
+      border-top: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      z-index: 6;
+    }
+    .hold-button {
+      width: 86px; height: 86px; border: 0; border-radius: 50%;
+      background: var(--navy); color: white; cursor: pointer;
+      display: grid; place-items: center;
+      box-shadow: 0 0 0 8px rgba(50, 213, 200, .12), 0 10px 24px rgba(11,18,32,.2);
+      transition: transform .14s ease, background .14s ease, box-shadow .14s ease;
+      user-select: none; touch-action: none;
+    }
+    .hold-button:active, .hold-button.recording {
+      transform: scale(.94); background: var(--error);
+      box-shadow: 0 0 0 12px rgba(239,71,111,.14);
+    }
+    .mic { font-size: 31px; line-height: 1; }
+    .hold-label { margin: 8px 0 0; text-align: center; font-size: 12px; font-weight: 750; }
+    .hold-sub { margin: 3px 0 0; text-align: center; font-size: 10px; color: var(--muted); }
+
+    .recording-state .result-strip,
+    .recording-state .correction,
+    .recording-state .evaluation-card { opacity: .35; pointer-events: none; }
+    .recording-state .arabic span { color: var(--cyan); background: transparent; }
+
+    @media (min-width: 700px) {
+      body { padding: 28px; }
+      .phone { min-height: 860px; height: 860px; border-radius: 22px; box-shadow: 0 30px 70px rgba(11,18,32,.2); }
+      main { height: calc(860px - 68px); overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+  <section class="phone" id="phone">
+    <header class="topbar">
+      <button class="icon-button" aria-label="Kembali">‹</button>
+      <h1>Latihan bacaan</h1>
+      <div class="readiness"><i class="dot"></i><span id="readyLabel">Siap</span></div>
+    </header>
+
+    <main>
+      <section class="verse-panel">
+        <div class="verse-meta">
+          <span>Al-Fatihah · Ayat 1</span>
+          <span class="attempt-pill" id="attemptPill">Percobaan 1</span>
+        </div>
+        <div class="arabic" aria-label="Teks ayat dengan evaluasi">
+          <span class="good">بِسْمِ</span>
+          <span> </span>
+          <span class="good">ٱللَّهِ</span>
+          <span> </span>
+          <span class="warn">ٱلرَّحْمَـٰنِ</span>
+          <span> </span>
+          <span class="bad">ٱلرَّحِيمِ</span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--success)"></i>Sesuai</span>
+          <span><i style="background:var(--warning)"></i>Perlu ditegaskan</span>
+          <span><i style="background:var(--error)"></i>Perlu diulang</span>
+        </div>
+      </section>
+
+      <section class="reference-row">
+        <button class="play" id="playButton" aria-label="Putar audio referensi">▶</button>
+        <div><strong>Dengar referensi</strong><small>Husary · tempo tartil</small></div>
+        <span class="duration" id="duration">0:05</span>
+      </section>
+
+      <div class="history" aria-label="Riwayat percobaan">
+        <button class="active">Percobaan 1 · 82</button>
+      </div>
+
+      <section class="result-strip">
+        <div class="score" aria-label="Skor kecocokan 82"><strong>82</strong></div>
+        <div class="result-copy">
+          <h2>Bacaan cukup stabil</h2>
+          <p>Dua bagian sudah sesuai. Fokuskan pengulangan pada bunyi ح agar lebih tegas.</p>
+        </div>
+      </section>
+
+      <section class="correction">
+        <div class="correction-label">Koreksi utama</div>
+        <div class="sound-pair">
+          <div class="sound">ه<small>terdengar</small></div>
+          <div class="arrow">→</div>
+          <div class="sound">ح<small>seharusnya</small></div>
+        </div>
+        <p>Tegaskan bunyi <strong>ح</strong> dari tengah tenggorokan agar tidak terdengar ringan seperti <strong>ه</strong>.</p>
+      </section>
+
+      <section class="evaluation-card" id="evaluationCard">
+        <button class="evaluation-toggle" id="evaluationToggle" aria-expanded="false">
+          <span><strong>Evaluation Card</strong><small>Detail bunyi, kata, dan saran latihan</small></span>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="evaluation-body">
+          <div class="detail-row"><span>Kecocokan fonem</span><strong>82%</strong></div>
+          <div class="detail-row"><span>Bagian sesuai</span><strong>2 dari 4</strong></div>
+          <div class="word-grid">
+            <div class="word-cell"><b>بِسْمِ</b><small>Sesuai</small></div>
+            <div class="word-cell"><b>ٱللَّهِ</b><small>Sesuai</small></div>
+            <div class="word-cell bad"><b>ٱلرَّحْمَـٰنِ</b><small>Periksa ح</small></div>
+            <div class="word-cell bad"><b>ٱلرَّحِيمِ</b><small>Ulangi ح</small></div>
+          </div>
+          <div class="correction" style="margin:0">
+            <div class="correction-label">Latihan berikutnya</div>
+            <p>Ucapkan perlahan: <strong>حَ · حِ · حُ</strong>. Pertahankan aliran udara tanpa mengubahnya menjadi ه.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="record-dock">
+      <div>
+        <button class="hold-button" id="holdButton" aria-label="Tekan dan tahan untuk mengulangi bacaan">
+          <span class="mic">●</span>
+        </button>
+        <p class="hold-label" id="holdLabel">Tahan untuk ulangi</p>
+        <p class="hold-sub" id="holdSub">Lepas untuk mengevaluasi</p>
+      </div>
+    </footer>
+  </section>
+
+  <script>
+    const phone = document.querySelector('#phone');
+    const holdButton = document.querySelector('#holdButton');
+    const holdLabel = document.querySelector('#holdLabel');
+    const holdSub = document.querySelector('#holdSub');
+    const readyLabel = document.querySelector('#readyLabel');
+    const attemptPill = document.querySelector('#attemptPill');
+    const history = document.querySelector('.history');
+    const evaluationCard = document.querySelector('#evaluationCard');
+    const evaluationToggle = document.querySelector('#evaluationToggle');
+    const playButton = document.querySelector('#playButton');
+    const duration = document.querySelector('#duration');
+    let attempt = 1;
+    let recording = false;
+    let playing = false;
+    let playTimer;
+
+    evaluationToggle.addEventListener('click', () => {
+      evaluationCard.classList.toggle('open');
+      evaluationToggle.setAttribute('aria-expanded', evaluationCard.classList.contains('open'));
+    });
+
+    function startRecording(event) {
+      event.preventDefault();
+      if (recording) return;
+      recording = true;
+      attempt += 1;
+      phone.classList.add('recording-state');
+      holdButton.classList.add('recording');
+      holdLabel.textContent = 'Sedang merekam';
+      holdSub.textContent = 'Lepas saat selesai membaca';
+      readyLabel.textContent = 'Mendengarkan';
+      attemptPill.textContent = `Percobaan ${attempt}`;
+    }
+
+    function stopRecording(event) {
+      event.preventDefault();
+      if (!recording) return;
+      recording = false;
+      holdButton.classList.remove('recording');
+      holdLabel.textContent = 'Mengevaluasi...';
+      holdSub.textContent = 'Hasil muncul di layar ini';
+      readyLabel.textContent = 'Memproses';
+      setTimeout(() => {
+        phone.classList.remove('recording-state');
+        holdLabel.textContent = 'Tahan untuk ulangi';
+        holdSub.textContent = 'Lepas untuk mengevaluasi';
+        readyLabel.textContent = 'Siap';
+        history.querySelectorAll('button').forEach(button => button.classList.remove('active'));
+        const item = document.createElement('button');
+        item.className = 'active';
+        item.textContent = `Percobaan ${attempt} · 82`;
+        history.appendChild(item);
+        history.scrollLeft = history.scrollWidth;
+      }, 900);
+    }
+
+    holdButton.addEventListener('pointerdown', startRecording);
+    window.addEventListener('pointerup', stopRecording);
+    window.addEventListener('pointercancel', stopRecording);
+
+    playButton.addEventListener('click', () => {
+      playing = !playing;
+      clearInterval(playTimer);
+      playButton.textContent = playing ? 'Ⅱ' : '▶';
+      if (!playing) { duration.textContent = '0:05'; return; }
+      let left = 5;
+      duration.textContent = `0:0${left}`;
+      playTimer = setInterval(() => {
+        left -= 1;
+        duration.textContent = `0:0${Math.max(0, left)}`;
+        if (left <= 0) {
+          clearInterval(playTimer);
+          playing = false;
+          playButton.textContent = '▶';
+          duration.textContent = '0:05';
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

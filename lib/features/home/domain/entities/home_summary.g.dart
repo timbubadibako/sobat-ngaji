@@ -14,6 +14,7 @@ _DailyQira _$DailyQiraFromJson(Map<String, dynamic> json) => _DailyQira(
   translation: json['translation'] as String,
   reciter: json['reciter'] as String,
   estimatedMinutes: (json['estimatedMinutes'] as num).toInt(),
+  practiceItemId: json['practiceItemId'] as String?,
 );
 
 Map<String, dynamic> _$DailyQiraToJson(_DailyQira instance) =>
@@ -25,6 +26,7 @@ Map<String, dynamic> _$DailyQiraToJson(_DailyQira instance) =>
       'translation': instance.translation,
       'reciter': instance.reciter,
       'estimatedMinutes': instance.estimatedMinutes,
+      'practiceItemId': instance.practiceItemId,
     };
 
 _AiGreeting _$AiGreetingFromJson(Map<String, dynamic> json) => _AiGreeting(
@@ -70,6 +72,26 @@ Map<String, dynamic> _$ContinuePracticeToJson(_ContinuePractice instance) =>
       'lastMatch': instance.lastMatch,
     };
 
+_LatestPractice _$LatestPracticeFromJson(Map<String, dynamic> json) =>
+    _LatestPractice(
+      practiceId: json['practiceId'] as String,
+      surahName: json['surahName'] as String,
+      ayahLabel: json['ayahLabel'] as String,
+      matchScore: (json['matchScore'] as num?)?.toInt(),
+      confidenceLevel: json['confidenceLevel'] as String?,
+      completedAt: json['completedAt'] as String?,
+    );
+
+Map<String, dynamic> _$LatestPracticeToJson(_LatestPractice instance) =>
+    <String, dynamic>{
+      'practiceId': instance.practiceId,
+      'surahName': instance.surahName,
+      'ayahLabel': instance.ayahLabel,
+      'matchScore': instance.matchScore,
+      'confidenceLevel': instance.confidenceLevel,
+      'completedAt': instance.completedAt,
+    };
+
 _AiRecommendation _$AiRecommendationFromJson(Map<String, dynamic> json) =>
     _AiRecommendation(
       practiceId: json['practiceId'] as String,
@@ -90,16 +112,26 @@ _HomeSummary _$HomeSummaryFromJson(Map<String, dynamic> json) => _HomeSummary(
   weeklySnapshot: WeeklySnapshot.fromJson(
     json['weeklySnapshot'] as Map<String, dynamic>,
   ),
+  weeklyTrend:
+      (json['weeklyTrend'] as List<dynamic>?)
+          ?.map((e) => (e as num).toInt())
+          .toList() ??
+      const <int>[],
   continuePractice: json['continuePractice'] == null
       ? null
       : ContinuePractice.fromJson(
           json['continuePractice'] as Map<String, dynamic>,
         ),
+  latestPractice: json['latestPractice'] == null
+      ? null
+      : LatestPractice.fromJson(json['latestPractice'] as Map<String, dynamic>),
   recommendation: json['recommendation'] == null
       ? null
       : AiRecommendation.fromJson(
           json['recommendation'] as Map<String, dynamic>,
         ),
+  weeklyTrendError: json['weeklyTrendError'] as String?,
+  latestPracticeError: json['latestPracticeError'] as String?,
 );
 
 Map<String, dynamic> _$HomeSummaryToJson(_HomeSummary instance) =>
@@ -107,6 +139,10 @@ Map<String, dynamic> _$HomeSummaryToJson(_HomeSummary instance) =>
       'dailyQira': instance.dailyQira,
       'greeting': instance.greeting,
       'weeklySnapshot': instance.weeklySnapshot,
+      'weeklyTrend': instance.weeklyTrend,
       'continuePractice': instance.continuePractice,
+      'latestPractice': instance.latestPractice,
       'recommendation': instance.recommendation,
+      'weeklyTrendError': instance.weeklyTrendError,
+      'latestPracticeError': instance.latestPracticeError,
     };

@@ -22,6 +22,7 @@ class BackendPracticeDataSource implements PracticeLocalDataSource {
     try {
       final response = await _client.get<Map<String, dynamic>>(
         '/practice-items',
+        queryParameters: const {'limit': 100},
       );
       final items = response.data?['items'] as List<dynamic>? ?? const [];
       return items
@@ -73,6 +74,8 @@ class BackendPracticeDataSource implements PracticeLocalDataSource {
       isDaily: json['isDaily'] as bool? ?? false,
       latinHint: json['latinHint'] as String?,
       tags: tags.whereType<String>().toList(),
+      ayahNumberStart: json['ayahNumberStart'] as int?,
+      ayahNumberEnd: json['ayahNumberEnd'] as int?,
       segments: segments.whereType<Map<String, dynamic>>().map((segment) {
         return PracticeSegment(
           index: segment['index'] as int? ?? 0,

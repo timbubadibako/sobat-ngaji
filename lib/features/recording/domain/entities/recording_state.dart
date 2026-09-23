@@ -7,6 +7,17 @@ class RecordingState {
     this.practiceId,
     this.startedAt,
     this.message,
+    this.resultId,
+    this.uploadProgress = 0,
+    this.elapsed = Duration.zero,
+    this.amplitude = 0,
+    this.spectrum = const [],
+    this.audioFilePath,
+    this.readiness = RecordingReadiness.connecting,
+    this.alignmentRevision = 0,
+    this.alignment = const [],
+    this.attempts = const [],
+    this.engine = RecordingEngine.cloud,
   });
 
   const RecordingState.idle()
@@ -15,7 +26,18 @@ class RecordingState {
       sessionId = null,
       practiceId = null,
       startedAt = null,
-      message = null;
+      message = null,
+      resultId = null,
+      uploadProgress = 0,
+      elapsed = Duration.zero,
+      amplitude = 0,
+      spectrum = const [],
+      audioFilePath = null,
+      readiness = RecordingReadiness.connecting,
+      alignmentRevision = 0,
+      alignment = const [],
+      attempts = const [],
+      engine = RecordingEngine.cloud;
 
   final RecordingStatus status;
   final List<RecordingEvent> events;
@@ -23,13 +45,20 @@ class RecordingState {
   final String? practiceId;
   final DateTime? startedAt;
   final String? message;
+  final String? resultId;
+  final double uploadProgress;
+  final Duration elapsed;
+  final double amplitude;
+  final List<double> spectrum;
+  final String? audioFilePath;
+  final RecordingReadiness readiness;
+  final int alignmentRevision;
+  final List<AlignmentSegment> alignment;
+  final List<RecordingAttempt> attempts;
+  final RecordingEngine engine;
 
   Duration get duration {
-    final startedAt = this.startedAt;
-    if (startedAt == null || status != RecordingStatus.recording) {
-      return Duration.zero;
-    }
-    return DateTime.now().difference(startedAt);
+    return elapsed;
   }
 
   RecordingState copyWith({
@@ -39,6 +68,19 @@ class RecordingState {
     String? practiceId,
     DateTime? startedAt,
     String? message,
+    String? resultId,
+    double? uploadProgress,
+    Duration? elapsed,
+    double? amplitude,
+    List<double>? spectrum,
+    String? audioFilePath,
+    bool clearAudioFilePath = false,
+    RecordingReadiness? readiness,
+    int? alignmentRevision,
+    List<AlignmentSegment>? alignment,
+    List<RecordingAttempt>? attempts,
+    bool clearResultId = false,
+    RecordingEngine? engine,
   }) {
     return RecordingState(
       status: status ?? this.status,
@@ -47,8 +89,44 @@ class RecordingState {
       practiceId: practiceId ?? this.practiceId,
       startedAt: startedAt ?? this.startedAt,
       message: message ?? this.message,
+      resultId: clearResultId ? null : resultId ?? this.resultId,
+      uploadProgress: uploadProgress ?? this.uploadProgress,
+      elapsed: elapsed ?? this.elapsed,
+      amplitude: amplitude ?? this.amplitude,
+      spectrum: spectrum ?? this.spectrum,
+      audioFilePath: clearAudioFilePath
+          ? null
+          : audioFilePath ?? this.audioFilePath,
+      readiness: readiness ?? this.readiness,
+      alignmentRevision: alignmentRevision ?? this.alignmentRevision,
+      alignment: alignment ?? this.alignment,
+      attempts: attempts ?? this.attempts,
+      engine: engine ?? this.engine,
     );
   }
+}
+
+class RecordingAttempt {
+  const RecordingAttempt({required this.number, required this.resultId});
+
+  final int number;
+  final String resultId;
+}
+
+enum RecordingReadiness { connecting, warmingUp, ready, busy, offline }
+
+enum RecordingEngine { cloud, local }
+
+class AlignmentSegment {
+  const AlignmentSegment({
+    required this.start,
+    required this.end,
+    required this.status,
+  });
+
+  final int start;
+  final int end;
+  final String status;
 }
 
 enum RecordingStatus {
@@ -68,9 +146,33 @@ class RecordingEvent {
     required this.name,
     required this.description,
     required this.receivedAt,
+    this.resultId,
+    this.readiness,
+    this.revision,
+    this.alignment = const [],
+    this.fallbackRequired = false,
   });
 
   final String name;
   final String description;
   final DateTime receivedAt;
+  final String? resultId;
+  final RecordingReadiness? readiness;
+  final int? revision;
+  final List<AlignmentSegment> alignment;
+  final bool fallbackRequired;
+}
+
+class RecordingSession {
+  const RecordingSession({
+    required this.id,
+    required this.practiceId,
+    required this.realtimeUrl,
+    required this.realtimeToken,
+  });
+
+  final String id;
+  final String practiceId;
+  final String realtimeUrl;
+  final String realtimeToken;
 }

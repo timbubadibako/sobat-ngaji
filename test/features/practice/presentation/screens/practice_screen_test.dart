@@ -23,7 +23,7 @@ void main() {
 
     expect(find.text('Latihan'), findsOneWidget);
     expect(find.text('Frasa kurasi'), findsOneWidget);
-    expect(find.text('Progres latihan'), findsOneWidget);
+    expect(find.text('Progres latihan'), findsNothing);
     expect(find.text('Ad-Dhuha'), findsOneWidget);
 
     await tester.drag(find.byType(ListView), const Offset(0, -320));
@@ -51,5 +51,16 @@ void main() {
     expect(find.text('Ad-Dhuha'), findsOneWidget);
     expect(find.text('وَالضُّحَىٰ'), findsOneWidget);
     expect(find.text('Dengar referensi'), findsOneWidget);
+    expect(find.text('Fokus latihan'), findsOneWidget);
+    expect(
+      find.text(
+        'Dengarkan Huruf ض pada audio referensi, lalu tirukan dengan tempo stabil.',
+      ),
+      findsOneWidget,
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -260));
+    await tester.pumpAndSettle();
+    expect(find.text('Lanjut ke rekaman'), findsOneWidget);
+    expect(find.text('Mulai rekam'), findsNothing);
   });
 }

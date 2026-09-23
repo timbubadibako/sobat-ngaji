@@ -14,6 +14,7 @@ abstract class DailyQira with _$DailyQira {
     required String translation,
     required String reciter,
     required int estimatedMinutes,
+    String? practiceItemId,
   }) = _DailyQira;
 
   factory DailyQira.fromJson(Map<String, dynamic> json) =>
@@ -60,6 +61,22 @@ abstract class ContinuePractice with _$ContinuePractice {
       _$ContinuePracticeFromJson(json);
 }
 
+/// Most recent completed practice returned by practice history.
+@freezed
+abstract class LatestPractice with _$LatestPractice {
+  const factory LatestPractice({
+    required String practiceId,
+    required String surahName,
+    required String ayahLabel,
+    int? matchScore,
+    String? confidenceLevel,
+    String? completedAt,
+  }) = _LatestPractice;
+
+  factory LatestPractice.fromJson(Map<String, dynamic> json) =>
+      _$LatestPracticeFromJson(json);
+}
+
 /// AI recommendation preview: what to practice next and why.
 @freezed
 abstract class AiRecommendation with _$AiRecommendation {
@@ -80,8 +97,12 @@ abstract class HomeSummary with _$HomeSummary {
     required DailyQira dailyQira,
     required AiGreeting greeting,
     required WeeklySnapshot weeklySnapshot,
+    @Default(<int>[]) List<int> weeklyTrend,
     ContinuePractice? continuePractice,
+    LatestPractice? latestPractice,
     AiRecommendation? recommendation,
+    String? weeklyTrendError,
+    String? latestPracticeError,
   }) = _HomeSummary;
 
   factory HomeSummary.fromJson(Map<String, dynamic> json) =>

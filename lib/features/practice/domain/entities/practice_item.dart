@@ -16,6 +16,8 @@ class PracticeItem {
     this.latinHint,
     this.tags = const [],
     this.segments = const [],
+    this.ayahNumberStart,
+    this.ayahNumberEnd,
   });
 
   final String id;
@@ -33,6 +35,8 @@ class PracticeItem {
   final String? latinHint;
   final List<String> tags;
   final List<PracticeSegment> segments;
+  final int? ayahNumberStart;
+  final int? ayahNumberEnd;
 }
 
 /// Text segment metadata from backend practice detail.

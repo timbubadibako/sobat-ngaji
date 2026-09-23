@@ -87,7 +87,19 @@ class LetterMasteryBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Text('${item.score}%'),
+        const SizedBox(width: AppSpacing.sm),
+        SizedBox(
+          width: 84,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('${item.score}%', style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(_levelLabel(item.level), style: Theme.of(context).textTheme.labelMedium),
+              if (item.mistakeCount > 0)
+                Text('${item.mistakeCount} keliru', style: Theme.of(context).textTheme.labelMedium),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -97,4 +109,11 @@ class LetterMasteryBar extends StatelessWidget {
     if (score >= 45) return AppColors.warning;
     return AppColors.error;
   }
+
+  String _levelLabel(String level) => switch (level) {
+        'mastered' => 'Dikuasai',
+        'good' => 'Baik',
+        'progressing' => 'Berkembang',
+        _ => 'Perlu dilatih',
+      };
 }

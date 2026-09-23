@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/practice_item.dart';
 
 /// Reference audio control kept close to the Arabic text.
@@ -9,12 +10,14 @@ class ReferenceAudioCard extends StatelessWidget {
   const ReferenceAudioCard({
     required this.item,
     required this.isLoading,
+    required this.isPlaying,
     required this.onPlay,
     super.key,
   });
 
   final PracticeItem item;
   final bool isLoading;
+  final bool isPlaying;
   final VoidCallback onPlay;
 
   @override
@@ -25,14 +28,21 @@ class ReferenceAudioCard extends StatelessWidget {
       child: Row(
         children: [
           FilledButton.tonalIcon(
-            onPressed: isLoading ? null : onPlay,
+            onPressed: isLoading || item.referenceAudioUrl.isEmpty
+                ? null
+                : onPlay,
             icon: isLoading
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.play_arrow_rounded),
-            label: const Text('Dengar referensi'),
+                ? const LoadingBars(color: AppColors.teal)
+                : Icon(
+                    isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  ),
+            label: Text(
+              item.referenceAudioUrl.isEmpty
+                  ? 'Audio belum tersedia'
+                  : isPlaying
+                  ? 'Jeda referensi'
+                  : 'Dengar referensi',
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

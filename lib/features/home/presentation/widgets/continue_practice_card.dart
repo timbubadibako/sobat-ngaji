@@ -8,23 +8,57 @@ import '../../domain/entities/home_summary.dart';
 class ContinuePracticeCard extends StatelessWidget {
   const ContinuePracticeCard({
     required this.item,
-    required this.fallbackDailyQira,
+    required this.errorMessage,
     required this.onContinue,
+    required this.onRetry,
     super.key,
   });
 
-  final ContinuePractice? item;
-  final DailyQira fallbackDailyQira;
+  final LatestPractice? item;
+  final String? errorMessage;
   final VoidCallback onContinue;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final activeItem = item;
-    final surahName = activeItem?.surahName ?? fallbackDailyQira.surahName;
-    final ayahLabel = activeItem?.ayahLabel ?? fallbackDailyQira.ayahLabel;
-    final match = activeItem?.lastMatch ?? 96;
-    final cer = (100 - match).clamp(0, 100);
+
+    if (errorMessage != null) {
+      return AppCard(
+        borderColor: AppColors.warning.withValues(alpha: 0.38),
+        child: Row(
+          children: [
+            const Icon(Icons.cloud_off_rounded, color: AppColors.warningText),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(child: Text(errorMessage!)),
+            TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
+          ],
+        ),
+      );
+    }
+
+    if (activeItem == null) {
+      return AppCard(
+        onTap: onContinue,
+        borderColor: AppColors.line,
+        child: const Row(
+          children: [
+            Icon(Icons.history_rounded, color: AppColors.muted),
+            SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                'Belum ada latihan selesai. Mulai latihan pertamamu.',
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.teal),
+          ],
+        ),
+      );
+    }
+
+    final match = activeItem.matchScore;
+    final cer = match == null ? null : (100 - match).clamp(0, 100);
 
     return AppCard(
       onTap: onContinue,
@@ -52,22 +86,24 @@ class ContinuePracticeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  surahName,
+                  activeItem.surahName,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: AppColors.ink,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
-                Text(ayahLabel, style: theme.textTheme.labelMedium),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'CER $cer%       Kemiripan $match%',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: AppColors.teal,
-                    fontWeight: FontWeight.w800,
+                Text(activeItem.ayahLabel, style: theme.textTheme.labelMedium),
+                if (match != null && cer != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'CER $cer%       Kemiripan $match%',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

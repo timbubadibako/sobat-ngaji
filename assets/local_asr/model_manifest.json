@@ -1,0 +1,26 @@
+{
+  "modelId": "quran-phoneme-zipformer-int8",
+  "version": "1.0.0-dfe997f7",
+  "minimumRuntimeVersion": 1,
+  "sampleRate": 16000,
+  "featureDim": 80,
+  "decodingMethod": "greedy_search",
+  "model": {
+    "fileName": "quran_phoneme_zipformer.int8.onnx",
+    "url": "/v1/local-models/quran-phoneme-zipformer-int8/model",
+    "byteSize": 72705392,
+    "sha256": "dfe997f79df784827b479b9fb602e6221d8747f4dbce1b5e3a1414e46423d62b"
+  },
+  "tokens": {
+    "fileName": "tokens.txt",
+    "url": "/v1/local-models/quran-phoneme-zipformer-int8/tokens",
+    "byteSize": 2597,
+    "sha256": "ed1cf15923b96a8c6fb4b2e03791d1ec2e5d09aa2dac99086e1b3175986a581f"
+  },
+  "phonemeMap": {
+    "fileName": "quran_text2phoneme.json",
+    "url": "/v1/local-models/quran-phoneme-zipformer-int8/phoneme-map",
+    "byteSize": 3881782,
+    "sha256": "8d0cba9ce906fd8b968879bbf7398b02070d814866cf26596421a54f9921050b"
+  }
+}

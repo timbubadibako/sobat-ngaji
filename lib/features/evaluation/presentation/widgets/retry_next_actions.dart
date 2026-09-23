@@ -7,11 +7,15 @@ class RetryNextActions extends StatelessWidget {
   const RetryNextActions({
     required this.onRetry,
     required this.onNext,
+    required this.nextLabel,
+    required this.nextIcon,
     super.key,
   });
 
   final VoidCallback onRetry;
-  final VoidCallback onNext;
+  final VoidCallback? onNext;
+  final String nextLabel;
+  final IconData nextIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -21,15 +25,15 @@ class RetryNextActions extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Ulangi'),
+            label: const Text('Ulangi ayat'),
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: FilledButton.icon(
             onPressed: onNext,
-            icon: const Icon(Icons.insights),
-            label: const Text('Lanjut'),
+            icon: Icon(nextIcon),
+            label: Text(nextLabel),
           ),
         ),
       ],
