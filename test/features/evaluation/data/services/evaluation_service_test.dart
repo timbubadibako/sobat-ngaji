@@ -11,6 +11,11 @@ void main() {
     expect(result.matchScore, 82);
     expect(result.confidenceLevel, 'Medium');
     expect(result.highlights.first.status, HighlightStatus.read);
+    expect(result.highlights.first.expectedPhonemes, 'w - a');
+    expect(result.highlights.first.detectedPhonemes, 'w - a');
+    expect(result.per, 0.12);
+    expect(result.editDistance, 2);
+    expect(result.latencyMs, 142);
     expect(result.events, contains('evaluation.completed'));
   });
 
@@ -22,11 +27,16 @@ void main() {
       'confidenceLevel': 'high',
       'summary': 'Bacaan stabil.',
       'recommendation': 'Pertahankan tempo.',
+      'per': 0.08,
+      'edit_distance': 1,
+      'latency_ms': 130,
       'highlights': [
         {
           'segment': 'الضُّحَىٰ',
           'status': 'needs_check',
           'note': 'Periksa pelafalan ض.',
+          'expected_phonemes': 'd - aa - d',
+          'detected_phonemes': 'z - aa - l',
         },
       ],
       'letterInsights': [
@@ -35,7 +45,12 @@ void main() {
     });
 
     expect(result.matchScore, 92);
+    expect(result.per, 0.08);
+    expect(result.editDistance, 1);
+    expect(result.latencyMs, 130);
     expect(result.highlights.single.status, HighlightStatus.needsCheck);
+    expect(result.highlights.single.expectedPhonemes, 'd - aa - d');
+    expect(result.highlights.single.detectedPhonemes, 'z - aa - l');
     expect(result.letterInsights.single.masteryScore, 72);
   });
 }

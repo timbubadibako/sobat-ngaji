@@ -549,6 +549,99 @@ Response:
 }
 ```
 
+### 9.4 Create Page Recitation Session (Full Page 15-Baris)
+
+Endpoint untuk memulai sesi tilawah kontinu satu halaman penuh. Evaluasi ASR berjalan secara lokal di perangkat klien (Zipformer), dan sesi ini dicatat di backend untuk agregasi analitik.
+
+```http
+POST /page-sessions
+```
+
+Request:
+
+```json
+{
+  "pageNumber": 1,
+  "clientSessionId": "client_page_001",
+  "device": {
+    "platform": "android",
+    "model": "Pixel 7",
+    "appVersion": "1.0.0"
+  }
+}
+```
+
+Response (201 Created):
+
+```json
+{
+  "session": {
+    "id": "page_session_001",
+    "pageNumber": 1,
+    "status": "started",
+    "startedAt": "2026-10-31T08:00:00Z"
+  }
+}
+```
+
+### 9.5 Submit Page Recitation Summary
+
+Dipanggil saat pembacaan halaman selesai atau pengguna menekan tombol "Berhenti". Mengirimkan rekapitulasi performa ASR lokal ke server untuk memperbarui streak, total menit tilawah harian, dan antrean penguasaan huruf di Insight.
+
+```http
+POST /page-sessions/{sessionId}/summary
+```
+
+Request:
+
+```json
+{
+  "pageNumber": 1,
+  "elapsedSeconds": 94,
+  "compositeScore": 88,
+  "coveragePercent": 100,
+  "metrics": {
+    "cer": 0.04,
+    "per": 0.05,
+    "wer": 0.06,
+    "latencyMs": 110,
+    "totalReferencePhonemes": 210,
+    "substitutedPhonemes": 3,
+    "deletedPhonemes": 1,
+    "insertedPhonemes": 2
+  },
+  "failedWords": [
+    {
+      "location": "1:2:1",
+      "textUthmani": "ٱلْحَمْدُ",
+      "status": "makhrajError",
+      "targetPhonemes": "alhamdu",
+      "detectedPhonemes": "alxomdu",
+      "weakLetter": "ح",
+      "similarity": 54.0,
+      "note": "Makhraj huruf ح kurang bersih, terdengar seperti خ."
+    }
+  ]
+}
+```
+
+Response (200 OK):
+
+```json
+{
+  "session": {
+    "id": "page_session_001",
+    "pageNumber": 1,
+    "status": "completed",
+    "compositeScore": 88,
+    "streakDays": 5,
+    "totalMinutesToday": 14,
+    "newWeakLettersCount": 1,
+    "completedAt": "2026-10-31T08:01:34Z"
+  }
+}
+```
+
 ## 10. Audio Upload
 
 Backend sebaiknya mendukung dua mode:
@@ -1418,6 +1511,56 @@ mistake_count int
 last_practiced_at timestamptz
 updated_at timestamptz
 unique(user_id, letter)
+```
+
+### 14.10 page_sessions
+
+```text
+id uuid pk
+user_id uuid fk users.id
+page_number int
+status text
+elapsed_seconds int
+composite_score int
+coverage_percent int
+cer float nullable
+per float nullable
+wer float nullable
+latency_ms int nullable
+total_reference_phonemes int nullable
+substituted_phonemes int nullable
+deleted_phonemes int nullable
+inserted_phonemes int nullable
+client_session_id text nullable
+device_platform text nullable
+device_model text nullable
+app_version text nullable
+started_at timestamptz
+completed_at timestamptz nullable
+created_at timestamptz
+```
+
+Page session status:
+```text
+started
+completed
+abandoned
+```
+
+### 14.11 page_failed_words
+
+```text
+id uuid pk
+page_session_id uuid fk page_sessions.id
+location text
+text_uthmani text
+status text
+target_phonemes text
+detected_phonemes text
+weak_letter text nullable
+similarity float
+note text nullable
+created_at timestamptz
 ```
 
 ## 15. Security and Privacy

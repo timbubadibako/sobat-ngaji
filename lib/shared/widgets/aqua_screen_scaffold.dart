@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme.dart';
+import 'neo_glassy_ambient_background.dart';
 
-/// Shared Aqua AI screen background for top-level learning flow screens.
+/// Shared Aqua / Neo-Glassy screen scaffold for top-level learning flow screens.
 class AquaScreenScaffold extends StatelessWidget {
   const AquaScreenScaffold({required this.child, super.key});
 
@@ -11,33 +11,13 @@ class AquaScreenScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(-0.92, -1),
-            radius: 0.9,
-            colors: [
-              AppColors.cyan.withValues(alpha: 0.16),
-              AppColors.surface.withValues(alpha: 0),
-            ],
-            stops: const [0, 1],
-          ),
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(0.92, -0.86),
-              radius: 0.85,
-              colors: [
-                AppColors.aqua.withValues(alpha: 0.18),
-                AppColors.surface.withValues(alpha: 0),
-              ],
-              stops: const [0, 1],
-            ),
-          ),
-          child: SafeArea(child: child),
-        ),
+      backgroundColor: const Color(0xFFF1F5F9),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const NeoGlassyAmbientBackground(),
+          SafeArea(child: child),
+        ],
       ),
     );
   }

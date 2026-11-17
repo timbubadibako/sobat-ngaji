@@ -60,55 +60,114 @@ class ContinuePracticeCard extends StatelessWidget {
     final match = activeItem.matchScore;
     final cer = match == null ? null : (100 - match).clamp(0, 100);
 
-    return AppCard(
+    return GestureDetector(
       onTap: onContinue,
-      borderColor: AppColors.aqua.withValues(alpha: 0.28),
-      elevation: 2,
-      shadowColor: AppColors.ink.withValues(alpha: 0.14),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.aqua, AppColors.cyan],
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.medium),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.90),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
-            child: const Icon(Icons.menu_book_rounded, color: AppColors.navy),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  activeItem.surahName,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: AppColors.ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+            BoxShadow(
+              color: const Color(0xFF1A56FF).withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFE0F2FE), Color(0xFFBAE6FD)],
                 ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(activeItem.ayahLabel, style: theme.textTheme.labelMedium),
-                if (match != null && cer != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white, width: 1.5),
+              ),
+              child: const Icon(
+                Icons.menu_book_rounded,
+                color: Color(0xFF1A56FF),
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    'CER $cer%       Kemiripan $match%',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.teal,
+                    activeItem.surahName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: const Color(0xFF0F172A),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
+                  const SizedBox(height: 2),
+                  Text(
+                    activeItem.ayahLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                  if (match != null && cer != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'Kemiripan $match%',
+                            style: const TextStyle(
+                              color: Color(0xFF059669),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6).withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'CER $cer%',
+                            style: const TextStyle(
+                              color: Color(0xFF2563EB),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.teal),
-        ],
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: Color(0xFF1A56FF),
+              size: 24,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -13,7 +13,7 @@ void main() {
   ) async {
     await _pumpAuthScreen(tester, const LoginScreen());
 
-    expect(find.text('Masuk ke Sobat Ngaji'), findsOneWidget);
+    expect(find.text('Yuk Ngaji Lagi!'), findsOneWidget);
     expect(find.text('Masuk ke akun'), findsOneWidget);
     expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
     expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
@@ -34,8 +34,8 @@ void main() {
   testWidgets('Signup requires matching password confirmation', (tester) async {
     await _pumpAuthScreen(tester, const SignupScreen());
 
-    expect(find.text('Buat akun latihan'), findsOneWidget);
-    expect(find.text('Mulai latihan'), findsOneWidget);
+    expect(find.text('Mulai Step Awalmu!'), findsOneWidget);
+    expect(find.text('Bikin akun baru'), findsOneWidget);
     expect(find.text('Konfirmasi password'), findsOneWidget);
 
     final fields = find.byType(TextFormField);

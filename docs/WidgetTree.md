@@ -24,12 +24,12 @@ AppShell
 ↓
 Scaffold
 ├── IndexedStack / StatefulShellRoute body
-└── BottomNav
-    ├── Home
-    ├── Mushaf
-    ├── Practice center mic action
-    ├── Insight
-    └── Profile
+└── FloatingPillNav (5 Top-Level Destinations)
+    ├── Home (/home)
+    ├── Mushaf (/mushaf)
+    ├── Latihan (/practice)
+    ├── Insight (/insight)
+    └── Profil (/profile)
 ```
 
 ## HomeScreen

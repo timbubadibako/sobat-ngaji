@@ -38,17 +38,36 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final isLoading = authState.isLoading;
 
     return AuthScaffold(
-      title: 'Buat akun latihan',
-      subtitle: 'Simpan progres latihan dan rekomendasi AI personal.',
+      title: 'Mulai Step Awalmu!',
+      subtitle: 'Bikin akun sekarang buat track progres ngaji & dapetin feedback AI real-time.',
       child: AutofillGroup(
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Mulai latihan',
-                style: Theme.of(context).textTheme.titleLarge,
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 320),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.35),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: Text(
+                  'Bikin akun baru',
+                  key: const ValueKey('title_bikin_akun_baru'),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.darkText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               TextFormField(
@@ -56,10 +75,30 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.name],
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Nama',
+                  labelStyle: const TextStyle(color: AppColors.mutedText),
                   hintText: 'Nama panggilan',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
+                  prefixIcon: const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                  ),
+                  fillColor: Colors.white.withValues(alpha: 0.60),
+                  filled: true,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      width: 1.2,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
                 validator: _requiredName,
               ),
@@ -70,10 +109,30 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
                 autocorrect: false,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Email',
+                  labelStyle: const TextStyle(color: AppColors.mutedText),
                   hintText: 'nama@email.com',
-                  prefixIcon: Icon(Icons.mail_outline_rounded),
+                  prefixIcon: const Icon(
+                    Icons.mail_outline_rounded,
+                    color: AppColors.primary,
+                  ),
+                  fillColor: Colors.white.withValues(alpha: 0.60),
+                  filled: true,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      width: 1.2,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
                 validator: _requiredEmail,
               ),
@@ -117,6 +176,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               const SizedBox(height: AppSpacing.xs),
               TextButton(
                 onPressed: isLoading ? null : () => context.go('/login'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 child: const Text('Sudah punya akun? Masuk'),
               ),
             ],

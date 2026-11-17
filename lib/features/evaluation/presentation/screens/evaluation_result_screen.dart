@@ -10,7 +10,9 @@ import '../../../../shared/widgets/smooth_content_transition.dart';
 import '../../../practice/presentation/controllers/practice_controller.dart';
 import '../controllers/evaluation_controller.dart';
 import '../widgets/ai_summary_card.dart';
+import '../widgets/audio_comparison_player.dart';
 import '../widgets/ayah_highlight_card.dart';
+import '../widgets/research_metrics_card.dart';
 import '../widgets/retry_next_actions.dart';
 import '../widgets/score_card.dart';
 
@@ -81,7 +83,11 @@ class EvaluationResultScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 AyahHighlightCard(result: result),
                 const SizedBox(height: AppSpacing.md),
+                AudioComparisonPlayer(practiceId: result.practiceId),
+                const SizedBox(height: AppSpacing.md),
                 AiSummaryCard(result: result),
+                const SizedBox(height: AppSpacing.md),
+                ResearchMetricsCard(result: result),
                 const SizedBox(height: AppSpacing.md),
                 RetryNextActions(
                   onRetry: () => context.go('/recording/${result.practiceId}'),

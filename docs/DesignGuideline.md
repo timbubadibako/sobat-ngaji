@@ -8,7 +8,7 @@ Sobat Ngaji menggunakan visual language yang calm, precise, trustworthy, dan mod
 - Layout: mobile-first.
 - UI density: nyaman untuk latihan harian, tidak terlalu padat.
 - Primary pattern: feature-first screen, reusable components, consistent state.
-- Main navigation: bottom navigation dengan Home, Practice, Insight, Profile.
+- Main navigation: bottom navigation 5 menu: Home, Mushaf, Latihan (Practice), Insight, Profil.
 
 ## Color Palette
 ### Brand

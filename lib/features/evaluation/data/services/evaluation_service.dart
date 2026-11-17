@@ -49,11 +49,20 @@ EvaluationResult evaluationResultFromJson(Map<String, dynamic> json) {
     confidenceLevel: json['confidenceLevel'] as String? ?? 'low',
     summary: json['summary'] as String? ?? '',
     recommendation: json['recommendation'] as String? ?? '',
+    per: (json['per'] as num?)?.toDouble(),
+    editDistance: (json['editDistance'] as num?)?.round() ??
+        (json['edit_distance'] as num?)?.round(),
+    latencyMs: (json['latencyMs'] as num?)?.round() ??
+        (json['latency_ms'] as num?)?.round(),
     highlights: highlights.whereType<Map<String, dynamic>>().map((item) {
       return HighlightSegment(
         segment: item['segment'] as String? ?? '',
         status: _highlightStatus(item['status'] as String?),
         note: item['note'] as String? ?? '',
+        expectedPhonemes: item['expectedPhonemes'] as String? ??
+            item['expected_phonemes'] as String?,
+        detectedPhonemes: item['detectedPhonemes'] as String? ??
+            item['detected_phonemes'] as String?,
       );
     }).toList(),
     letterInsights: letterInsights.whereType<Map<String, dynamic>>().map((
@@ -95,21 +104,30 @@ class MockEvaluationService implements EvaluationService {
           'Evaluasi awal menunjukkan bacaan cukup stabil. AI menemukan bagian yang perlu dicek pada pelafalan ض.',
       recommendation:
           'Coba ulangi bagian ini dengan tempo lebih pelan dan dengarkan referensi sekali sebelum merekam.',
+      per: 0.12,
+      editDistance: 2,
+      latencyMs: 142,
       highlights: const [
         HighlightSegment(
           segment: 'وَ',
           status: HighlightStatus.read,
           note: 'Terbaca baik.',
+          expectedPhonemes: 'w - a',
+          detectedPhonemes: 'w - a',
         ),
         HighlightSegment(
           segment: 'الضُّ',
           status: HighlightStatus.needsCheck,
           note: 'Perlu dicek pada huruf ض.',
+          expectedPhonemes: 'd - aa - d',
+          detectedPhonemes: 'z - aa - l',
         ),
         HighlightSegment(
           segment: 'حَىٰ',
           status: HighlightStatus.current,
           note: 'Jaga panjang bacaan.',
+          expectedPhonemes: 'h - aa',
+          detectedPhonemes: 'h - a',
         ),
       ],
       letterInsights: const [

@@ -407,3 +407,74 @@ create index if not exists request_logs_user_created_idx
 
 create index if not exists request_logs_path_created_idx
   on request_logs(path, created_at desc);
+
+-- -----------------------------------------------------------------------------
+-- Full-Page Recitation Sessions (15-Baris Mushaf Pojok)
+-- -----------------------------------------------------------------------------
+
+create table if not exists page_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  page_number int not null,
+  status text not null default 'started',
+  elapsed_seconds int not null default 0,
+  composite_score int not null default 0,
+  coverage_percent int not null default 0,
+  cer double precision,
+  per double precision,
+  wer double precision,
+  latency_ms int,
+  total_reference_phonemes int,
+  substituted_phonemes int,
+  deleted_phonemes int,
+  inserted_phonemes int,
+  client_session_id text,
+  device_platform text,
+  device_model text,
+  app_version text,
+  started_at timestamptz not null default now(),
+  completed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint page_sessions_page_number_valid check (page_number between 1 and 604),
+  constraint page_sessions_status_valid check (
+    status in ('started', 'completed', 'abandoned')
+  ),
+  constraint page_sessions_score_valid check (composite_score between 0 and 100),
+  constraint page_sessions_coverage_valid check (coverage_percent between 0 and 100)
+);
+
+drop trigger if exists page_sessions_set_updated_at on page_sessions;
+create trigger page_sessions_set_updated_at
+before update on page_sessions
+for each row execute function set_updated_at();
+
+create index if not exists page_sessions_user_created_idx
+  on page_sessions(user_id, created_at desc);
+
+create index if not exists page_sessions_page_idx
+  on page_sessions(page_number);
+
+create table if not exists page_failed_words (
+  id uuid primary key default gen_random_uuid(),
+  page_session_id uuid not null references page_sessions(id) on delete cascade,
+  location text not null,
+  text_uthmani text not null,
+  status text not null,
+  target_phonemes text not null,
+  detected_phonemes text not null,
+  weak_letter text,
+  similarity double precision not null default 0.0,
+  note text,
+  created_at timestamptz not null default now(),
+  constraint page_failed_words_status_valid check (
+    status in ('tajweedWarn', 'makhrajError')
+  )
+);
+
+create index if not exists page_failed_words_session_idx
+  on page_failed_words(page_session_id);
+
+create index if not exists page_failed_words_weak_letter_idx
+  on page_failed_words(weak_letter);
+

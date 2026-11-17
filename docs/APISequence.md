@@ -83,19 +83,56 @@ Restart Recording Sequence
 
 ## Insight Update Sequence
 ```text
-evaluation.completed
+evaluation.completed (Single Ayah atau Full Page)
 ↓
-Persist evaluation result
+Persist evaluation result / page session summary ke DB
 ↓
-Update letter_mastery
+Update letter_mastery & weak_letters
 ↓
-Update weekly_report
+Update weekly_report & streak_days
 ↓
-GET /insights/weekly
+GET /insights/weekly & GET /home
 ↓
-Render Insight
+Render UI terupdate otomatis
+```
+
+## Full-Page Recitation Sequence (Alur B - Local-First & Cloud-Sync)
+```text
+Buka Halaman Mushaf (1-604)
+↓
+Inisialisasi Model Zipformer Lokal & Dictionary Fonem di HP
+↓
+User Tap "Mulai Latihan" di Floating Dock
+↓
+POST /page-sessions (opsional jika online; jika offline simpan id sesi lokal)
+↓
+HP Mulai Audio Recorder (16kHz PCM WAV)
+↓
+Streaming Audio Chunk → Engine Zipformer Lokal HP (Isolate)
+↓
+Kursor Biru Safir Bergerak Realtime (Sliding Window 8 Kata)
+↓
+Pewarnaan Kata Instan (Hijau / Kuning / Merah)
+↓
+User Selesai 1 Halaman / Tap "Berhenti"
+↓
+Hitung Metrik (CER, PER, WER, Latensi, Skor Komposit)
+↓
+Tampilkan PageRecitationSummarySheet di Layar
+↓
+Background Sync:
+POST /page-sessions/{sessionId}/summary
+(Kirim skor, durasi, dan array kata salah / failedWords)
+↓
+Backend Update DB (Streak +1, Menit Ngaji +, Weak Letters Update)
+↓
+Invalidate homeController & insightController
+↓
+User Tutup Summary Sheet:
+Highlight Kata Tetap Bertahan di Teks Mushaf untuk Diinspeksi
 ```
 
 ## Rule
 Widget tidak boleh memanggil API atau WebSocket langsung. Urutan ini dijalankan melalui controller, repository, dan service.
+
 

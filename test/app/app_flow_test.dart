@@ -46,8 +46,8 @@ void main() {
     expect(find.byKey(const ValueKey('spectrum-wave')), findsOneWidget);
     expect(find.text('Sobat Ngaji'), findsOneWidget);
 
-    await _pumpUntilFound(tester, find.text('Masuk ke Sobat Ngaji'));
-    expect(find.text('Masuk ke Sobat Ngaji'), findsOneWidget);
+    await _pumpUntilFound(tester, find.text('Yuk Ngaji Lagi!'));
+    expect(find.text('Yuk Ngaji Lagi!'), findsOneWidget);
     expect(find.text('CONTINUE LEARNING'), findsNothing);
   });
 
@@ -90,22 +90,16 @@ void main() {
     }
     expect(find.text('CONTINUE LEARNING'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Practice'));
-    await _pumpUntilFound(tester, find.text('Frasa kurasi'));
-    expect(find.text('Frasa kurasi'), findsOneWidget);
-
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -260));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ad-Dhuha').first);
+    await tester.tap(find.text('Al-Fatihah\nAyat 1-3'));
     await _pumpUntilFound(tester, find.text('Dengar referensi'));
     expect(find.text('Dengar referensi'), findsOneWidget);
-    expect(find.text('وَالضُّحَىٰ'), findsOneWidget);
+    expect(find.text('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'), findsOneWidget);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SobatNgajiApp)),
     );
     expect(
       container.read(recordingControllerProvider).practiceId,
-      'ad_dhuha_1',
+      'al_fatihah_1',
     );
 
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -260));
@@ -117,7 +111,7 @@ void main() {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -220));
     await tester.pumpAndSettle();
     final recorder = container.read(recordingControllerProvider.notifier);
-    unawaited(recorder.start('ad_dhuha_1'));
+    unawaited(recorder.start('al_fatihah_1'));
     await _pumpUntilFound(
       tester,
       find.text('Merekam. Jaga tempo tetap stabil.'),
@@ -144,7 +138,7 @@ void main() {
     expect(find.text('Tunggu sampai pemrosesan bacaan selesai.'), findsNothing);
   });
 
-  testWidgets('top-level tabs can switch with horizontal swipe', (
+  testWidgets('top-level tabs can switch via floating nav dock', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -164,17 +158,24 @@ void main() {
 
     await _pumpUntilFound(tester, find.text('CONTINUE LEARNING'));
 
-    await tester.drag(find.byType(SobatNgajiApp), const Offset(-280, 0));
-    await _pumpUntilFound(tester, find.text('Baca per halaman standar.'));
-    expect(find.text('Baca per halaman standar.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mushaf'));
+    await _pumpUntilFound(tester, find.text('Al-Qur\'an'));
+    expect(find.text('Al-Qur\'an'), findsOneWidget);
 
-    await tester.drag(find.byType(SobatNgajiApp), const Offset(-280, 0));
-    await _pumpUntilFound(tester, find.text('Frasa kurasi'));
-    expect(find.text('Frasa kurasi'), findsOneWidget);
+    await tester.tap(find.byTooltip('Latihan'));
+    await _pumpUntilFound(tester, find.text('Latihan'));
+    expect(find.text('Latihan'), findsWidgets);
 
-    await tester.drag(find.byType(SobatNgajiApp), const Offset(280, 0));
-    await _pumpUntilFound(tester, find.text('Baca per halaman standar.'));
-    expect(find.text('Baca per halaman standar.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Insight'));
+    await _pumpUntilFound(tester, find.text('Insight'));
+    expect(find.text('Insight'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mushaf'));
+    await _pumpUntilFound(tester, find.text('Al-Qur\'an'));
+    expect(find.text('Al-Qur\'an'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
   });
 }
 
@@ -248,7 +249,7 @@ class _FakeRecordingRepository implements RecordingRepository {
   Future<void> notifyRecordingStopped(String sessionId) async {}
 
   @override
-  Future<void> finishStreaming(String sessionId) async {
+  Future<String?> finishStreaming(String sessionId) async {
     unawaited(
       Future<void>.delayed(const Duration(milliseconds: 10), () {
         _events.add(
@@ -261,6 +262,7 @@ class _FakeRecordingRepository implements RecordingRepository {
         );
       }),
     );
+    return null;
   }
 
   @override

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/interactive_quran_ayah.dart';
 import '../../domain/entities/evaluation_result.dart';
+import 'word_detail_sheet.dart';
 
-/// Highlighted Arabic result with semantic status legend.
+/// Highlighted Arabic result with Kemenag-compliant RTL layout & semantic status legend.
 class AyahHighlightCard extends StatelessWidget {
   const AyahHighlightCard({required this.result, super.key});
 
@@ -12,6 +14,23 @@ class AyahHighlightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final ayahNumber = _resolveAyahNumber(result.practiceId);
+
+    final words = result.highlights.map((h) {
+      return QuranWordItem(
+        text: h.segment,
+        status: switch (h.status) {
+          HighlightStatus.read => QuranWordStatus.approved,
+          HighlightStatus.current => QuranWordStatus.approved,
+          HighlightStatus.needsCheck => QuranWordStatus.tajweedWarn,
+          HighlightStatus.needsRetry => QuranWordStatus.makhrajError,
+        },
+        note: h.note,
+        payload: h,
+      );
+    }).toList();
+
     return AppCard(
       borderColor: AppColors.line,
       elevation: AppElevation.level1,
@@ -19,41 +38,70 @@ class AyahHighlightCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Highlight ayat', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            textDirection: TextDirection.rtl,
-            alignment: WrapAlignment.end,
-            children: result.highlights.map((segment) {
-              return Semantics(
-                label:
-                    '${segment.segment}, ${_statusLabel(segment.status)}. ${segment.note}',
-                child: ExcludeSemantics(
-                  child: Container(
-                    margin: const EdgeInsets.all(3),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _backgroundColor(segment.status),
-                      borderRadius: BorderRadius.circular(AppRadius.small),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: _color(segment.status),
-                          width: 3,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      segment.segment,
-                      textDirection: TextDirection.rtl,
-                      style: const TextStyle(fontSize: 30, height: 44 / 30),
-                    ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Highlight ayat', style: Theme.of(context).textTheme.titleLarge),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.small),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Text(
+                  'Ayat $ayahNumber',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.muted,
                   ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          // LPMQ Kemenag Calligraphic Word-by-Word Renderer with Motion Fade-in
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: reduceMotion ? 1.0 : 0.0, end: 1.0),
+            duration: reduceMotion ? Duration.zero : AppMotion.normal,
+            curve: Curves.easeOutCubic,
+            builder: (context, opacity, child) {
+              return Opacity(
+                opacity: opacity,
+                child: child,
               );
-            }).toList(),
+            },
+            child: InteractiveQuranAyah(
+              words: words,
+              ayahNumber: ayahNumber,
+              fontSize: 30.0,
+              lineHeight: 2.2,
+              onWordTap: (word) {
+                if (word.payload is HighlightSegment) {
+                  WordDetailSheet.show(context, word.payload as HighlightSegment);
+                }
+              },
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              const Icon(
+                Icons.touch_app_outlined,
+                size: 14,
+                color: AppColors.muted,
+              ),
+              const SizedBox(width: AppSpacing.xxs),
+              Text(
+                'Ketuk kata untuk melihat detail fonem & makhraj',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           const HighlightLegend(),
@@ -62,29 +110,10 @@ class AyahHighlightCard extends StatelessWidget {
     );
   }
 
-  String _statusLabel(HighlightStatus status) => switch (status) {
-    HighlightStatus.read => 'terbaca baik',
-    HighlightStatus.current => 'sedang dibaca',
-    HighlightStatus.needsCheck => 'perlu dicek',
-    HighlightStatus.needsRetry => 'perlu diulang',
-  };
-
-  Color _color(HighlightStatus status) {
-    return switch (status) {
-      HighlightStatus.read => AppColors.success,
-      HighlightStatus.current => AppColors.info,
-      HighlightStatus.needsCheck => AppColors.warning,
-      HighlightStatus.needsRetry => AppColors.error,
-    };
-  }
-
-  Color _backgroundColor(HighlightStatus status) {
-    return switch (status) {
-      HighlightStatus.read => AppColors.successSoft,
-      HighlightStatus.current => AppColors.infoSoft,
-      HighlightStatus.needsCheck => AppColors.warningSoft,
-      HighlightStatus.needsRetry => AppColors.errorSoft,
-    };
+  int _resolveAyahNumber(String practiceId) {
+    final parts = practiceId.split('_');
+    final last = parts.isNotEmpty ? int.tryParse(parts.last) : null;
+    return last ?? 1;
   }
 }
 

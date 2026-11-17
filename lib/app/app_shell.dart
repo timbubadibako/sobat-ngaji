@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,11 +8,6 @@ import '../features/recording/domain/entities/recording_state.dart';
 import '../features/recording/presentation/controllers/recording_controller.dart';
 import 'theme.dart';
 
-const _navBarColor = AppColors.navy;
-const _navActiveColor = AppColors.aqua;
-const _navMutedColor = AppColors.line;
-const _navCenterStart = AppColors.cyan;
-const _navCenterEnd = AppColors.aqua;
 
 class AppShell extends ConsumerWidget {
   const AppShell({required this.child, super.key});
@@ -19,7 +16,8 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedIndex = _selectedIndex(context);
+    final location = GoRouterState.of(context).uri.path;
+    final selectedIndex = _resolveNavIndex(location);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -85,17 +83,19 @@ class AppShell extends ConsumerWidget {
     }
     if (context.mounted) context.go(_routes[index]);
   }
+}
 
-  int _selectedIndex(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
-    if (location.startsWith('/recording') ||
-        location.startsWith('/evaluation')) {
-      return 2;
-    }
-
-    final index = _routes.indexWhere(location.startsWith);
-    return index < 0 ? 0 : index;
+int _resolveNavIndex(String location) {
+  if (location.startsWith('/home')) return 0;
+  if (location.startsWith('/mushaf')) return 1;
+  if (location.startsWith('/practice') ||
+      location.startsWith('/recording') ||
+      location.startsWith('/evaluation')) {
+    return 2;
   }
+  if (location.startsWith('/insight')) return 3;
+  if (location.startsWith('/profile')) return 4;
+  return 0;
 }
 
 const _routes = ['/home', '/mushaf', '/practice', '/insight', '/profile'];
@@ -154,8 +154,9 @@ class _SwipeTabBodyState extends State<_SwipeTabBody> {
   }
 
   bool _canSwipeTabs(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
-    return _routes.contains(location);
+    // Disable horizontal tab swipe gestures completely so cards and sliders
+    // on Home/Mushaf have full priority without navigation conflicts.
+    return false;
   }
 }
 
@@ -171,10 +172,9 @@ const _items = [
     selectedIcon: Icons.menu_book_rounded,
   ),
   _NavItem(
-    label: 'Practice',
-    icon: Icons.mic_none_rounded,
-    selectedIcon: Icons.mic_rounded,
-    centerAction: true,
+    label: 'Latihan',
+    icon: Icons.track_changes_outlined,
+    selectedIcon: Icons.track_changes_rounded,
   ),
   _NavItem(
     label: 'Insight',
@@ -201,62 +201,55 @@ class _FloatingPillNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(
-        AppSpacing.sm,
+        AppSpacing.md,
         0,
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.md,
+        20,
       ),
-      child: Align(
-        alignment: Alignment.bottomCenter,
+      child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 430),
-          child: SizedBox(
-            height: 86,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.bottomCenter,
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: PhysicalShape(
-                    key: const ValueKey('floating-nav-shape'),
-                    clipper: const _NavBarNotchClipper(),
-                    color: _navBarColor,
-                    elevation: 12,
-                    shadowColor: AppColors.ink,
-                    clipBehavior: Clip.antiAlias,
-                    child: const SizedBox(height: 64),
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(36),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                height: 64,
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(36),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    width: 1.5,
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
                     ),
-                    child: SizedBox(
-                      height: 64,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          for (var index = 0; index < _items.length; index++)
-                            Expanded(
-                              child: _AnimatedPillNavItem(
-                                item: _items[index],
-                                selected: selectedIndex == index,
-                                onTap: () => onSelected(index),
-                              ),
-                            ),
-                        ],
+                    BoxShadow(
+                      color: const Color(0xFF1A56FF).withValues(alpha: 0.06),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    for (var index = 0; index < _items.length; index++)
+                      _ExpandablePillNavItem(
+                        item: _items[index],
+                        selected: selectedIndex == index,
+                        onTap: () => onSelected(index),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -265,142 +258,8 @@ class _FloatingPillNav extends StatelessWidget {
   }
 }
 
-class _NavBarNotchClipper extends CustomClipper<Path> {
-  const _NavBarNotchClipper();
-
-  @override
-  Path getClip(Size size) {
-    const cornerRadius = 32.0;
-    const notchRadius = 33.0;
-    const shoulderStart = 50.0;
-    const joinX = 28.5788;
-    const joinY = 16.5;
-    const transitionControlX = 4.0;
-    const transitionControlY = 6.9282;
-    const arcControlX = 5.8949;
-    const arcControlY = 10.2102;
-    const bottomControlX = 11.7898;
-    final centerX = size.width / 2;
-
-    return Path()
-      ..moveTo(cornerRadius, 0)
-      ..lineTo(centerX - shoulderStart, 0)
-      ..cubicTo(
-        centerX - 40,
-        0,
-        centerX - joinX - transitionControlX,
-        joinY - transitionControlY,
-        centerX - joinX,
-        joinY,
-      )
-      ..cubicTo(
-        centerX - joinX + arcControlX,
-        joinY + arcControlY,
-        centerX - bottomControlX,
-        notchRadius,
-        centerX,
-        notchRadius,
-      )
-      ..cubicTo(
-        centerX + bottomControlX,
-        notchRadius,
-        centerX + joinX - arcControlX,
-        joinY + arcControlY,
-        centerX + joinX,
-        joinY,
-      )
-      ..cubicTo(
-        centerX + joinX + transitionControlX,
-        joinY - transitionControlY,
-        centerX + 40,
-        0,
-        centerX + shoulderStart,
-        0,
-      )
-      ..lineTo(size.width - cornerRadius, 0)
-      ..quadraticBezierTo(size.width, 0, size.width, cornerRadius)
-      ..lineTo(size.width, size.height - cornerRadius)
-      ..quadraticBezierTo(
-        size.width,
-        size.height,
-        size.width - cornerRadius,
-        size.height,
-      )
-      ..lineTo(cornerRadius, size.height)
-      ..quadraticBezierTo(0, size.height, 0, size.height - cornerRadius)
-      ..lineTo(0, cornerRadius)
-      ..quadraticBezierTo(0, 0, cornerRadius, 0)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(_NavBarNotchClipper oldClipper) => false;
-}
-
-class _AnimatedPillNavItem extends StatelessWidget {
-  const _AnimatedPillNavItem({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final _NavItem item;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    if (item.centerAction) {
-      return _CenterNavItem(item: item, selected: selected, onTap: onTap);
-    }
-
-    final theme = Theme.of(context);
-    final color = selected ? _navActiveColor : _navMutedColor;
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.label,
-      child: Tooltip(
-        message: item.label,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: SizedBox(
-            height: 58,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  size: 19,
-                  color: color,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: color,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-                    fontSize: 9.5,
-                    height: 1.1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CenterNavItem extends StatelessWidget {
-  const _CenterNavItem({
+class _ExpandablePillNavItem extends StatelessWidget {
+  const _ExpandablePillNavItem({
     required this.item,
     required this.selected,
     required this.onTap,
@@ -413,8 +272,8 @@ class _CenterNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration = reduceMotion ? Duration.zero : AppMotion.normal;
-    final theme = Theme.of(context);
+    const animDuration = Duration(milliseconds: 320);
+    const animCurve = Curves.easeOutCubic;
 
     return Semantics(
       button: true,
@@ -422,62 +281,65 @@ class _CenterNavItem extends StatelessWidget {
       label: item.label,
       child: Tooltip(
         message: item.label,
-        child: InkWell(
+        child: GestureDetector(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: SizedBox(
-            height: 64,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedContainer(
+            duration: reduceMotion ? Duration.zero : animDuration,
+            curve: animCurve,
+            height: 48,
+            padding: EdgeInsets.symmetric(
+              horizontal: selected ? 12 : 8,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? const Color(0xFF1A56FF) : Colors.transparent,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFF1A56FF).withValues(alpha: 0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Positioned(
-                  top: -29,
-                  child: AnimatedContainer(
-                    duration: duration,
-                    curve: Curves.easeInOutCubic,
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [_navCenterStart, _navCenterEnd],
-                      ),
-                      border: Border.all(
-                        color: AppColors.surfaceElevated,
-                        width: 3,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.aqua.withValues(alpha: 0.32),
-                          blurRadius: selected ? 20 : 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      selected ? item.selectedIcon : item.icon,
-                      color: AppColors.ink,
-                      size: 25,
-                    ),
-                  ),
+                Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  size: 20,
+                  color: selected
+                      ? Colors.white
+                      : const Color(0xFF0F172A).withValues(alpha: 0.45),
                 ),
-                Positioned(
-                  bottom: 16,
-                  left: 0,
-                  right: 0,
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: selected ? _navActiveColor : _navMutedColor,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 9.5,
-                      height: 1.05,
+                ClipRect(
+                  child: AnimatedSize(
+                    duration: reduceMotion ? Duration.zero : animDuration,
+                    curve: animCurve,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: selected ? null : 0,
+                      child: selected
+                          ? Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  item.label,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.2,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ),
                 ),
@@ -495,11 +357,9 @@ class _NavItem {
     required this.label,
     required this.icon,
     required this.selectedIcon,
-    this.centerAction = false,
   });
 
   final String label;
   final IconData icon;
   final IconData selectedIcon;
-  final bool centerAction;
 }

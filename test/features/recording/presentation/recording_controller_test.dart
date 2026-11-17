@@ -368,8 +368,9 @@ class _FakeRecordingRepository implements RecordingRepository {
   }
 
   @override
-  Future<void> finishStreaming(String sessionId) async {
+  Future<String?> finishStreaming(String sessionId) async {
     if (failFinishStreaming) throw StateError('socket closed');
+    return null;
   }
 
   @override

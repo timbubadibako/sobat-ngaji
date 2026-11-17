@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobat Ngaji • Rapor & Analisis Talaqqi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #F8FAFC;
+      --surface-card: #FFFFFF;
+      --border-card: #E2E8F0;
+      --border-subtle: #EDF2F7;
+      
+      --brand-primary: #1A56FF;
+      --brand-primary-soft: #EFF4FF;
+      --brand-dark: #0F172A;
+      
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-subtle: #94A3B8;
+      
+      --status-alert: #C2410C;
+      --status-alert-bg: #FFF7ED;
+      --status-alert-border: #FFEDD5;
+      
+      --status-pass: #0F766E;
+      --status-pass-bg: #F0FDFA;
+      
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #E2E8F0;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Viewport Switcher */
+    .viewport-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      background: #FFFFFF;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      box-shadow: var(--shadow-sm);
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-btn.active {
+      background: var(--brand-dark);
+      color: #FFFFFF;
+    }
+
+    /* Device Container */
+    .device-shell {
+      background: var(--bg-base);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+    .device-shell.mobile { width: 390px; height: 844px; border-radius: 40px; }
+    .device-shell.tablet-portrait { width: 768px; height: 960px; border-radius: 28px; }
+    .device-shell.tablet-landscape { width: 1040px; height: 740px; border-radius: 28px; }
+
+    /* Minimal ambient background: calm, scholarly, zero rainbow slop */
+    .ambient-sky {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: 
+        radial-gradient(circle at 100% 0%, rgba(224, 242, 254, 0.6) 0%, transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(241, 245, 249, 0.8) 0%, transparent 40%);
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      padding: 12px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 10;
+      flex-shrink: 0;
+      letter-spacing: -0.2px;
+    }
+
+    /* Screen Content */
+    .screen-content {
+      flex: 1;
+      padding: 12px 20px 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+    }
+    .screen-content::-webkit-scrollbar { display: none; }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+    .page-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Responsive Grid */
+    .layout-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tablet-landscape .layout-grid,
+    .tablet-portrait .layout-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Clean Card Architecture */
+    .ui-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-tag-alert {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--status-alert);
+      background: var(--status-alert-bg);
+      border: 1px solid var(--status-alert-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* 1. Actionable Recommendation Hero */
+    .hero-recommendation {
+      border-left: 3px solid var(--brand-primary);
+    }
+    .rec-body {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .letter-glyph-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--brand-primary-soft);
+      border: 1px solid #D9E4FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amiri', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--brand-primary);
+      flex-shrink: 0;
+    }
+    .rec-heading h3 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: var(--text-main);
+    }
+    .rec-heading p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .rec-detail-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+    .rec-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--brand-primary);
+      border: none;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .rec-btn:hover {
+      background: #1545D8;
+    }
+
+    /* 2. Structured Makhraj Master List */
+    .makhraj-section h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .makhraj-section p.sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .makhraj-segment-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+    .seg-tab {
+      background: transparent;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg-tab.active {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      font-weight: 700;
+    }
+
+    /* Clean Matrix Letter Grid */
+    .clean-letter-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .tile-glyph {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .tile-glyph:hover {
+      border-color: var(--brand-primary);
+      background: #FFFFFF;
+    }
+    .tile-glyph .arabic-char {
+      font-family: 'Amiri', serif;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--text-main);
+    }
+    .tile-glyph .score-num {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    /* Subtle functional highlight: only alert weak items */
+    .tile-glyph.weak {
+      background: #FFF7ED;
+      border-color: #FED7AA;
+    }
+    .tile-glyph.weak .arabic-char {
+      color: var(--status-alert);
+    }
+    .tile-glyph.weak .score-num {
+      color: var(--status-alert);
+      font-weight: 800;
+    }
+
+    /* 3. 3-Metrics Bento */
+    .bento-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-cell {
+      background: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 12px 10px;
+    }
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+    }
+    .metric-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 4. Weekly Trend Bars */
+    .trend-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .trend-header h4 {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .trend-avg {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-primary);
+    }
+    .bars-container {
+      display: flex;
+      align-items: flex-end;
+      height: 84px;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+    .day-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-strip {
+      width: 14px;
+      border-radius: 3px 3px 0 0;
+      background: #CBD5E1;
+      transition: height 0.3s ease;
+    }
+    .day-column.active .bar-strip {
+      background: var(--brand-primary);
+    }
+    .day-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .day-column.active .day-label {
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    /* 5. Tilawah Consistency (Grid) */
+    .consistency-card h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .consistency-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .consistency-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .dot-cell {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+    .dot-cell.done {
+      background: #D9E4FF;
+      color: var(--brand-primary);
+      font-weight: 700;
+    }
+    .dot-cell.high {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    /* Dock Nav (Clean Material 3 Tab Architecture) */
+    .dock-container {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      max-width: 480px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-card);
+      border-radius: 30px;
+      box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 4px 10px;
+      z-index: 100;
+    }
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 18px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 600;
+      gap: 3px;
+    }
+    .dock-item.active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(26, 86, 255, 0.28);
+    }
+    .dock-item.active svg {
+      stroke: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-bar">
+    <button class="view-btn active" onclick="setView('mobile', this)">Mobile (390px)</button>
+    <button class="view-btn" onclick="setView('tablet-portrait', this)">Tablet Portrait (768px)</button>
+    <button class="view-btn" onclick="setView('tablet-landscape', this)">Tablet Landscape (1040px)</button>
+  </div>
+
+  <div class="device-shell mobile" id="deviceShell">
+    <div class="ambient-sky"></div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>09:41</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 10.5C8 10.5 8.5 10 8.5 9.5C8.5 9 8 8.5 7.5 8.5C7 8.5 6.5 9 6.5 9.5C6.5 10 7 10.5 7.5 10.5Z" fill="#0F172A"/><path d="M4.3 6.3C5.2 5.4 6.3 5 7.5 5C8.7 5 9.8 5.4 10.7 6.3M1.5 3.5C3.1 1.9 5.2 1 7.5 1C9.8 1 11.9 1.9 13.5 3.5" stroke="#0F172A" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="#0F172A"/><rect x="2" y="2" width="12" height="7" rx="1.5" fill="#0F172A"/><path d="M20.5 3.5V7.5" stroke="#0F172A" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- Scrollable Screen Content -->
+    <div class="screen-content">
+      <!-- Page Title -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Rapor Talaqqi</h1>
+          <p class="page-subtitle">Evaluasi artikulasi makhraj & ritme tilawah</p>
+        </div>
+        <div class="date-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Pekan Ini</span>
+        </div>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="layout-grid">
+        <!-- Kolom 1: Rekomendasi Terarah & Matriks Huruf -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <!-- 1. Hero Focus Recommendation -->
+          <div class="ui-card hero-recommendation">
+            <div class="card-label-row">
+              <span class="card-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Fokus Perbaikan
+              </span>
+              <span class="status-tag-alert">Skor 42%</span>
+            </div>
+
+            <div class="rec-body">
+              <div class="letter-glyph-box">ض</div>
+              <div class="rec-heading">
+                <h3>Huruf Dhad (ض) • Tepi Lidah</h3>
+                <p>Target latihan harian: 2 menit</p>
+              </div>
+            </div>
+
+            <p class="rec-detail-text">
+              Artikulasi tepi lidah pada Surah Al-Fatihah dan Al-Baqarah terdeteksi melemah saat wasal. Pastikan sisi lidah menempel rapat pada dinding gigi geraham atas.
+            </p>
+
+            <button class="rec-btn" onclick="alert('Navigasi ke Sesi Latihan Huruf ض')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Latih Huruf ض Sekarang</span>
+            </button>
+          </div>
+
+          <!-- 2. Matriks 29 Huruf Hijaiyah -->
+          <div class="ui-card makhraj-section">
+            <div class="card-label-row">
+              <h4>Peta Artikulasi 29 Huruf</h4>
+              <span style="font-size:11px; font-weight:600; color:var(--text-muted);">26 Stabil • 3 Evaluasi</span>
+            </div>
+            <p class="sub">Klik huruf bertanda evaluasi untuk melihat saran perbaikan</p>
+
+            <div class="makhraj-segment-tabs">
+              <button class="seg-tab active" onclick="filterSeg(this)">Semua (29)</button>
+              <button class="seg-tab" onclick="filterSeg(this)">Tenggorokan (6)</button>
+              <button class="seg-tab" onclick="filterSeg(this)">Lidah (18)</button>
+              <button class="seg-tab" onclick="filterSeg(this)">Bibir (4)</button>
+            </div>
+
+            <div class="clean-letter-grid">
+              <div class="tile-glyph"><span class="arabic-char">ا</span><span class="score-num">95</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ب</span><span class="score-num">91</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ت</span><span class="score-num">88</span></div>
+              <div class="tile-glyph weak" title="Skor rendah: 62%"><span class="arabic-char">ث</span><span class="score-num">62</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ج</span><span class="score-num">86</span></div>
+              <div class="tile-glyph weak" title="Skor rendah: 54%"><span class="arabic-char">ح</span><span class="score-num">54</span></div>
+              <div class="tile-glyph"><span class="arabic-char">خ</span><span class="score-num">78</span></div>
+              <div class="tile-glyph"><span class="arabic-char">د</span><span class="score-num">89</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ذ</span><span class="score-num">84</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ر</span><span class="score-num">92</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ز</span><span class="score-num">87</span></div>
+              <div class="tile-glyph"><span class="arabic-char">س</span><span class="score-num">93</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ش</span><span class="score-num">85</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ص</span><span class="score-num">81</span></div>
+              <div class="tile-glyph weak" title="Prioritas Latihan"><span class="arabic-char">ض</span><span class="score-num">42</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ط</span><span class="score-num">86</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ظ</span><span class="score-num">80</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ع</span><span class="score-num">85</span></div>
+              <div class="tile-glyph"><span class="arabic-char">غ</span><span class="score-num">88</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ف</span><span class="score-num">94</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ق</span><span class="score-num">89</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ك</span><span class="score-num">92</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ل</span><span class="score-num">96</span></div>
+              <div class="tile-glyph"><span class="arabic-char">م</span><span class="score-num">97</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ن</span><span class="score-num">98</span></div>
+              <div class="tile-glyph"><span class="arabic-char">و</span><span class="score-num">90</span></div>
+              <div class="tile-glyph"><span class="arabic-char">هـ</span><span class="score-num">88</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ء</span><span class="score-num">91</span></div>
+              <div class="tile-glyph"><span class="arabic-char">ي</span><span class="score-num">95</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom 2: Metrik, Tren Pekanan, Konsistensi -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <!-- 3. Metrik Bento (Terkoneksi dengan Home) -->
+          <div class="bento-metrics-row">
+            <div class="metric-cell">
+              <div class="metric-val">5 / 7</div>
+              <div class="metric-lbl">Hari Aktif</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">88%</div>
+              <div class="metric-lbl">Rata-rata Skor</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val" style="color:var(--status-pass);">+12%</div>
+              <div class="metric-lbl">Kenaikan</div>
+            </div>
+          </div>
+
+          <!-- 4. Tren Pekanan 7 Hari -->
+          <div class="ui-card">
+            <div class="trend-header">
+              <h4>Tren Akurasi Mingguan</h4>
+              <span class="trend-avg">88% Rata-rata</span>
+            </div>
+
+            <div class="bars-container">
+              <div class="day-column"><div class="bar-strip" style="height: 68%;"></div><span class="day-label">Sn</span></div>
+              <div class="day-column"><div class="bar-strip" style="height: 80%;"></div><span class="day-label">Sl</span></div>
+              <div class="day-column"><div class="bar-strip" style="height: 76%;"></div><span class="day-label">Rb</span></div>
+              <div class="day-column"><div class="bar-strip" style="height: 84%;"></div><span class="day-label">Km</span></div>
+              <div class="day-column"><div class="bar-strip" style="height: 92%;"></div><span class="day-label">Jm</span></div>
+              <div class="day-column active"><div class="bar-strip" style="height: 88%;"></div><span class="day-label">Sb</span></div>
+              <div class="day-column"><div class="bar-strip" style="height: 12%; opacity:0.3;"></div><span class="day-label">Mg</span></div>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.4;">
+              Stabilitas makhraj meningkat konsisten sejak sesi bacaan tartil hari Jumat.
+            </p>
+          </div>
+
+          <!-- 5. Konsistensi Tilawah (28 Hari) -->
+          <div class="ui-card consistency-card">
+            <div class="card-label-row">
+              <h4>Konsistensi Tilawah</h4>
+              <span style="font-size:11px; font-weight:700; color:var(--brand-primary);">5 Hari Berturut-turut</span>
+            </div>
+            <p class="consistency-sub">Catatan tilawah harian bulan Oktober</p>
+
+            <div class="consistency-grid">
+              <div class="dot-cell done">1</div>
+              <div class="dot-cell high">2</div>
+              <div class="dot-cell high">3</div>
+              <div class="dot-cell">4</div>
+              <div class="dot-cell done">5</div>
+              <div class="dot-cell high">6</div>
+              <div class="dot-cell done">7</div>
+              <div class="dot-cell done">8</div>
+              <div class="dot-cell">9</div>
+              <div class="dot-cell done">10</div>
+              <div class="dot-cell high">11</div>
+              <div class="dot-cell high">12</div>
+              <div class="dot-cell done">13</div>
+              <div class="dot-cell done">14</div>
+              <div class="dot-cell">15</div>
+              <div class="dot-cell done">16</div>
+              <div class="dot-cell high">17</div>
+              <div class="dot-cell high">18</div>
+              <div class="dot-cell done">19</div>
+              <div class="dot-cell high">20</div>
+              <div class="dot-cell done">21</div>
+              <div class="dot-cell high">22</div>
+              <div class="dot-cell high">23</div>
+              <div class="dot-cell high">24</div>
+              <div class="dot-cell done">25</div>
+              <div class="dot-cell high">26</div>
+              <div class="dot-cell high">27</div>
+              <div class="dot-cell done">28</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Navigation Bar -->
+    <div class="dock-container">
+      <div class="dock-item" onclick="alert('Buka Layar Beranda')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Beranda</span>
+      </div>
+      <div class="dock-item" onclick="alert('Buka Layar Mushaf')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Mushaf</span>
+      </div>
+      <div class="dock-item" onclick="alert('Buka Layar Latihan')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Latihan</span>
+      </div>
+      <div class="dock-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Insight</span>
+      </div>
+      <div class="dock-item" onclick="alert('Buka Layar Profil')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profil</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setView(mode, btn) {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const shell = document.getElementById('deviceShell');
+      shell.className = 'device-shell ' + mode;
+    }
+
+    function filterSeg(btn) {
+      document.querySelectorAll('.seg-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

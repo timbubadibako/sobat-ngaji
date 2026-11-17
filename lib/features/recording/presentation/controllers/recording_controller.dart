@@ -274,13 +274,13 @@ class RecordingController extends Notifier<RecordingState> {
     }
   }
 
-  void _applyLocalPrediction(String prediction) {
+  void _applyLocalPrediction(String prediction, {bool finalResult = false}) {
     final target = _targetPhoneme;
     final arabic = _arabicText;
     final normalized = prediction.replaceAll(RegExp(r'\s+'), '');
     if (target == null || arabic == null || normalized.isEmpty ||
-        normalized == _lastLocalPrediction ||
-        state.status != RecordingStatus.recording) {
+        (!finalResult && normalized == _lastLocalPrediction) ||
+        (state.status != RecordingStatus.recording && !finalResult)) {
       return;
     }
     _lastLocalPrediction = normalized;
@@ -289,6 +289,7 @@ class RecordingController extends Notifier<RecordingState> {
           targetPhoneme: target,
           arabicText: arabic,
           prediction: prediction,
+          finalResult: finalResult,
         )
         .map(
           (segment) => AlignmentSegment(
@@ -374,7 +375,10 @@ class RecordingController extends Notifier<RecordingState> {
       try {
         await _sendChain;
         if (_streamingFailure case final failure?) throw failure;
-        await repository.finishStreaming(sessionId);
+        final finalPred = await repository.finishStreaming(sessionId);
+        if (finalPred != null && finalPred.isNotEmpty) {
+          _applyLocalPrediction(finalPred, finalResult: true);
+        }
       } on Object {
         await _runFallback();
         return;

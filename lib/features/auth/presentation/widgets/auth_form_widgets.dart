@@ -39,16 +39,37 @@ class AuthPasswordField extends StatelessWidget {
       enableSuggestions: false,
       decoration: InputDecoration(
         labelText: label,
+        labelStyle: const TextStyle(color: AppColors.mutedText),
         hintText: hintText,
-        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        prefixIcon: const Icon(
+          Icons.lock_outline_rounded,
+          color: AppColors.primary,
+        ),
         suffixIcon: IconButton(
           onPressed: onToggleVisibility,
           icon: Icon(
             obscureText
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
+            color: AppColors.mutedText,
           ),
           tooltip: obscureText ? 'Tampilkan password' : 'Sembunyikan password',
+        ),
+        fillColor: Colors.white.withValues(alpha: 0.60),
+        filled: true,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+          borderSide: BorderSide(
+            color: Colors.white.withValues(alpha: 0.85),
+            width: 1.2,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+          borderSide: const BorderSide(
+            color: AppColors.primary,
+            width: 1.5,
+          ),
         ),
       ),
       validator: validator,
@@ -111,28 +132,40 @@ class AuthPrimaryButton extends StatelessWidget {
     required this.label,
     required this.isLoading,
     required this.onPressed,
+    this.backgroundColor,
+    this.foregroundColor,
     super.key,
   });
 
   final String label;
   final bool isLoading;
   final VoidCallback onPressed;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
+    final bg = backgroundColor ?? AppColors.primary;
+    final fg = foregroundColor ?? Colors.white;
+
     return FilledButton(
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        backgroundColor: AppColors.aqua,
-        foregroundColor: AppColors.navy,
-        disabledBackgroundColor: AppColors.aqua.withValues(alpha: 0.55),
-        disabledForegroundColor: AppColors.navy,
+        backgroundColor: bg,
+        foregroundColor: fg,
+        disabledBackgroundColor: bg.withValues(alpha: 0.55),
+        disabledForegroundColor: fg.withValues(alpha: 0.55),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
       ),
-      child: isLoading ? const LoadingBars(color: AppColors.navy) : Text(label),
+      child: isLoading
+          ? LoadingBars(color: fg)
+          : Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
     );
   }
 }

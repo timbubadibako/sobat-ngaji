@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/weekly_insight.dart';
 
-/// AI weekly summary and core stats.
+/// 3-Metrics Bento Row with distinct Neo-tinted surface colors.
 class WeeklyReportCard extends StatelessWidget {
   const WeeklyReportCard({required this.insight, super.key});
 
@@ -12,66 +10,97 @@ class WeeklyReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final activeDaysCount = insight.activityDays.where((d) => d.ayahCount > 0).length;
 
-    return AppCard(
-      borderColor: AppColors.line,
-      elevation: AppElevation.level1,
-      shadowColor: AppColors.ink.withValues(alpha: 0.10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const CircleAvatar(
-                backgroundColor: AppColors.aqua,
-                child: Icon(Icons.auto_awesome, color: AppColors.ink),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  'Aktivitas mingguan',
-                  style: theme.textTheme.labelMedium,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '${insight.practiceCount} sesi',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(insight.summary, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              _Stat(value: '${insight.practiceCount}', label: 'Sesi'),
-              _Stat(value: '${insight.averageScore}%', label: 'Avg score'),
-              _Stat(value: '+${insight.growthPercent}%', label: 'Growth'),
-            ],
-          ),
-        ],
-      ),
+    return Row(
+      children: [
+        _BentoMetricCell(
+          value: '$activeDaysCount / 7',
+          label: 'Hari Aktif',
+          color: const Color(0xFF1A56FF),
+          bgColor: const Color(0xFFEFF6FF),
+          borderColor: const Color(0xFFDBEAFE),
+        ),
+        const SizedBox(width: 8),
+        _BentoMetricCell(
+          value: '${insight.averageScore}%',
+          label: 'Rata-rata Skor',
+          color: const Color(0xFF059669),
+          bgColor: const Color(0xFFF0FDF4),
+          borderColor: const Color(0xFFDCFCE7),
+        ),
+        const SizedBox(width: 8),
+        _BentoMetricCell(
+          value: '+${insight.growthPercent}%',
+          label: 'Kenaikan',
+          color: const Color(0xFFC2410C),
+          bgColor: const Color(0xFFFFF7ED),
+          borderColor: const Color(0xFFFFEDD5),
+        ),
+      ],
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
+class _BentoMetricCell extends StatelessWidget {
+  const _BentoMetricCell({
+    required this.value,
+    required this.label,
+    required this.color,
+    required this.bgColor,
+    required this.borderColor,
+  });
 
   final String value;
   final String label;
+  final Color color;
+  final Color bgColor;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
-        ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: borderColor, width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: color,
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF64748B),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }

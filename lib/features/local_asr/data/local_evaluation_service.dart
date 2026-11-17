@@ -1,3 +1,5 @@
+import '../domain/entities/weighted_levenshtein_config.dart';
+
 class LocalEvaluationService {
   static const _diacritics = {'َ', 'ِ', 'ُ', 'ْ', 'ّ', 'ٰ', 'ٓ', '۟'};
   static const _arabicLetters = <String>{
@@ -9,7 +11,12 @@ class LocalEvaluationService {
   static const _longVowels = {'ا', 'ي', 'و', 'ۦ', 'ۥ'};
   static const _ghunnah = {'ن', 'م', 'ں'};
 
-  Map<String, dynamic> evaluate(String targetPhoneme, String prediction) {
+  Map<String, dynamic> evaluate(
+    String targetPhoneme,
+    String prediction, {
+    RecitationLevel level = RecitationLevel.intermediate,
+    bool includeWeighted = false,
+  }) {
     final targetClean = _normalize(targetPhoneme);
     var predictionClean = _normalize(prediction);
     final selected = _selectRepeatAware(targetClean, predictionClean);
@@ -41,7 +48,7 @@ class LocalEvaluationService {
     final cer = targetClean.isEmpty ? 0.0 : alignment.distance / targetClean.length;
     final similarity = ((1 - cer).clamp(0.0, 1.0) * 100);
     final differences = _compact(alignment.operations);
-    return {
+    final result = <String, dynamic>{
       'target_clean': targetClean,
       'prediction_clean': predictionClean,
       'self_corrections': corrections,
@@ -51,6 +58,43 @@ class LocalEvaluationService {
       'exact_match': targetClean == predictionClean,
       'differences': differences,
       'tajwid_feedback': differences.map(_interpret).toList(),
+    };
+    if (includeWeighted) {
+      final weightedAlignment = _weightedAlign(
+        targetClean,
+        predictionClean,
+        WeightedLevenshteinConfig.fromLevel(level),
+      );
+      result['weighted_distance'] = _round(weightedAlignment.weightedDistance, 2);
+      result['weighted_similarity'] = _round(weightedAlignment.weightedSimilarity, 2);
+    }
+    return result;
+  }
+
+  /// Evaluasi murni Weighted Levenshtein dengan konfigurasi adaptif
+  Map<String, dynamic> evaluateWeighted(
+    String targetPhoneme,
+    String prediction, {
+    RecitationLevel level = RecitationLevel.intermediate,
+  }) {
+    final targetClean = _normalize(targetPhoneme);
+    final predictionClean = _normalize(prediction);
+    final config = WeightedLevenshteinConfig.fromLevel(level);
+    final alignment = _weightedAlign(targetClean, predictionClean, config);
+    return {
+      'target_clean': targetClean,
+      'prediction_clean': predictionClean,
+      'level': level.name,
+      'weighted_distance': _round(alignment.weightedDistance, 3),
+      'similarity': _round(alignment.weightedSimilarity, 2),
+      'exact_match': targetClean == predictionClean,
+      'passed': alignment.weightedSimilarity >= config.passedThreshold,
+      'status': alignment.weightedSimilarity >= config.passedThreshold
+          ? 'passed'
+          : alignment.weightedSimilarity >= config.tajweedWarnThreshold
+              ? 'tajweedWarn'
+              : 'makhrajError',
+      'operations': alignment.operations,
     };
   }
 
@@ -93,13 +137,26 @@ class LocalEvaluationService {
           status = finalResult ? 'incorrect' : 'pending';
         } else if (similarity >= 85) {
           status = 'correct';
+        } else if (similarity < 35) {
+          status = finalResult ? 'incorrect' : 'pending';
         } else if (finalResult || index < detectedWords.length - 1) {
           status = similarity < 60 ? 'incorrect' : 'uncertain';
         } else {
-          status = 'uncertain';
+          status = similarity < 60 ? 'incorrect' : 'uncertain';
         }
       }
-      segments.add({'start': range.$1, 'end': range.$2, 'status': status});
+      segments.add({
+        'start': range.$1,
+        'end': range.$2,
+        'status': status,
+        'target': index < targetWords.length ? targetWords[index] : '',
+        'detected': index < detectedWords.length ? detectedWords[index] : '',
+        'similarity': index < targetWords.length && index < detectedWords.length
+            ? (status == 'correct' && selected.startsWith(exactPrefix)
+                ? 100.0
+                : (evaluate(targetWords[index], detectedWords[index])['similarity'] as double))
+            : 0.0,
+      });
     }
     return segments;
   }
@@ -164,32 +221,33 @@ class LocalEvaluationService {
           const [],
         );
       }
+      if (predictionIndex >= prediction.length) {
+        final remaining = targetWords.length - wordIndex;
+        return _WordSplit(0.0, List.filled(remaining, ''));
+      }
       final target = targetWords[wordIndex];
-      final remainingWords = targetWords.length - wordIndex - 1;
-      final maximumEnd = prediction.length - remainingWords;
       final minimumLength = (target.length - 4).clamp(0, target.length);
       final maximumLength = target.length + 8;
       _WordSplit? best;
       for (var length = minimumLength; length <= maximumLength; length++) {
         final end = predictionIndex + length;
-        if (end > maximumEnd || end > prediction.length) continue;
+        if (end > prediction.length) continue;
         final segment = prediction.substring(predictionIndex, end);
         final next = solve(wordIndex + 1, end);
-        if (next.segments.length != remainingWords) continue;
         final candidate = _WordSplit(
           _align(target, segment).distance + next.cost,
           [segment, ...next.segments],
         );
         if (best == null || candidate.cost < best.cost) best = candidate;
       }
-      if (predictionIndex < maximumEnd) {
-        final next = solve(wordIndex, predictionIndex + 1);
-        if (next.segments.length == targetWords.length - wordIndex) {
-          final candidate = _WordSplit(0.5 + next.cost, next.segments);
-          if (best == null || candidate.cost < best.cost) best = candidate;
-        }
-      }
-      final result = best ?? const _WordSplit(double.infinity, []);
+      final emptyNext = solve(wordIndex + 1, predictionIndex);
+      final emptyCandidate = _WordSplit(
+        target.length.toDouble() + emptyNext.cost,
+        ['', ...emptyNext.segments],
+      );
+      if (best == null || emptyCandidate.cost < best.cost) best = emptyCandidate;
+
+      final result = best;
       memo[key] = result;
       return result;
     }
@@ -223,7 +281,6 @@ class LocalEvaluationService {
       final current = improved[index];
       if (position == null || current.isEmpty) continue;
       final currentDistance = _align(targets[index], current).distance;
-      if (currentDistance == 0) continue;
       var nextStart = prediction.length;
       for (final later in positions.skip(index + 1)) {
         if (later != null) {
@@ -324,6 +381,183 @@ class LocalEvaluationService {
     return _Alignment(matrix.last.last, operations.reversed.toList());
   }
 
+  /// Algoritma Weighted Levenshtein Distance dengan Matriks Bobot Fonetik Adaptif
+  _WeightedAlignment _weightedAlign(
+    String reference,
+    String hypothesis,
+    WeightedLevenshteinConfig config,
+  ) {
+    final refLen = reference.length;
+    final hypLen = hypothesis.length;
+
+    // Matriks DP ukuran (refLen + 1) x (hypLen + 1)
+    final matrix = List.generate(
+      refLen + 1,
+      (row) => List<double>.filled(hypLen + 1, 0.0),
+    );
+
+    // Inisialisasi baris pertama (Insertion dari hipotesis)
+    for (var col = 1; col <= hypLen; col++) {
+      final hypChar = hypothesis[col - 1];
+      final insCost = _calculateInsCost(hypChar, config);
+      matrix[0][col] = matrix[0][col - 1] + insCost;
+    }
+
+    // Inisialisasi kolom pertama (Deletion dari referensi)
+    for (var row = 1; row <= refLen; row++) {
+      final refChar = reference[row - 1];
+      final delCost = _calculateDelCost(refChar, config);
+      matrix[row][0] = matrix[row - 1][0] + delCost;
+    }
+
+    // Dynamic Programming Matrix Fill
+    for (var row = 1; row <= refLen; row++) {
+      final refChar = reference[row - 1];
+      final delCost = _calculateDelCost(refChar, config);
+
+      for (var col = 1; col <= hypLen; col++) {
+        final hypChar = hypothesis[col - 1];
+        final insCost = _calculateInsCost(hypChar, config);
+        final subCost = _calculateSubCost(refChar, hypChar, config);
+
+        final deletion = matrix[row - 1][col] + delCost;
+        final insertion = matrix[row][col - 1] + insCost;
+        final substitution = matrix[row - 1][col - 1] + subCost;
+
+        matrix[row][col] = [deletion, insertion, substitution].reduce((a, b) => a < b ? a : b);
+      }
+    }
+
+    // Backtracking untuk mengidentifikasi operasi edit
+    final operations = <Map<String, dynamic>>[];
+    var row = refLen;
+    var col = hypLen;
+
+    while (row > 0 || col > 0) {
+      if (row > 0 && col > 0) {
+        final refChar = reference[row - 1];
+        final hypChar = hypothesis[col - 1];
+        final subCost = _calculateSubCost(refChar, hypChar, config);
+        final current = matrix[row][col];
+        final diag = matrix[row - 1][col - 1];
+
+        if ((current - (diag + subCost)).abs() < 1e-6) {
+          final isSame = refChar == hypChar;
+          operations.add({
+            'type': isSame ? 'equal' : 'replace',
+            'target': refChar,
+            'detected': hypChar,
+            'cost': subCost,
+            'target_index': row - 1,
+            'prediction_index': col - 1,
+          });
+          row--;
+          col--;
+          continue;
+        }
+      }
+
+      if (row > 0) {
+        final refChar = reference[row - 1];
+        final delCost = _calculateDelCost(refChar, config);
+        final current = matrix[row][col];
+        final up = matrix[row - 1][col];
+
+        if ((current - (up + delCost)).abs() < 1e-6) {
+          operations.add({
+            'type': 'delete',
+            'target': refChar,
+            'detected': '',
+            'cost': delCost,
+            'target_index': row - 1,
+            'prediction_index': col,
+          });
+          row--;
+          continue;
+        }
+      }
+
+      if (col > 0) {
+        final hypChar = hypothesis[col - 1];
+        final insCost = _calculateInsCost(hypChar, config);
+        operations.add({
+          'type': 'insert',
+          'target': '',
+          'detected': hypChar,
+          'cost': insCost,
+          'target_index': row,
+          'prediction_index': col - 1,
+        });
+        col--;
+      }
+    }
+
+    final totalDistance = matrix.last.last;
+    final denominator = refLen > 0 ? refLen.toDouble() : 1.0;
+    final similarity = ((1.0 - (totalDistance / denominator)).clamp(0.0, 1.0) * 100.0);
+
+    return _WeightedAlignment(
+      totalDistance,
+      similarity,
+      operations.reversed.toList(),
+    );
+  }
+
+  double _calculateSubCost(String ref, String hyp, WeightedLevenshteinConfig config) {
+    if (ref == hyp) return 0.0;
+
+    // Vokal / Harakat
+    if (_harakat.containsKey(ref) && _harakat.containsKey(hyp)) {
+      return config.vowelSubCost;
+    }
+
+    final relation = QuranPhoneticTaxonomy.classifyRelation(ref, hyp);
+    switch (relation) {
+      case PhoneticRelation.identical:
+        return 0.0;
+      case PhoneticRelation.vowelVariation:
+        return config.vowelSubCost;
+      case PhoneticRelation.mutajanisain:
+        return config.mutajanisainCost;
+      case PhoneticRelation.mutaqaribain:
+        return config.mutaqaribainCost;
+      case PhoneticRelation.tajweedMad:
+      case PhoneticRelation.tajweedGhunnah:
+        return config.tajweedRuleCost;
+      case PhoneticRelation.mutabaidain:
+        return config.mutabaidainCost;
+    }
+  }
+
+  double _calculateDelCost(String ref, WeightedLevenshteinConfig config) {
+    // Mad hilang
+    if (_longVowels.contains(ref) || ref == 'ٰ' || ref == 'ۦ' || ref == 'ۥ') {
+      return config.madDelCost;
+    }
+    // Harakat hilang
+    if (_harakat.containsKey(ref)) {
+      return config.vowelSubCost;
+    }
+    // Konsonan inti
+    return config.consonantDelCost;
+  }
+
+  double _calculateInsCost(String hyp, WeightedLevenshteinConfig config) {
+    // Noise / desah nafas
+    if (hyp == 'ه' || hyp == 'ء' || hyp == 'ـ' || hyp == ' ') {
+      return config.noiseInsCost;
+    }
+    // Mad ekstra
+    if (_longVowels.contains(hyp) || hyp == 'ٰ') {
+      return config.madInsCost;
+    }
+    // Harakat ekstra
+    if (_harakat.containsKey(hyp)) {
+      return config.vowelSubCost;
+    }
+    return config.repetitionInsCost;
+  }
+
   List<Map<String, dynamic>> _compact(List<Map<String, dynamic>> operations) {
     final result = <Map<String, dynamic>>[];
     Map<String, dynamic>? current;
@@ -389,6 +623,13 @@ class LocalEvaluationService {
 class _Alignment {
   const _Alignment(this.distance, this.operations);
   final int distance;
+  final List<Map<String, dynamic>> operations;
+}
+
+class _WeightedAlignment {
+  const _WeightedAlignment(this.weightedDistance, this.weightedSimilarity, this.operations);
+  final double weightedDistance;
+  final double weightedSimilarity;
   final List<Map<String, dynamic>> operations;
 }
 

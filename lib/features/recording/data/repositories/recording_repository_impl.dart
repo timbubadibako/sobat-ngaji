@@ -165,7 +165,7 @@ class RecordingRepositoryImpl implements RecordingRepository {
   }
 
   @override
-  Future<void> finishStreaming(String sessionId) async {
+  Future<String?> finishStreaming(String sessionId) async {
     if (_localSessions.remove(sessionId)) {
       final prediction = await localService.finishAttempt();
       await realtimeRecordingService.sendPayload(
@@ -173,9 +173,10 @@ class RecordingRepositoryImpl implements RecordingRepository {
         'local.prediction.final',
         {'prediction': prediction},
       );
-      return;
+      return prediction;
     }
     await realtimeRecordingService.send(sessionId, 'audio.end');
+    return null;
   }
 
   @override

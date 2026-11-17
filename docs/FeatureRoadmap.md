@@ -58,7 +58,7 @@ Acceptance Criteria:
 
 Constraints:
 - Do not create Daily Qira as a navbar item.
-- Main navigation remains Home, Practice, Insight, Profile.
+- Main navigation follows 5 menu structure: Home, Mushaf, Latihan (Practice), Insight, Profil.
 - Do not modify unrelated features.
 
 ## Sprint 3: Practice

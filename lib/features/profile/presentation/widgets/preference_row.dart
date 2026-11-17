@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/profile_summary.dart';
 
-/// Single profile preference row.
+/// Single profile preference row matching the Neo prototype.
 class PreferenceRow extends StatelessWidget {
   const PreferenceRow({required this.preference, super.key});
 
@@ -12,55 +10,95 @@ class PreferenceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      borderColor: AppColors.line,
-      elevation: AppElevation.level1,
-      shadowColor: AppColors.ink.withValues(alpha: 0.08),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.aqua.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.medium),
+    return GestureDetector(
+      onTap: () {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Pengaturan "${preference.title}" siap dikonfigurasi.'),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(_icon(preference.icon), color: AppColors.teal),
+            duration: const Duration(seconds: 2),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  preference.title,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  preference.value,
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-              ],
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-          ),
-          const Icon(Icons.chevron_right, color: AppColors.muted),
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                _icon(preference.icon),
+                color: const Color(0xFF1A56FF),
+                size: 19,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    preference.title,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    preference.value,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: Color(0xFF94A3B8),
+              size: 20,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   IconData _icon(String name) {
     return switch (name) {
-      'mic' => Icons.mic_none,
-      'report' => Icons.summarize_outlined,
-      'language' => Icons.translate,
-      _ => Icons.tune,
+      'mic' => Icons.mic_rounded,
+      'report' => Icons.summarize_rounded,
+      'language' => Icons.menu_book_rounded,
+      'qari' => Icons.record_voice_over_rounded,
+      'model' => Icons.memory_rounded,
+      _ => Icons.tune_rounded,
     };
   }
 }

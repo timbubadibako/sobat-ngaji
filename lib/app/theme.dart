@@ -83,11 +83,71 @@ abstract final class AppPalettes {
     info: Color(0xFF4DA3FF),
     infoSoft: Color(0xFFE0F0FF),
   );
+
+  /// Neo-Studio Electric Cobalt & Volt Lime palette (User Approved Reference).
+  static const electricVolt = AppPalette(
+    ink: Color(0xFF17161B),
+    deepNavy: Color(0xFF1230C8),
+    navy: Color(0xFF1E45FB), // Electric Cobalt
+    navy2: Color(0xFF3A4EFB),
+    surface: Color(0xFFF8F9FE),
+    surfaceMuted: Color(0xFFEEF1FD),
+    surfaceSoft: Color(0xFFF1F3FB),
+    surfaceElevated: Color(0xFFFFFFFF),
+    line: Color(0xFFE2E5F3),
+    muted: Color(0xFF4B5267),
+    aqua: Color(0xFFCDF22B), // Volt Lime accent
+    cyan: Color(0xFF38BDF8),
+    teal: Color(0xFF10B981),
+    success: Color(0xFF10B981),
+    successSoft: Color(0xFFF7FDE6), // Volt lime tint
+    successText: Color(0xFF17161B),
+    warning: Color(0xFFF59E0B),
+    warningSoft: Color(0xFFFFFBEB),
+    warningText: Color(0xFF92400E),
+    error: Color(0xFFEF4444),
+    errorSoft: Color(0xFFFEF2F2),
+    errorText: Color(0xFFB91C1C),
+    info: Color(0xFF1E45FB),
+    infoSoft: Color(0xFFDAD9FB), // Lavender periwinkle tint
+  );
 }
 
 /// Centralized app colors that mirror docs/DesignTokens.md.
 abstract final class AppColors {
   static const active = AppPalettes.aquaAi;
+
+  // Neo-Glassy Brand Tokens (From home_neo_glassy_preview.html)
+  static const primary = Color(0xFF1A56FF); // Electric Cobalt
+  static const primaryDark = Color(0xFF0038E0); // Deep Cobalt
+  static const secondary = Color(0xFF38BDF8); // Biru Muda / Sky Blue
+  static const lime = Color(0xFFA3E635); // Soft Pistachio / Matcha (User Option 4)
+  static const limeGlow = Color(0x73A3E635);
+  static const pistachio = Color(0xFFA3E635); // Soft Pistachio / Matcha
+  static const pistachioDark = Color(0xFF1A2E05); // Deep Matcha Slate
+  static const pistachioSoft = Color(0xFFF4FCE3); // Soft Pistachio Tint
+  static const surfaceAmbient = Color(0xFFF1F5F9); // Ambient Porcelain
+  static const glassWhite = Color(0xBFFFFFFF); // Putih Glassy 75% Translucent
+  static const glassField = Color(0x99FFFFFF); // Input Field Glassy 60%
+  static const glassBorder = Color(0xFFFFFFFF); // Border Putih Glassy
+  static const darkText = Color(0xFF0F172A); // Slate 900
+  static const mutedText = Color(0xFF64748B); // Slate 500
+
+  // Neo-Studio Brand Tokens (reusable accessors)
+  static const cobalt = Color(0xFF1E45FB);
+  static const volt = Color(0xFFCDF22B);
+  static const lavender = Color(0xFFDAD9FB);
+  static const gold = Color(0xFFD97706);
+  static const surfaceSubtle = Color(0xFFF1F3FB);
+  // Soft Sage Palette Tokens
+  static const sage = Color(0xFF84A98C);
+  static const sageDark = Color(0xFF6B9080);
+  static const sageSoft = Color(0xFFE8F0EC);
+  static const sageTint = Color(0xFFD8E2DC);
+  static const sageDeep = Color(0xFF2F4F4F);
+  static const sageText = Color(0xFF354F52);
+  // Recompile trigger token
+  static const bool neoStudioTokensLoaded = true;
 
   static const ink = Color(0xFF0B1220);
   static const deepNavy = Color(0xFF0B1220);

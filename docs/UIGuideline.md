@@ -4,15 +4,14 @@
 Referensi HTML prototype berada di folder `design/`. Implementasi Flutter harus mengikuti style yang sudah disetujui dari component showcase dan design guideline.
 
 ## Main Navigation
-Bottom navigation final:
-- Home
-- Mushaf
-- Practice
-- Insight
-- Profile
+Bottom navigation 5 menu (Floating Pill Bar):
+1. **Home** (`/home`): Dashboard harian, Daily Qira centerpiece, progress streak, sapaan cerdas AI.
+2. **Mushaf** (`/mushaf`): Indeks Surah/Juz/Halaman dan pembaca Mushaf Pojok 15-baris (Alur B: Tilawah halaman penuh on-device).
+3. **Latihan** (`/practice`): Katalog materi latihan per-ayat/surah pilihan (Alur A: Evaluasi talaqqi single-ayah).
+4. **Insight** (`/insight`): Analitik mingguan, radar penguasaan huruf hijaiyah, dan deteksi huruf lemah.
+5. **Profil** (`/profile`): Profil santri, riwayat akun, pengaturan target tilawah & audio.
 
-Practice is the center microphone action. Mushaf opens page-first Quran
-reading; surah/juz/page navigation belongs in a popup or bottom sheet.
+Struktur tab: Home → Mushaf → Latihan → Insight → Profil. Latihan menjadi jembatan antara eksplorasi mushaf dan evaluasi terfokus.
 
 ## Home UI
 - Daily Qira sebagai centerpiece.

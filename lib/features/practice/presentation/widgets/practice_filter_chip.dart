@@ -21,15 +21,18 @@ class PracticeFilterChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       onSelected: (_) => onSelected(),
-      selectedColor: AppColors.navy,
-      backgroundColor: AppColors.surfaceMuted,
-      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: selected ? AppColors.surfaceElevated : AppColors.navy,
-        fontWeight: FontWeight.w800,
+      selectedColor: const Color(0xFF1A56FF),
+      backgroundColor: Colors.white.withValues(alpha: 0.90),
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : const Color(0xFF64748B),
+        fontWeight: FontWeight.w700,
+        fontSize: 12,
       ),
-      side: BorderSide(color: selected ? AppColors.navy : AppColors.line),
+      side: BorderSide(
+        color: selected ? const Color(0xFF1A56FF) : const Color(0xFFE2E8F0),
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(24),
       ),
     );
   }

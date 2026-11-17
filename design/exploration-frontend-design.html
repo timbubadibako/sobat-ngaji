@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="parchment" data-viewport="tablet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobat Ngaji — Sacred Talaqqi Studio &amp; Editorial Inspection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       ARCHIVAL COLOR TOKENS & SYSTEM VARIABLES
+       ========================================================================== */
+    :root {
+      /* Base Materials */
+      --bg-base: #FAF8F5;
+      --bg-folio: #F4EFE6;
+      --bg-vellum: #FFFFFF;
+      --bg-vellum-trans: rgba(255, 255, 255, 0.85);
+      --bg-glass: rgba(250, 248, 245, 0.92);
+
+      /* Inks */
+      --ink-lapis: #111D35;
+      --ink-charcoal: #2A3342;
+      --ink-sepia: #5A5348;
+      --ink-muted: #8E877B;
+      --ink-faint: #C9C3B8;
+
+      /* Illumination Accents */
+      --gold-burnished: #C59B27;
+      --gold-deep: #9D7B1C;
+      --gold-leaf: #E2B946;
+      --gold-wash: rgba(197, 155, 39, 0.12);
+      --gold-border: rgba(197, 155, 39, 0.35);
+
+      /* Tajweed Acoustic Palette */
+      --sage-jade: #2D6A4F;
+      --sage-wash: rgba(45, 106, 79, 0.10);
+      --sage-border: rgba(45, 106, 79, 0.30);
+      --sage-glow: rgba(45, 106, 79, 0.20);
+
+      --cinnabar-red: #9B2226;
+      --cinnabar-wash: rgba(155, 34, 38, 0.10);
+      --cinnabar-border: rgba(155, 34, 38, 0.30);
+      --cinnabar-glow: rgba(155, 34, 38, 0.20);
+
+      --amber-ghunnah: #B87333;
+      --amber-wash: rgba(184, 115, 51, 0.10);
+      --amber-border: rgba(184, 115, 51, 0.30);
+
+      /* Structural Linework */
+      --rule-hairline: rgba(90, 83, 72, 0.14);
+      --rule-solid: #E5DFD4;
+      --rule-gold-double: double 3px #C59B27;
+      
+      /* Typography */
+      --font-arabic-quran: 'Amiri Quran', 'Scheherazade New', serif;
+      --font-arabic-text: 'Amiri', 'Scheherazade New', serif;
+      --font-editorial: 'Cormorant Garamond', Georgia, serif;
+      --font-interface: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+      /* Radii & Shadows */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+      --shadow-folio: 0 4px 20px -2px rgba(17, 29, 53, 0.05), 0 12px 36px -4px rgba(90, 83, 72, 0.08);
+      --shadow-pressed: inset 0 2px 4px rgba(17, 29, 53, 0.06);
+      --shadow-gold-halo: 0 0 16px rgba(197, 155, 39, 0.28);
+      --trans-gentle: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Layl / Midnight Lapis Theme */
+    [data-theme="layl"] {
+      --bg-base: #0B1324;
+      --bg-folio: #111D35;
+      --bg-vellum: #162442;
+      --bg-vellum-trans: rgba(22, 36, 66, 0.88);
+      --bg-glass: rgba(11, 19, 36, 0.94);
+
+      --ink-lapis: #F5F1E8;
+      --ink-charcoal: #E2DDCE;
+      --ink-sepia: #B5AD9D;
+      --ink-muted: #7E899E;
+      --ink-faint: #2C3C5C;
+
+      --gold-burnished: #E2B946;
+      --gold-deep: #C59B27;
+      --gold-leaf: #F5D374;
+      --gold-wash: rgba(226, 185, 70, 0.16);
+      --gold-border: rgba(226, 185, 70, 0.40);
+
+      --sage-jade: #4EBA85;
+      --sage-wash: rgba(78, 186, 133, 0.15);
+      --sage-border: rgba(78, 186, 133, 0.38);
+
+      --cinnabar-red: #E85D61;
+      --cinnabar-wash: rgba(232, 93, 97, 0.18);
+      --cinnabar-border: rgba(232, 93, 97, 0.42);
+
+      --amber-ghunnah: #E09E5A;
+      --amber-wash: rgba(224, 158, 90, 0.16);
+      --amber-border: rgba(224, 158, 90, 0.38);
+
+      --rule-hairline: rgba(226, 217, 199, 0.12);
+      --rule-solid: #223456;
+      --shadow-folio: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Reset & Base Setup */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--ink-lapis);
+      font-family: var(--font-interface);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(197, 155, 39, 0.05) 0%, transparent 75%),
+        radial-gradient(circle at 90% 90%, rgba(45, 106, 79, 0.03) 0%, transparent 60%);
+    }
+
+    /* ==========================================================================
+       TOP ARCHITECTURAL COMMAND BAR (Viewport & Theme Controller)
+       ========================================================================== */
+    .control-deck {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule-hairline);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rub-el-hizb-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--gold-burnished);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-editorial);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink-lapis);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span.folio-tag {
+      font-family: var(--font-interface);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      color: var(--gold-burnished);
+      background: var(--gold-wash);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .director-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .segmented-switch {
+      display: inline-flex;
+      background: var(--bg-folio);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule-hairline);
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-family: var(--font-interface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-sepia);
+      border-radius: calc(var(--radius-md) - 2px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--trans-gentle);
+    }
+
+    .segmented-btn:hover {
+      color: var(--ink-lapis);
+    }
+
+    .segmented-btn.active {
+      background: var(--bg-vellum);
+      color: var(--ink-lapis);
+      box-shadow: 0 2px 6px rgba(17, 29, 53, 0.08);
+    }
+
+    .theme-toggle-btn {
+      background: var(--bg-folio);
+      border: 1px solid var(--rule-hairline);
+      border-radius: var(--radius-md);
+      color: var(--ink-lapis);
+      padding: 6px 12px;
+      font-family: var(--font-interface);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: var(--trans-gentle);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--gold-burnished);
+    }
+
+    /* ==========================================================================
+       VIEWPORT SIMULATION CONTAINER
+       ========================================================================== */
+    .viewport-canvas {
+      padding: 32px 20px 80px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 60px);
+    }
+
+    .device-shell {
+      width: 100%;
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Viewport widths based on parent data-viewport */
+    [data-viewport="phone"] .device-shell {
+      max-width: 410px;
+      border: 10px solid #222938;
+      border-radius: 44px;
+      padding: 4px;
+      background: #111D35;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-viewport="phone"] .manuscript-stage {
+      border-radius: 34px;
+      overflow: hidden;
+    }
+
+    [data-viewport="tablet"] .device-shell {
+      max-width: 1120px;
+    }
+
+    [data-viewport="fluid"] .device-shell {
+      max-width: 1400px;
+    }
+
+    /* Phone Bezel Header Indicator */
+    .phone-speaker-notch {
+      display: none;
+      width: 120px;
+      height: 18px;
+      background: #222938;
+      border-radius: 12px;
+      margin: 8px auto 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    [data-viewport="phone"] .phone-speaker-notch {
+      display: flex;
+    }
+
+    .phone-camera-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #090e18;
+    }
+
+    /* ==========================================================================
+       MANUSCRIPT STAGE & ILLUMINATION ARCHITECTURE
+       ========================================================================== */
+    .manuscript-stage {
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-solid);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-folio);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Traditional Framing Border with Girih Corners */
+    .folio-illuminated-border {
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--gold-border);
+      pointer-events: none;
+      border-radius: calc(var(--radius-lg) - 6px);
+    }
+
+    .folio-illuminated-border::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid var(--rule-hairline);
+    }
+
+    /* Folio Top Vignette */
+    .folio-header {
+      padding: 32px 36px 16px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--rule-hairline);
+    }
+
+    .surah-identification {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .revelation-rubric {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-burnished);
+    }
+
+    .revelation-rubric::before {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 1px;
+      background: var(--gold-burnished);
+    }
+
+    .surah-calligraphic-name {
+      font-family: var(--font-editorial);
+      font-size: 2.1rem;
+      font-weight: 600;
+      color: var(--ink-lapis);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .surah-arabic-badge {
+      font-family: var(--font-arabic-quran);
+      font-size: 1.8rem;
+      direction: rtl;
+      color: var(--ink-lapis);
+    }
+
+    .folio-meta-stats {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mode-spec {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-sepia);
+    }
+
+    .academic-cert-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--sage-jade);
+      background: var(--sage-wash);
+      border: 1px solid var(--sage-border);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Main Studio Split Layout */
+    .studio-main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 900px) {
+      [data-viewport="tablet"] .studio-main-grid,
+      [data-viewport="fluid"] .studio-main-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    /* Left Pane: Sacred Talaqqi Folio */
+    .sacred-recitation-folio {
+      padding: 36px 36px 30px;
+      border-right: 1px solid var(--rule-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Bismillah Cartouche Banner */
+    .bismillah-cartouche {
+      margin: 0 auto 28px;
+      text-align: center;
+      position: relative;
+      padding: 12px 24px;
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, var(--bg-folio) 0%, var(--bg-vellum) 100%);
+      width: fit-content;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .bismillah-cartouche::before,
+    .bismillah-cartouche::after {
+      content: '❖';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-burnished);
+      font-size: 0.7rem;
+    }
+    .bismillah-cartouche::before { left: 8px; }
+    .bismillah-cartouche::after { right: 8px; }
+
+    .bismillah-arabic {
+      font-family: var(--font-arabic-quran);
+      font-size: 1.45rem;
+      color: var(--ink-lapis);
+      direction: rtl;
+      letter-spacing: 0.02em;
+    }
+
+    /* Quranic Continuous Text Block */
+    .mushaf-script-arena {
+      direction: rtl;
+      text-align: justify;
+      text-align-last: center;
+      font-family: var(--font-arabic-quran);
+      font-size: 2.15rem;
+      line-height: 2.35;
+      padding: 12px 8px 30px;
+      user-select: none;
+    }
+
+    /* Word-Level Subtle Watercolor Wash Treatment */
+    .m-word {
+      display: inline-block;
+      position: relative;
+      padding: 0 7px;
+      margin: 0 2px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--trans-gentle);
+      border-bottom: 2px solid transparent;
+    }
+
+    /* Match (Sage Jade wash) */
+    .m-word[data-status="match"] {
+      background: var(--sage-wash);
+      color: var(--ink-lapis);
+      border-bottom-color: var(--sage-jade);
+    }
+
+    /* Warning / Nuance (Amber wash) */
+    .m-word[data-status="warn"] {
+      background: var(--amber-wash);
+      color: var(--ink-lapis);
+      border-bottom-color: var(--amber-ghunnah);
+    }
+
+    /* Makhraj Error (Cinnabar Red wash) */
+    .m-word[data-status="error"] {
+      background: var(--cinnabar-wash);
+      color: var(--ink-lapis);
+      border-bottom-color: var(--cinnabar-red);
+      animation: subtle-pulse 3s infinite ease-in-out;
+    }
+
+    @keyframes subtle-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(155, 34, 38, 0); }
+      50% { box-shadow: 0 0 0 4px rgba(155, 34, 38, 0.14); }
+    }
+
+    .m-word:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(17, 29, 53, 0.08);
+    }
+
+    /* Selected Active State with Calligraphic Brackets */
+    .m-word.selected {
+      background: var(--gold-wash) !important;
+      border-bottom-color: var(--gold-burnished) !important;
+      box-shadow: var(--shadow-gold-halo);
+    }
+
+    .m-word.selected::before,
+    .m-word.selected::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--gold-burnished);
+      border-radius: 1px;
+    }
+    .m-word.selected::before { right: -3px; }
+    .m-word.selected::after { left: -3px; }
+
+    /* Traditional Ayah End Medallion ۝ */
+    .ayah-marker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      position: relative;
+      margin: 0 6px;
+      vertical-align: middle;
+      color: var(--gold-burnished);
+    }
+
+    .ayah-marker svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .ayah-marker-number {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-arabic-text);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-lapis);
+      line-height: 1;
+    }
+
+    /* Legend Guide */
+    .manuscript-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--rule-hairline);
+      background: var(--bg-folio);
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-sepia);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .legend-dot.match { background: var(--sage-jade); }
+    .legend-dot.warn { background: var(--amber-ghunnah); }
+    .legend-dot.error { background: var(--cinnabar-red); }
+
+    /* ==========================================================================
+       RIGHT PANE: EDITORIAL INSPECTION DRAWER & ANATOMICAL PHONETICS
+       ========================================================================== */
+    .editorial-drawer-panel {
+      padding: 32px 30px;
+      background: var(--bg-folio);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: relative;
+    }
+
+    .inspection-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--rule-hairline);
+      padding-bottom: 16px;
+    }
+
+    .inspected-word-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .inspected-arabic-display {
+      font-family: var(--font-arabic-quran);
+      font-size: 2.4rem;
+      line-height: 1.2;
+      color: var(--ink-lapis);
+      direction: rtl;
+    }
+
+    .inspected-phonetic-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .phonetic-ipa {
+      font-family: var(--font-editorial);
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--gold-burnished);
+    }
+
+    .translation-meaning {
+      font-size: 0.8rem;
+      color: var(--ink-sepia);
+    }
+
+    .status-verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-verdict-badge.error {
+      background: var(--cinnabar-wash);
+      color: var(--cinnabar-red);
+      border: 1px solid var(--cinnabar-border);
+    }
+
+    .status-verdict-badge.warn {
+      background: var(--amber-wash);
+      color: var(--amber-ghunnah);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-verdict-badge.match {
+      background: var(--sage-wash);
+      color: var(--sage-jade);
+      border: 1px solid var(--sage-border);
+    }
+
+    /* Diagnosis Commentary Card */
+    .diagnostic-critique-card {
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-hairline);
+      border-left: 3px solid var(--cinnabar-red);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .critique-kicker {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .critique-body {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--ink-charcoal);
+    }
+
+    /* Makhraj Anatomy Sagittal Illustration */
+    .anatomy-section {
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-editorial-title {
+      font-family: var(--font-editorial);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink-lapis);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .anatomy-diagram-wrapper {
+      position: relative;
+      width: 100%;
+      height: 140px;
+      background: var(--bg-folio);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vocal-tract-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 135px;
+    }
+
+    /* Acoustic Comparison Deck: Ustadz vs Antum */
+    .waveform-compare-block {
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .track-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .track-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-sepia);
+    }
+
+    .track-waveform-visual {
+      height: 38px;
+      background: var(--bg-folio);
+      border-radius: var(--radius-sm);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .track-waveform-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .wave-bar {
+      flex: 1;
+      height: 30%;
+      background: var(--ink-muted);
+      border-radius: 1px;
+      transition: height 0.2s ease;
+    }
+
+    .track-row.ustadz .wave-bar { background: var(--gold-burnished); }
+    .track-row.student .wave-bar { background: var(--cinnabar-red); }
+
+    .acoustic-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-acoustic {
+      appearance: none;
+      border: 1px solid var(--rule-hairline);
+      background: var(--bg-folio);
+      color: var(--ink-lapis);
+      font-family: var(--font-interface);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--trans-gentle);
+    }
+
+    .btn-acoustic:hover {
+      background: var(--bg-vellum);
+      border-color: var(--gold-burnished);
+    }
+
+    /* Tajweed Rules & Sifat Attribute Table */
+    .shifat-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shifat-chip {
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-hairline);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shifat-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .shifat-val {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-lapis);
+    }
+
+    /* ==========================================================================
+       BOTTOM DECK: AUDIOPHILE TALAQQI RECORDING PLAYER
+       ========================================================================== */
+    .audiophile-player-deck {
+      border-top: 1px solid var(--rule-hairline);
+      background: var(--bg-vellum);
+      padding: 20px 36px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .deck-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .deck-track-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qari-avatar-seal {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gold-wash);
+      color: var(--gold-burnished);
+      font-family: var(--font-arabic-text);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .track-titles {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .track-reciter {
+      font-family: var(--font-editorial);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink-lapis);
+      line-height: 1.1;
+    }
+
+    .track-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-sepia);
+    }
+
+    /* Waveform Canvas Arena */
+    .waveform-live-container {
+      position: relative;
+      width: 100%;
+      height: 52px;
+      background: var(--bg-folio);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--rule-hairline);
+    }
+
+    #liveWaveformCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .waveform-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gold-burnished);
+      box-shadow: 0 0 8px var(--gold-burnished);
+      left: 38%;
+      pointer-events: none;
+      transition: left 0.1s linear;
+    }
+
+    /* Audiophile Transport Controls */
+    .deck-transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .time-readout {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--ink-sepia);
+      min-width: 90px;
+    }
+
+    .main-transport-buttons {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .transport-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-lapis);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      transition: var(--trans-gentle);
+    }
+
+    .transport-btn:hover {
+      background: var(--bg-folio);
+      color: var(--gold-burnished);
+    }
+
+    .transport-btn.play-master {
+      width: 48px;
+      height: 48px;
+      background: var(--ink-lapis);
+      color: var(--bg-base);
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 4px 12px rgba(17, 29, 53, 0.2);
+    }
+
+    .transport-btn.play-master:hover {
+      background: var(--gold-burnished);
+      color: #FFFFFF;
+      transform: scale(1.05);
+    }
+
+    .record-action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .speed-btn-chip {
+      appearance: none;
+      background: var(--bg-folio);
+      border: 1px solid var(--rule-hairline);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-sepia);
+      cursor: pointer;
+    }
+
+    .btn-record-talaqqi {
+      appearance: none;
+      border: 1px solid var(--cinnabar-border);
+      background: var(--cinnabar-wash);
+      color: var(--cinnabar-red);
+      font-family: var(--font-interface);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: var(--trans-gentle);
+    }
+
+    .btn-record-talaqqi:hover {
+      background: var(--cinnabar-red);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(155, 34, 38, 0.25);
+    }
+
+    .btn-record-talaqqi.recording {
+      animation: rec-pulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes rec-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.98); }
+    }
+
+    /* ==========================================================================
+       ACADEMIC SCORE & ILLUMINATED CERTIFICATE OF MASTERY
+       ========================================================================== */
+    .certificate-folio-section {
+      background: linear-gradient(180deg, var(--bg-folio) 0%, var(--bg-vellum) 100%);
+      border-top: 1px solid var(--rule-hairline);
+      padding: 40px 36px 36px;
+      position: relative;
+    }
+
+    .cert-heading-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--rule-hairline);
+      padding-bottom: 14px;
+    }
+
+    .cert-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cert-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-burnished);
+    }
+
+    .cert-main-title {
+      font-family: var(--font-editorial);
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--ink-lapis);
+    }
+
+    .cert-overall-seal {
+      text-align: right;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .grade-score-large {
+      font-family: var(--font-editorial);
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--gold-burnished);
+      line-height: 1;
+    }
+
+    .grade-arabic-name {
+      font-family: var(--font-arabic-text);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--sage-jade);
+    }
+
+    .cert-metrics-quad {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-illuminated-card {
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-illuminated-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--rule-hairline);
+    }
+
+    .metric-illuminated-card.gold::before { background: var(--gold-burnished); }
+    .metric-illuminated-card.jade::before { background: var(--sage-jade); }
+    .metric-illuminated-card.amber::before { background: var(--amber-ghunnah); }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .metric-arabic-sub {
+      font-family: var(--font-arabic-text);
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .metric-name-id {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-lapis);
+    }
+
+    .metric-score-val {
+      font-family: var(--font-editorial);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--ink-lapis);
+      line-height: 1;
+    }
+
+    .metric-progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-folio);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .metric-progress-fill {
+      height: 100%;
+      background: var(--ink-lapis);
+      border-radius: var(--radius-full);
+    }
+
+    .metric-illuminated-card.gold .metric-progress-fill { background: var(--gold-burnished); }
+    .metric-illuminated-card.jade .metric-progress-fill { background: var(--sage-jade); }
+    .metric-illuminated-card.amber .metric-progress-fill { background: var(--amber-ghunnah); }
+
+    .metric-status-note {
+      font-size: 0.72rem;
+      color: var(--ink-sepia);
+      line-height: 1.35;
+    }
+
+    /* Final Evaluator Statement & Action Row */
+    .cert-footer-verdict {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--bg-vellum);
+      border: 1px solid var(--rule-hairline);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+    }
+
+    @media (min-width: 768px) {
+      .cert-footer-verdict {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .evaluator-statement {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      max-width: 680px;
+    }
+
+    .sanad-seal-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      color: var(--gold-burnished);
+    }
+
+    .evaluator-text {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--ink-charcoal);
+    }
+
+    .cert-action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-cert-primary {
+      appearance: none;
+      background: var(--gold-burnished);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-interface);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(197, 155, 39, 0.3);
+      transition: var(--trans-gentle);
+    }
+
+    .btn-cert-primary:hover {
+      background: var(--gold-deep);
+    }
+
+    .btn-cert-outline {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule-hairline);
+      color: var(--ink-lapis);
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-interface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--trans-gentle);
+    }
+
+    .btn-cert-outline:hover {
+      border-color: var(--ink-lapis);
+    }
+
+    /* SVG Icon Helpers */
+    .icon-ui {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       DIRECTOR CONTROL BAR: VIEWPORT & THEME CONTROLS
+       ========================================================================== -->
+  <header class="control-deck">
+    <div class="brand-mark">
+      <svg class="rub-el-hizb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor"/>
+        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" transform="rotate(45 12 12)"/>
+        <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+      </svg>
+      <div class="brand-title">
+        صُحُف <span style="font-size: 1rem; font-weight:400; opacity:0.6;">—</span> Sobat Ngaji
+        <span class="folio-tag">Talaqqi Studio</span>
+      </div>
+    </div>
+
+    <div class="director-controls">
+      <!-- Viewport Switcher -->
+      <div class="segmented-switch" id="viewportSwitch">
+        <button class="segmented-btn" data-vp="phone" title="Phone 390px">
+          <svg class="icon-ui" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Ponsel</span>
+        </button>
+        <button class="segmented-btn active" data-vp="tablet" title="Tablet / Desktop Studio 1024px">
+          <svg class="icon-ui" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Tablet Studio</span>
+        </button>
+        <button class="segmented-btn" data-vp="fluid" title="Layar Penuh Fluid">
+          <svg class="icon-ui" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>Penuh</span>
+        </button>
+      </div>
+
+      <!-- Theme Switcher -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Beralih Antara Alabaster Parchment dan Midnight Lapis">
+        <svg class="icon-ui" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span id="themeLabel">Nahār (Parchment)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       VIEWPORT STAGE
+       ========================================================================== -->
+  <main class="viewport-canvas">
+    <div class="device-shell">
+      <div class="phone-speaker-notch">
+        <div class="phone-camera-dot"></div>
+      </div>
+
+      <div class="manuscript-stage">
+        <div class="folio-illuminated-border"></div>
+
+        <!-- 1. FOLIO HEADER: SURAH METADATA -->
+        <header class="folio-header">
+          <div class="surah-identification">
+            <span class="revelation-rubric">Makkiyyah • 7 Ayat • Juz 1</span>
+            <h1 class="surah-calligraphic-name">Surah Al-Fātiḥah</h1>
+          </div>
+          <div class="surah-arabic-badge">
+            سُورَةُ ٱلْفَاتِحَةِ
+          </div>
+          <div class="folio-meta-stats">
+            <span class="mode-spec">Model Talaqqi AI v4.2</span>
+            <span class="academic-cert-pill">
+              <svg class="icon-ui" style="width:12px; height:12px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              Riwayat Hafsh 'an 'Ashim
+            </span>
+          </div>
+        </header>
+
+        <!-- 2. STUDIO MAIN SPLIT GRID -->
+        <div class="studio-main-grid">
+
+          <!-- LEFT COLUMN: SACRED TALAQQI FOLIO -->
+          <section class="sacred-recitation-folio">
+            <div>
+              <!-- Bismillah Illuminative Cartouche -->
+              <div class="bismillah-cartouche">
+                <div class="bismillah-arabic">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+              </div>
+
+              <!-- Continuous Arabic Verse Block with Word Taps -->
+              <div class="mushaf-script-arena" id="mushafScriptArena">
+                <!-- AYAH 1 -->
+                <span class="m-word" data-word-id="w1" data-status="match" data-text="بِسْمِ" data-ipa="/bis.mi/" data-meaning="Dengan menyebut nama" data-makhraj="Syafatain (Baa') &amp; Al-Lisan (Sin)" data-tajweed="Tarqiq pada huruf Ba', sifat Hams &amp; Shafir pada Sin" data-verdict="Fasahah Sempurna" data-score="98%" data-notes="Artikulasi Ba' rapat sempurna dengan pelepasan lembut. Shafir huruf Sin bersih tanpa desis berlebihan.">بِسْمِ</span>
+                <span class="m-word" data-word-id="w2" data-status="match" data-text="ٱللَّهِ" data-ipa="/al.laː.hi/" data-meaning="Allah" data-makhraj="Lam Tarqiq (Tepi Lidah)" data-tajweed="Lam Jalalah dibaca Tarqiq karena kasrah sebelumnya" data-verdict="Fasahah Sempurna" data-score="96%" data-notes="Lam Jalalah dibaca tipis (tarqiq) dengan ketebalan yang tepat karena didahului harakat kasrah.">ٱللَّهِ</span>
+                <span class="m-word" data-word-id="w3" data-status="warn" data-text="ٱلرَّحْمَـٰنِ" data-ipa="/ar.raħ.maː.ni/" data-meaning="Maha Pengasih" data-makhraj="Wasat Al-Halq (Haa' ح) &amp; Ra' Tafkhim" data-tajweed="Idgham Syamsiyah &amp; Mad Ashli 2 Harakat" data-verdict="Nuansa: Durasi Haa' Terlalu Singkat" data-score="84%" data-notes="Huruf Ha' (ح) bersih pada Wasat Al-Halq, namun sifat Rakhawah (aliran suara) sedikit tergesa-gesa. Perpanjang desis halusnya.">ٱلرَّحْمَـٰنِ</span>
+                <span class="m-word" data-word-id="w4" data-status="match" data-text="ٱلرَّحِيمِ" data-ipa="/ar.ra.ħiːm/" data-meaning="Maha Penyayang" data-makhraj="Wasat Al-Halq &amp; Mad Aridh Lissukun" data-tajweed="Mad Aridh Lissukun (4 Harakat disarankan saat tartil)" data-verdict="Fasahah Sempurna" data-score="95%" data-notes="Kadar mad 4 harakat sangat stabil, waqf sukun pada mim dengan sifat tawasuth yang proporsional.">ٱلرَّحِيمِ</span>
+
+                <!-- Ayah 1 End Medallion -->
+                <span class="ayah-marker" title="Ayat 1">
+                  <svg viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="18" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2,2"/>
+                  </svg>
+                  <span class="ayah-marker-number">١</span>
+                </span>
+
+                <!-- AYAH 2 -->
+                <span class="m-word selected" data-word-id="w5" data-status="error" data-text="ٱلْحَمْدُ" data-ipa="/al.ħam.du/" data-meaning="Segala puji" data-makhraj="Wasat Al-Halq (Huruf Ha' ح)" data-tajweed="Idzhar Qamariyah &amp; Sifat Hams-Rakhawah" data-verdict="Deviasi Makhraj: Pergeseran Huruf Ha'" data-score="68%" data-notes="Titik artikulasi huruf Ha' (ح) tergelincir mendekati Aqshal Halq menyerupai Ha' besar (هـ). Sifat Hams dan kekeringan nafas terganggu.">ٱلْحَمْدُ</span>
+                <span class="m-word" data-word-id="w6" data-status="match" data-text="لِلَّهِ" data-ipa="/lil.laː.hi/" data-meaning="Bagi Allah" data-makhraj="Lam Tarqiq &amp; Wasat Lisan" data-tajweed="Lam Jalalah Tarqiq, mad thabi'i 2 harakat" data-verdict="Fasahah Sempurna" data-score="97%" data-notes="Pengucapan harakat kasrah murni 'li', ketebalan lam jalalah terjaga dalam derajat tarqiq optimal.">لِلَّهِ</span>
+                <span class="m-word" data-word-id="w7" data-status="match" data-text="رَبِّ" data-ipa="/rab.bi/" data-meaning="Tuhan semesta" data-makhraj="Tharf Al-Lisan (Ra' Tafkhim)" data-tajweed="Tafkhim pada Ra' fathah &amp; Nabr lembut pada Tasydid" data-verdict="Fasahah Sempurna" data-score="93%" data-notes="Getaran Ra' (takrir) ditekan hanya satu ketukan yang tepat, tekanan tasydid ba' tidak meledak berlebihan.">رَبِّ</span>
+                <span class="m-word" data-word-id="w8" data-status="warn" data-text="ٱلْعَـٰلَمِينَ" data-ipa="/al.ʕaː.la.miːn/" data-meaning="Seluruh alam" data-makhraj="Wasat Al-Halq (Huruf 'Ain ع)" data-tajweed="Idzhar Qamariyah &amp; Mad Aridh Lissukun" data-verdict="Nuansa: Kedalaman 'Ain Kurang Pekat" data-score="82%" data-notes="Epiglotis kurang menekan ke dinding faring belakang saat membunyikan huruf 'Ain, sehingga suara sedikit tipis.">ٱلْعَـٰلَمِينَ</span>
+
+                <!-- Ayah 2 End Medallion -->
+                <span class="ayah-marker" title="Ayat 2">
+                  <svg viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="18" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2,2"/>
+                  </svg>
+                  <span class="ayah-marker-number">٢</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Watercolor Legend -->
+            <div class="manuscript-legend">
+              <div class="legend-item">
+                <span class="legend-dot match"></span>
+                <span>Fasahah Sesuai (85-100%)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot warn"></span>
+                <span>Nuansa Shifat (75-84%)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot error"></span>
+                <span>Deviasi Makhraj (&lt;75%)</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN: EDITORIAL INSPECTION DRAWER -->
+          <aside class="editorial-drawer-panel" id="inspectionDrawer">
+            <!-- Inspection Header -->
+            <div class="inspection-header">
+              <div class="inspected-word-meta">
+                <div class="inspected-arabic-display" id="inspectArabic">ٱلْحَمْدُ</div>
+                <div class="inspected-phonetic-row">
+                  <span class="phonetic-ipa" id="inspectIpa">/al.ħam.du/</span>
+                  <span class="translation-meaning" id="inspectMeaning">Segala puji</span>
+                </div>
+              </div>
+              <div class="status-verdict-badge error" id="inspectVerdictBadge">
+                <span id="inspectScoreTag">68%</span>
+                <span id="inspectStatusLabel">Deviasi Makhraj</span>
+              </div>
+            </div>
+
+            <!-- Diagnostic Critique Card -->
+            <div class="diagnostic-critique-card" id="critiqueBox">
+              <div class="critique-kicker">
+                <span>Telaah Fonetik AI</span>
+                <span id="inspectTargetChar">Fokus: Huruf Ha' (ح)</span>
+              </div>
+              <p class="critique-body" id="inspectCritiqueText">
+                Titik artikulasi huruf Ha' (ح) tergelincir mendekati Aqshal Halq menyerupai Ha' besar (هـ). Sifat Hams dan desisan udara murni tidak keluar secara proporsional dari tengah tenggorokan.
+              </p>
+            </div>
+
+            <!-- Makhraj Anatomy Sagittal Illustration -->
+            <div class="anatomy-section">
+              <div class="section-editorial-title">
+                <span>Anatomi Titik Artikulasi (Makhraj)</span>
+                <span style="font-size:0.75rem; color:var(--gold-burnished);" id="inspectMakhrajZone">وسط الحلق — Wasat Al-Halq</span>
+              </div>
+              <div class="anatomy-diagram-wrapper">
+                <!-- SVG Human Vocal Tract Sagittal Cross-Section -->
+                <svg class="vocal-tract-svg" viewBox="0 0 340 140" fill="none">
+                  <!-- Sagittal Outline -->
+                  <path d="M 40 120 C 50 85 70 50 110 35 C 150 20 200 25 240 45 C 270 60 290 85 300 120" stroke="var(--ink-faint)" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Hard & Soft Palate -->
+                  <path d="M 120 40 C 160 38 210 50 230 75 C 240 90 235 110 220 120" stroke="var(--ink-faint)" stroke-width="1.8" stroke-dasharray="3,3"/>
+                  <!-- Tongue Body -->
+                  <path d="M 70 120 C 85 95 120 85 155 85 C 190 85 205 105 210 120" fill="var(--bg-vellum)" stroke="var(--ink-muted)" stroke-width="2"/>
+                  <!-- Vocal Chords / Larynx base -->
+                  <path d="M 110 120 L 110 135 M 130 120 L 130 135" stroke="var(--ink-muted)" stroke-width="2"/>
+                  
+                  <!-- Target Makhraj Hotspot Indicators -->
+                  <!-- 1. Aqsha al-halq -->
+                  <circle cx="115" cy="115" r="4" fill="var(--ink-faint)"/>
+                  <!-- 2. Wasat al-halq (Active Target) -->
+                  <g id="hotspotWasat">
+                    <circle cx="125" cy="98" r="9" fill="var(--cinnabar-wash)" stroke="var(--cinnabar-red)" stroke-width="2"/>
+                    <circle cx="125" cy="98" r="4" fill="var(--cinnabar-red)">
+                      <animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                  </g>
+                  <!-- 3. Adna al-halq -->
+                  <circle cx="140" cy="78" r="4" fill="var(--ink-faint)"/>
+                  <!-- 4. Lisan / Tongue tip -->
+                  <circle cx="205" cy="88" r="4" fill="var(--ink-faint)"/>
+                  <!-- 5. Syafatain / Lips -->
+                  <circle cx="270" cy="65" r="4" fill="var(--ink-faint)"/>
+
+                  <!-- Callout Pointer Line -->
+                  <line x1="125" y1="90" x2="160" y2="55" stroke="var(--cinnabar-red)" stroke-width="1.2" stroke-dasharray="2,2"/>
+                  <rect x="165" y="44" width="130" height="22" rx="3" fill="var(--bg-vellum)" stroke="var(--cinnabar-border)"/>
+                  <text x="172" y="59" fill="var(--cinnabar-red)" font-family="var(--font-interface)" font-size="10" font-weight="700">Tengah Faring (Wasat)</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Acoustic Waveform Comparison Deck -->
+            <div class="waveform-compare-block">
+              <div class="section-editorial-title">
+                <span>Perbandingan Kontur Akustik Formant</span>
+                <span style="font-size:0.75rem; color:var(--ink-muted);">16 kHz Talaqqi Match</span>
+              </div>
+
+              <!-- Track: Ustadz Reference -->
+              <div class="track-row ustadz">
+                <div class="track-meta">
+                  <span>Qari Mu'allim (Baku)</span>
+                  <span style="color:var(--gold-burnished);">Hams Murni 100%</span>
+                </div>
+                <div class="track-waveform-visual" id="waveRefVisual">
+                  <div class="track-waveform-bars">
+                    <span class="wave-bar" style="height:25%"></span>
+                    <span class="wave-bar" style="height:45%"></span>
+                    <span class="wave-bar" style="height:85%"></span>
+                    <span class="wave-bar" style="height:90%"></span>
+                    <span class="wave-bar" style="height:70%"></span>
+                    <span class="wave-bar" style="height:40%"></span>
+                    <span class="wave-bar" style="height:60%"></span>
+                    <span class="wave-bar" style="height:95%"></span>
+                    <span class="wave-bar" style="height:75%"></span>
+                    <span class="wave-bar" style="height:35%"></span>
+                    <span class="wave-bar" style="height:20%"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Track: Student Tilawah -->
+              <div class="track-row student">
+                <div class="track-meta">
+                  <span>Tilawah Antum (Rekaman)</span>
+                  <span style="color:var(--cinnabar-red);" id="inspectStudentDevLabel">Deviasi 32% (Kurang Bersih)</span>
+                </div>
+                <div class="track-waveform-visual" id="waveStudentVisual">
+                  <div class="track-waveform-bars">
+                    <span class="wave-bar" style="height:20%"></span>
+                    <span class="wave-bar" style="height:35%"></span>
+                    <span class="wave-bar" style="height:55%"></span>
+                    <span class="wave-bar" style="height:50%"></span>
+                    <span class="wave-bar" style="height:35%"></span>
+                    <span class="wave-bar" style="height:30%"></span>
+                    <span class="wave-bar" style="height:75%"></span>
+                    <span class="wave-bar" style="height:80%"></span>
+                    <span class="wave-bar" style="height:45%"></span>
+                    <span class="wave-bar" style="height:30%"></span>
+                    <span class="wave-bar" style="height:15%"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Audio Compare Audition Buttons -->
+              <div class="acoustic-actions">
+                <button class="btn-acoustic" id="playUstadzAudioBtn">
+                  <svg class="icon-ui" style="width:14px; height:14px; color:var(--gold-burnished);" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span>Dengar Ustadz</span>
+                </button>
+                <button class="btn-acoustic" id="playStudentAudioBtn">
+                  <svg class="icon-ui" style="width:14px; height:14px; color:var(--cinnabar-red);" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span>Dengar Antum</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Shifat Huruf Matrix Table -->
+            <div class="shifat-matrix">
+              <div class="shifat-chip">
+                <span class="shifat-label">Sifat Utama</span>
+                <span class="shifat-val" id="inspectSifat1">Al-Hams (جريان النفس)</span>
+              </div>
+              <div class="shifat-chip">
+                <span class="shifat-label">Sifat Suara</span>
+                <span class="shifat-val" id="inspectSifat2">Ar-Rakhawah (جريان الصوت)</span>
+              </div>
+              <div class="shifat-chip">
+                <span class="shifat-label">Tinggi Lidah</span>
+                <span class="shifat-val" id="inspectSifat3">Al-Istifal (انخفاض اللسان)</span>
+              </div>
+              <div class="shifat-chip">
+                <span class="shifat-label">Bukaan Rongga</span>
+                <span class="shifat-val" id="inspectSifat4">Al-Infitah (انفتاح)</span>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+
+        <!-- 3. BOTTOM AUDIOPHILE TALAQQI RECORDING PLAYER -->
+        <footer class="audiophile-player-deck">
+          <div class="deck-top-row">
+            <div class="deck-track-info">
+              <div class="qari-avatar-seal">عَف</div>
+              <div class="track-titles">
+                <span class="track-reciter">Syaikh Mishary Rashid Al-Afasy</span>
+                <span class="track-subtitle">Al-Fatihah — Ayat 1 &amp; 2 • Pelatihan Talaqqi Tartil</span>
+              </div>
+            </div>
+            <div class="record-action-group">
+              <button class="speed-btn-chip" id="speedToggleBtn">1.0x Tempo</button>
+              <button class="btn-record-talaqqi" id="recordTalaqqiBtn">
+                <svg class="icon-ui" style="width:14px; height:14px;" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                <span id="recordBtnLabel">Rekam Talaqqi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Organic Live Waveform Canvas Arena -->
+          <div class="waveform-live-container" id="waveformContainer">
+            <canvas id="liveWaveformCanvas" width="900" height="52"></canvas>
+            <div class="waveform-playhead" id="playheadIndicator"></div>
+          </div>
+
+          <!-- Transport Scrubber & Controls -->
+          <div class="deck-transport-bar">
+            <div class="time-readout" id="timecodeDisplay">00:03.4 / 00:09.2</div>
+            <div class="main-transport-buttons">
+              <button class="transport-btn" id="rewindBtn" title="Mundur 3 Detik">
+                <svg class="icon-ui" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+              </button>
+              <button class="transport-btn play-master" id="playMasterBtn" title="Putar / Jeda Master Talaqqi">
+                <svg class="icon-ui" id="playIconSvg" style="width:20px; height:20px; fill:currentColor;" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </button>
+              <button class="transport-btn" id="forwardBtn" title="Maju 3 Detik">
+                <svg class="icon-ui" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+              </button>
+            </div>
+            <div style="font-size:0.75rem; color:var(--ink-muted); text-align:right;">
+              Format Hi-Res 48kHz
+            </div>
+          </div>
+        </footer>
+
+        <!-- 4. ACADEMIC SCORE & ILLUMINATED CERTIFICATE OF MASTERY -->
+        <section class="certificate-folio-section">
+          <div class="cert-heading-row">
+            <div class="cert-title-group">
+              <span class="cert-kicker">Ijaza &amp; Penilaian Mutaba'ah Tilawah</span>
+              <h2 class="cert-main-title">Hasil Evaluasi Talaqqi Digital</h2>
+            </div>
+            <div class="cert-overall-seal">
+              <span class="grade-score-large">87.4</span>
+              <span class="grade-arabic-name">جَيِّدٌ جِدًّا (Mumtaz Karib)</span>
+            </div>
+          </div>
+
+          <!-- Quad Score Breakdown -->
+          <div class="cert-metrics-quad">
+            <!-- 1. Makharijul Huruf -->
+            <div class="metric-illuminated-card amber">
+              <div class="card-header-flex">
+                <span class="metric-name-id">Makharijul Huruf</span>
+                <span class="metric-arabic-sub">مخارج الحروف</span>
+              </div>
+              <div class="metric-score-val">82%</div>
+              <div class="metric-progress-track">
+                <div class="metric-progress-fill" style="width: 82%;"></div>
+              </div>
+              <p class="metric-status-note">
+                1 catatan koreksi prioritas pada huruf Ha' (ح) di kata <em>Al-Hamdu</em>. Huruf Ba' dan Sin sempurna.
+              </p>
+            </div>
+
+            <!-- 2. Ahkamut Tajweed -->
+            <div class="metric-illuminated-card jade">
+              <div class="card-header-flex">
+                <span class="metric-name-id">Ahkamut Tajweed</span>
+                <span class="metric-arabic-sub">أحكام التجويد</span>
+              </div>
+              <div class="metric-score-val">94%</div>
+              <div class="metric-progress-track">
+                <div class="metric-progress-fill" style="width: 94%;"></div>
+              </div>
+              <p class="metric-status-note">
+                Idzhar Qamariyah terartikulasi tegas. Hukum Tarqiq Lam Jalalah bersih tanpa desakan bibir.
+              </p>
+            </div>
+
+            <!-- 3. Fashahah & Sifat -->
+            <div class="metric-illuminated-card gold">
+              <div class="card-header-flex">
+                <span class="metric-name-id">Fashahah &amp; Shifat</span>
+                <span class="metric-arabic-sub">الفصاحة والصفات</span>
+              </div>
+              <div class="metric-score-val">86%</div>
+              <div class="metric-progress-track">
+                <div class="metric-progress-fill" style="width: 86%;"></div>
+              </div>
+              <p class="metric-status-note">
+                Sifat Isti'la dan Tafkhim pada Ra' terkontrol rapi. Shafir huruf Sin pada basmalah tajam alami.
+              </p>
+            </div>
+
+            <!-- 4. Waqf wal Ibtida' -->
+            <div class="metric-illuminated-card jade">
+              <div class="card-header-flex">
+                <span class="metric-name-id">Waqf &amp; Ibtida'</span>
+                <span class="metric-arabic-sub">الوقف والابتداء</span>
+              </div>
+              <div class="metric-score-val">100%</div>
+              <div class="metric-progress-track">
+                <div class="metric-progress-fill" style="width: 100%;"></div>
+              </div>
+              <p class="metric-status-note">
+                Pemenggalan nafas sunnah pada tiap akhir ayat (tamam). Tidak terdapat waqf qabih terputus.
+              </p>
+            </div>
+          </div>
+
+          <!-- Official Evaluator Statement & Actions -->
+          <div class="cert-footer-verdict">
+            <div class="evaluator-statement">
+              <svg class="sanad-seal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+              <div class="evaluator-text">
+                <strong>Catatan Ustadz Pendamping:</strong> "Tilawah Anda memiliki potensi yang sangat baik dan tempo tartil stabil (42 bpm). Latihlah latihan peregangan tengah faring untuk menyempurnakan desis Hams pada huruf Ha' (ح) agar dapat memperoleh sertifikasi Mumtaz penuh."
+              </div>
+            </div>
+
+            <div class="cert-action-buttons">
+              <button class="btn-cert-outline" id="printReportBtn">
+                <svg class="icon-ui" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Unduh Lembar Mutaba'ah</span>
+              </button>
+              <button class="btn-cert-primary" id="practiceDrillBtn">
+                <svg class="icon-ui" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Latih Titik Khusus (ح)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       VANILLA JAVASCRIPT: AUDIOPHILE ENGINE & SACRED INTERACTIVITY
+       ========================================================================== -->
+  <script>
+    (function() {
+      'use strict';
+
+      // -------------------------------------------------------------------------
+      // 1. DATA REPOSITORY: AYAH WORDS METADATA
+      // -------------------------------------------------------------------------
+      const wordDatabase = {
+        w1: {
+          text: 'بِسْمِ',
+          ipa: '/bis.mi/',
+          meaning: 'Dengan menyebut nama',
+          makhrajZone: 'الشفتان واللسان — Syafatain & Lisan',
+          makhrajTargetChar: 'Baa\' & Sin',
+          verdict: 'Fasahah Sempurna',
+          status: 'match',
+          score: '98%',
+          hotspotCoords: { cx: 270, cy: 65, label: 'Bibir Rapat (Syafatain)' },
+          critique: 'Artikulasi Ba\' rapat sempurna dengan pelepasan lembut. Shafir huruf Sin bersih tanpa desis berlebihan, sifat Hams mengalir mulus.',
+          sifat: ['Al-Hams (جريان النفس)', 'Ar-Rakhawah (جريان الصوت)', 'Ash-Shafir (صفير)', 'Al-Infitah (انفتاح)'],
+          ustadzFormants: [25, 45, 80, 85, 60, 40, 50, 75, 40, 25, 15],
+          studentFormants: [25, 40, 80, 82, 58, 38, 52, 72, 42, 22, 18],
+          studentDevLabel: 'Deviasi 2% (Sangat Presisi)'
+        },
+        w2: {
+          text: 'ٱللَّهِ',
+          ipa: '/al.laː.hi/',
+          meaning: 'Allah',
+          makhrajZone: 'حافة اللisan — Tepi Lidah (Lam Tarqiq)',
+          makhrajTargetChar: 'Lam Jalalah Tarqiq',
+          verdict: 'Fasahah Sempurna',
+          status: 'match',
+          score: '96%',
+          hotspotCoords: { cx: 205, cy: 88, label: 'Tepi Lidah (Lam)' },
+          critique: 'Lam Jalalah dibaca tipis (tarqiq) dengan ketebalan yang tepat karena didahului harakat kasrah. Tidak ada kecenderungan tafkhim yang keliru.',
+          sifat: ['Al-Jahr (وضوح الصوت)', 'At-Tawassuth (بين الشدة والرخاوة)', 'Al-Inhiraf (انحراف)', 'At-Tarqiq (ترقيق)'],
+          ustadzFormants: [30, 55, 75, 90, 85, 65, 45, 60, 55, 30, 20],
+          studentFormants: [28, 52, 70, 88, 80, 60, 48, 58, 50, 28, 20],
+          studentDevLabel: 'Deviasi 4% (Presisi)'
+        },
+        w3: {
+          text: 'ٱلرَّحْمَـٰنِ',
+          ipa: '/ar.raħ.maː.ni/',
+          meaning: 'Maha Pengasih',
+          makhrajZone: 'وسط الحلق — Wasat Al-Halq & Ra\'',
+          makhrajTargetChar: 'Huruf Haa\' (ح)',
+          verdict: 'Nuansa: Durasi Suara Singkat',
+          status: 'warn',
+          score: '84%',
+          hotspotCoords: { cx: 125, cy: 98, label: 'Tengah Faring (Wasat)' },
+          critique: 'Huruf Ha\' (ح) bersih pada Wasat Al-Halq, namun sifat Rakhawah (aliran suara) sedikit tergesa-gesa. Beri waktu aliran udara 1 ketukan agar lebih syahdu.',
+          sifat: ['Al-Hams (جريان النفس)', 'Ar-Rakhawah (جريان الصوت)', 'Al-Istifal (انخفاض)', 'Al-Infitah (انفتاح)'],
+          ustadzFormants: [35, 60, 90, 95, 80, 60, 85, 90, 75, 45, 25],
+          studentFormants: [30, 50, 75, 70, 55, 40, 70, 80, 60, 35, 20],
+          studentDevLabel: 'Deviasi 16% (Aliran Kurang Panjang)'
+        },
+        w4: {
+          text: 'ٱلرَّحِيمِ',
+          ipa: '/ar.ra.ħiːm/',
+          meaning: 'Maha Penyayang',
+          makhrajZone: 'وسط الحلق & الشفتان',
+          makhrajTargetChar: 'Mad & Waqf Mim',
+          verdict: 'Fasahah Sempurna',
+          status: 'match',
+          score: '95%',
+          hotspotCoords: { cx: 270, cy: 65, label: 'Bibir Rapat (Mim)' },
+          critique: 'Kadar mad 4 harakat sangat stabil saat waqf. Penutupan huruf Mim memiliki sifat Ghunnah dan Tawasuth yang seimbang tanpa dengung berlebihan.',
+          sifat: ['Mad Aridh Lissukun', 'At-Tawassuth (Mim)', 'Al-Infitah (انفتاح)', 'Al-Idzlaq (إذلاق)'],
+          ustadzFormants: [20, 40, 65, 80, 95, 85, 60, 45, 30, 20, 10],
+          studentFormants: [22, 38, 62, 78, 90, 80, 58, 42, 28, 18, 10],
+          studentDevLabel: 'Deviasi 5% (Sangat Baik)'
+        },
+        w5: {
+          text: 'ٱلْحَمْدُ',
+          ipa: '/al.ħam.du/',
+          meaning: 'Segala puji',
+          makhrajZone: 'وسط الحلق — Wasat Al-Halq',
+          makhrajTargetChar: 'Huruf Haa\' (ح)',
+          verdict: 'Deviasi Makhraj: Pergeseran Ha\'',
+          status: 'error',
+          score: '68%',
+          hotspotCoords: { cx: 125, cy: 98, label: 'Tengah Faring (Wasat)' },
+          critique: 'Titik artikulasi huruf Ha\' (ح) tergelincir mendekati Aqshal Halq menyerupai Ha\' dada/pangkal (هـ). Sifat Hams dan kekeringan nafas terganggu akibat penyempitan yang kurang tepat.',
+          sifat: ['Al-Hams (جريان النفس)', 'Ar-Rakhawah (جريان الصوت)', 'Al-Istifal (انخفاض)', 'Al-Infitah (انفتاح)'],
+          ustadzFormants: [25, 45, 85, 90, 70, 40, 60, 95, 75, 35, 20],
+          studentFormants: [20, 35, 55, 50, 35, 30, 75, 80, 45, 30, 15],
+          studentDevLabel: 'Deviasi 32% (Kurang Bersih)'
+        },
+        w6: {
+          text: 'لِلَّهِ',
+          ipa: '/lil.laː.hi/',
+          meaning: 'Bagi Allah',
+          makhrajZone: 'حافة اللسان — Lam Tarqiq',
+          makhrajTargetChar: 'Lam Kasrah',
+          verdict: 'Fasahah Sempurna',
+          status: 'match',
+          score: '97%',
+          hotspotCoords: { cx: 205, cy: 88, label: 'Tepi Lidah (Lam)' },
+          critique: 'Pengucapan harakat kasrah murni \'li\', ketebalan lam jalalah terjaga dalam derajat tarqiq optimal tanpa ketegangan rahang.',
+          sifat: ['Al-Jahr (جهر)', 'At-Tawassuth (توسط)', 'Al-Inhiraf (انحراف)', 'At-Tarqiq (ترقيق)'],
+          ustadzFormants: [30, 50, 80, 85, 70, 55, 45, 60, 40, 25, 15],
+          studentFormants: [30, 48, 78, 82, 68, 52, 44, 58, 38, 24, 15],
+          studentDevLabel: 'Deviasi 3% (Sangat Baik)'
+        },
+        w7: {
+          text: 'رَبِّ',
+          ipa: '/rab.bi/',
+          meaning: 'Tuhan semesta',
+          makhrajZone: 'طرف اللسان — Ujung Lidah & Bibir',
+          makhrajTargetChar: 'Ra\' Tafkhim & Ba\' Tasydid',
+          verdict: 'Fasahah Sempurna',
+          status: 'match',
+          score: '93%',
+          hotspotCoords: { cx: 205, cy: 88, label: 'Ujung Lidah (Ra\')' },
+          critique: 'Getaran Ra\' (takrir) ditekan hanya satu ketukan yang tepat, tekanan tasydid ba\' tidak meledak berlebihan dan tidak terputus.',
+          sifat: ['At-Tafkhim (تفخيم)', 'At-Takrir Terkontrol', 'Asy-Syiddah (Baa\')', 'Al-Inhiraf (انحراف)'],
+          ustadzFormants: [40, 65, 90, 85, 60, 70, 85, 60, 45, 30, 20],
+          studentFormants: [38, 60, 85, 80, 58, 68, 80, 58, 42, 28, 18],
+          studentDevLabel: 'Deviasi 7% (Baik)'
+        },
+        w8: {
+          text: 'ٱلْعَـٰلَمِينَ',
+          ipa: '/al.ʕaː.la.miːn/',
+          meaning: 'Seluruh alam',
+          makhrajZone: 'وسط الحلق — Wasat Al-Halq (\'Ain)',
+          makhrajTargetChar: 'Huruf \'Ain (ع)',
+          verdict: 'Nuansa: Kedalaman \'Ain Kurang',
+          status: 'warn',
+          score: '82%',
+          hotspotCoords: { cx: 125, cy: 98, label: 'Tengah Faring (\'Ain)' },
+          critique: 'Epiglotis kurang menekan ke dinding faring belakang saat membunyikan huruf \'Ain, sehingga karakter tawasuth suara sedikit tipis seperti mad biasa.',
+          sifat: ['Al-Jahr (جهر)', 'At-Tawassuth (توسط)', 'Al-Istifal (استفال)', 'Al-Infitah (انفتاح)'],
+          ustadzFormants: [30, 55, 80, 95, 90, 75, 60, 80, 70, 40, 25],
+          studentFormants: [25, 45, 65, 75, 70, 60, 55, 70, 60, 35, 20],
+          studentDevLabel: 'Deviasi 18% (Kurang Dalam)'
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // 2. DOM ELEMENT CACHING
+      // -------------------------------------------------------------------------
+      const viewportSwitch = document.getElementById('viewportSwitch');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeLabel = document.getElementById('themeLabel');
+      const mushafScriptArena = document.getElementById('mushafScriptArena');
+
+      // Inspection Elements
+      const inspectArabic = document.getElementById('inspectArabic');
+      const inspectIpa = document.getElementById('inspectIpa');
+      const inspectMeaning = document.getElementById('inspectMeaning');
+      const inspectVerdictBadge = document.getElementById('inspectVerdictBadge');
+      const inspectScoreTag = document.getElementById('inspectScoreTag');
+      const inspectStatusLabel = document.getElementById('inspectStatusLabel');
+      const inspectCritiqueText = document.getElementById('inspectCritiqueText');
+      const inspectTargetChar = document.getElementById('inspectTargetChar');
+      const inspectMakhrajZone = document.getElementById('inspectMakhrajZone');
+      const critiqueBox = document.getElementById('critiqueBox');
+      const inspectStudentDevLabel = document.getElementById('inspectStudentDevLabel');
+
+      const inspectSifat1 = document.getElementById('inspectSifat1');
+      const inspectSifat2 = document.getElementById('inspectSifat2');
+      const inspectSifat3 = document.getElementById('inspectSifat3');
+      const inspectSifat4 = document.getElementById('inspectSifat4');
+
+      const waveRefVisual = document.getElementById('waveRefVisual');
+      const waveStudentVisual = document.getElementById('waveStudentVisual');
+
+      // Player Elements
+      const playMasterBtn = document.getElementById('playMasterBtn');
+      const playIconSvg = document.getElementById('playIconSvg');
+      const rewindBtn = document.getElementById('rewindBtn');
+      const forwardBtn = document.getElementById('forwardBtn');
+      const speedToggleBtn = document.getElementById('speedToggleBtn');
+      const recordTalaqqiBtn = document.getElementById('recordTalaqqiBtn');
+      const recordBtnLabel = document.getElementById('recordBtnLabel');
+      const playheadIndicator = document.getElementById('playheadIndicator');
+      const timecodeDisplay = document.getElementById('timecodeDisplay');
+      const liveWaveformCanvas = document.getElementById('liveWaveformCanvas');
+      const playUstadzAudioBtn = document.getElementById('playUstadzAudioBtn');
+      const playStudentAudioBtn = document.getElementById('playStudentAudioBtn');
+      const practiceDrillBtn = document.getElementById('practiceDrillBtn');
+      const printReportBtn = document.getElementById('printReportBtn');
+
+      // -------------------------------------------------------------------------
+      // 3. SYNTHETIC WEB AUDIO ENGINE (Audiophile Pure Feedback)
+      // -------------------------------------------------------------------------
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playSyntheticHarmonic(frequency, duration, type, harmonics) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, now);
+        masterGain.gain.exponentialRampToValueAtTime(0.35, now + 0.08);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        masterGain.connect(ctx.destination);
+
+        const fundamental = ctx.createOscillator();
+        fundamental.type = type || 'sine';
+        fundamental.frequency.setValueAtTime(frequency, now);
+        fundamental.connect(masterGain);
+        fundamental.start(now);
+        fundamental.stop(now + duration);
+
+        if (harmonics) {
+          const overtone = ctx.createOscillator();
+          overtone.type = 'triangle';
+          overtone.frequency.setValueAtTime(frequency * 1.5, now);
+          const overtoneGain = ctx.createGain();
+          overtoneGain.gain.setValueAtTime(0.12, now);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          overtone.connect(overtoneGain);
+          overtoneGain.connect(ctx.destination);
+          overtone.start(now);
+          overtone.stop(now + duration);
+        }
+      }
+
+      function playParchmentClick() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.04);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      // -------------------------------------------------------------------------
+      // 4. VIEWPORT & THEME SWITCHING LOGIC
+      // -------------------------------------------------------------------------
+      viewportSwitch.addEventListener('click', (e) => {
+        const btn = e.target.closest('.segmented-btn');
+        if (!btn) return;
+
+        viewportSwitch.querySelectorAll('.segmented-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const vp = btn.getAttribute('data-vp');
+        document.documentElement.setAttribute('data-viewport', vp);
+        playParchmentClick();
+      });
+
+      themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'parchment';
+        const newTheme = currentTheme === 'parchment' ? 'layl' : 'parchment';
+        document.documentElement.setAttribute('data-theme', newTheme);
+
+        if (newTheme === 'layl') {
+          themeLabel.textContent = 'Layl (Lapis Night)';
+        } else {
+          themeLabel.textContent = 'Nahār (Parchment)';
+        }
+        playParchmentClick();
+      });
+
+      // -------------------------------------------------------------------------
+      // 5. WORD TAP & EDITORIAL INSPECTION DRAWER ENGINE
+      // -------------------------------------------------------------------------
+      function updateFormantBars(container, heights) {
+        if (!container) return;
+        const bars = container.querySelectorAll('.wave-bar');
+        bars.forEach((bar, idx) => {
+          const h = heights[idx] !== undefined ? heights[idx] : 30;
+          bar.style.height = h + '%';
+        });
+      }
+
+      function selectWord(wordId) {
+        const data = wordDatabase[wordId];
+        if (!data) return;
+
+        // Visual selection in text
+        document.querySelectorAll('.m-word').forEach(el => {
+          el.classList.remove('selected');
+        });
+        const targetElement = document.querySelector(`.m-word[data-word-id="${wordId}"]`);
+        if (targetElement) {
+          targetElement.classList.add('selected');
+        }
+
+        // Update Drawer Content
+        inspectArabic.textContent = data.text;
+        inspectIpa.textContent = data.ipa;
+        inspectMeaning.textContent = data.meaning;
+        inspectScoreTag.textContent = data.score;
+        inspectStatusLabel.textContent = data.verdict;
+        inspectCritiqueText.textContent = data.critique;
+        inspectTargetChar.textContent = `Fokus: ${data.makhrajTargetChar}`;
+        inspectMakhrajZone.textContent = data.makhrajZone;
+        inspectStudentDevLabel.textContent = data.studentDevLabel;
+
+        // Badge styling
+        inspectVerdictBadge.className = `status-verdict-badge ${data.status}`;
+
+        // Critique left border color
+        if (data.status === 'error') {
+          critiqueBox.style.borderLeftColor = 'var(--cinnabar-red)';
+        } else if (data.status === 'warn') {
+          critiqueBox.style.borderLeftColor = 'var(--amber-ghunnah)';
+        } else {
+          critiqueBox.style.borderLeftColor = 'var(--sage-jade)';
+        }
+
+        // Shifat Matrix
+        if (data.sifat && data.sifat.length >= 4) {
+          inspectSifat1.textContent = data.sifat[0];
+          inspectSifat2.textContent = data.sifat[1];
+          inspectSifat3.textContent = data.sifat[2];
+          inspectSifat4.textContent = data.sifat[3];
+        }
+
+        // Update Formant Waveforms
+        updateFormantBars(waveRefVisual, data.ustadzFormants);
+        updateFormantBars(waveStudentVisual, data.studentFormants);
+
+        // Subtle acoustic feedback
+        playParchmentClick();
+      }
+
+      mushafScriptArena.addEventListener('click', (e) => {
+        const wordEl = e.target.closest('.m-word');
+        if (!wordEl) return;
+        const wordId = wordEl.getAttribute('data-word-id');
+        selectWord(wordId);
+      });
+
+      // Audition Buttons
+      playUstadzAudioBtn.addEventListener('click', () => {
+        // High harmonic pristine tone for Qari
+        playSyntheticHarmonic(220, 1.4, 'sine', true);
+      });
+
+      playStudentAudioBtn.addEventListener('click', () => {
+        // Slightly uncentered acoustic tone reflecting human student attempt
+        playSyntheticHarmonic(196, 1.2, 'triangle', false);
+      });
+
+      // -------------------------------------------------------------------------
+      // 6. LIVE CANVAS WAVEFORM VISUALIZER & TIMELINE SCRUBBER
+      // -------------------------------------------------------------------------
+      const canvasCtx = liveWaveformCanvas.getContext('2d');
+      let isPlaying = false;
+      let playbackProgress = 0.38; // 0 to 1
+      let playbackSpeed = 1.0;
+      let animFrameId = null;
+      let wavePhase = 0;
+
+      function drawWaveform() {
+        const width = liveWaveformCanvas.width;
+        const height = liveWaveformCanvas.height;
+
+        canvasCtx.clearRect(0, 0, width, height);
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'parchment';
+        const waveColor = currentTheme === 'layl' ? 'rgba(226, 185, 70, 0.45)' : 'rgba(197, 155, 39, 0.38)';
+        const progressWaveColor = currentTheme === 'layl' ? '#E2B946' : '#C59B27';
+
+        const totalBars = 80;
+        const barWidth = width / totalBars - 2;
+
+        for (let i = 0; i < totalBars; i++) {
+          const x = i * (barWidth + 2);
+          const ratio = i / totalBars;
+
+          // Natural recitation speech envelope formula
+          const baseEnvelope = Math.sin(ratio * Math.PI) * 0.75;
+          const dynamicNoise = Math.sin(i * 0.45 + wavePhase) * 0.25;
+          const speechBurst = Math.sin(i * 1.8) * Math.cos(i * 0.3) * 0.3;
+          let barHeight = Math.max(4, (baseEnvelope + dynamicNoise + speechBurst) * (height * 0.75));
+
+          if (ratio <= playbackProgress) {
+            canvasCtx.fillStyle = progressWaveColor;
+          } else {
+            canvasCtx.fillStyle = waveColor;
+          }
+
+          const y = (height - barHeight) / 2;
+          canvasCtx.beginPath();
+          canvasCtx.roundRect(x, y, barWidth, barHeight, 1.5);
+          canvasCtx.fill();
+        }
+
+        // Animate wave phase if playing
+        if (isPlaying) {
+          wavePhase += 0.08 * playbackSpeed;
+          playbackProgress += (0.0012 * playbackSpeed);
+          if (playbackProgress > 1) {
+            playbackProgress = 0;
+          }
+
+          // Update playhead & timecode
+          playheadIndicator.style.left = (playbackProgress * 100) + '%';
+          const totalSecs = 9.2;
+          const curSecs = (playbackProgress * totalSecs).toFixed(1);
+          timecodeDisplay.textContent = `00:0${curSecs} / 00:09.2`;
+        }
+
+        animFrameId = requestAnimationFrame(drawWaveform);
+      }
+
+      // Initialize Canvas
+      drawWaveform();
+
+      // Master Play/Pause
+      playMasterBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          getAudioContext();
+          playIconSvg.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+          playMasterBtn.style.background = 'var(--gold-burnished)';
+          playSyntheticHarmonic(174.6, 2.0, 'sine', true);
+        } else {
+          playIconSvg.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+          playMasterBtn.style.background = '';
+        }
+      });
+
+      // Rewind / Forward
+      rewindBtn.addEventListener('click', () => {
+        playbackProgress = Math.max(0, playbackProgress - 0.25);
+        playheadIndicator.style.left = (playbackProgress * 100) + '%';
+        playParchmentClick();
+      });
+
+      forwardBtn.addEventListener('click', () => {
+        playbackProgress = Math.min(1, playbackProgress + 0.25);
+        playheadIndicator.style.left = (playbackProgress * 100) + '%';
+        playParchmentClick();
+      });
+
+      // Speed Toggle
+      const speeds = [0.75, 1.0, 1.25];
+      let speedIdx = 1;
+      speedToggleBtn.addEventListener('click', () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        playbackSpeed = speeds[speedIdx];
+        speedToggleBtn.textContent = `${playbackSpeed.toFixed(2)}x Tempo`;
+        playParchmentClick();
+      });
+
+      // Scrubber Click on Canvas
+      document.getElementById('waveformContainer').addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        playbackProgress = Math.min(Math.max(0, clickX / rect.width), 1);
+        playheadIndicator.style.left = (playbackProgress * 100) + '%';
+        playParchmentClick();
+      });
+
+      // Record Button State
+      let isRecording = false;
+      recordTalaqqiBtn.addEventListener('click', () => {
+        isRecording = !isRecording;
+        if (isRecording) {
+          getAudioContext();
+          recordTalaqqiBtn.classList.add('recording');
+          recordBtnLabel.textContent = 'Merekam... [Klik Berhenti]';
+          playSyntheticHarmonic(440, 0.2, 'sine', false);
+        } else {
+          recordTalaqqiBtn.classList.remove('recording');
+          recordBtnLabel.textContent = 'Rekam Talaqqi';
+          playSyntheticHarmonic(330, 0.25, 'sine', false);
+        }
+      });
+
+      // Practice & Report Buttons
+      practiceDrillBtn.addEventListener('click', () => {
+        selectWord('w5');
+        alert('Mode Latihan Terarah Dimulai: Fokuskan getaran dan aliran desis huruf Ha\' (ح) dari tengah tenggorokan.');
+      });
+
+      printReportBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+    })();
+  </script>
+</body>
+</html>

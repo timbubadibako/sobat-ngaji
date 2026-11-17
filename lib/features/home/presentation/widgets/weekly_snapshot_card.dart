@@ -25,10 +25,25 @@ class WeeklySnapshotCard extends StatelessWidget {
         bars.isNotEmpty &&
         trend.any((value) => value > 0);
 
-    return AppCard(
-      borderColor: AppColors.cyan.withValues(alpha: 0.32),
-      elevation: 2,
-      shadowColor: AppColors.ink.withValues(alpha: 0.16),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.90),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(
+            color: const Color(0xFF1A56FF).withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -107,7 +122,7 @@ class _DayBar extends StatelessWidget {
                     : const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [AppColors.cyan, AppColors.teal],
+                        colors: [Color(0xFF38BDF8), Color(0xFF1A56FF)],
                       ),
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),

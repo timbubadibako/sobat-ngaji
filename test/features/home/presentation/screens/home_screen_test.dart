@@ -35,25 +35,53 @@ void main() {
 
     expect(find.text('Siap lanjut latihan hari ini?'), findsOneWidget);
     expect(find.text('CONTINUE LEARNING'), findsOneWidget);
-    expect(find.text('Weekly Progress'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Streak 4 hari')), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(RegExp('Belum ada progres latihan minggu ini')),
-      findsOneWidget,
-    );
     expect(find.text('Data belum tersambung.'), findsNothing);
-    expect(find.text('sesi'), findsNothing);
-    expect(find.text('target'), findsNothing);
-    expect(find.text('skor'), findsNothing);
-    expect(find.text('57%'), findsNothing);
+    expect(find.text('Catatan Sobat'), findsOneWidget);
 
     await tester.drag(find.byType(ListView), const Offset(0, -420));
     await tester.pumpAndSettle();
 
-    expect(find.text('Latihan Terakhir'), findsOneWidget);
-    expect(find.textContaining('Belum ada latihan selesai'), findsOneWidget);
-    expect(find.text('AI Insight'), findsOneWidget);
+    expect(find.text('Target Mengaji'), findsOneWidget);
+    expect(find.text('Evaluasi Makhraj'), findsOneWidget);
+    expect(find.textContaining('Latihan Huruf'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('HomeScreen filter pills switch practice card categories dynamically', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authControllerProvider.overrideWith(_TestAuthController.new),
+          homeRemoteDataSourceProvider.overrideWithValue(
+            const MockHomeRemoteDataSource(),
+          ),
+        ],
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    // Default 'Semua': 6 cards
+    expect(find.text('Semua'), findsOneWidget);
+    expect(find.text('Target Hari Ini'), findsOneWidget);
+    expect(find.text('Latihan Makhraj'), findsOneWidget);
+
+    // Tap 'Latihan Makhraj' pill
+    await tester.tap(find.text('Latihan Makhraj'));
+    await tester.pumpAndSettle();
+
+    // Should display makhraj card
+    expect(find.text('TAHSIN HARAKAT'), findsOneWidget);
+
+    // Tap 'Semua' pill
+    await tester.tap(find.text('Semua'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CONTINUE LEARNING'), findsOneWidget);
   });
 }
 

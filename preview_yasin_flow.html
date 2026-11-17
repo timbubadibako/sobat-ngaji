@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobat Ngaji — Surah Yasin (Neo-Glassy Clean View)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800;900&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ambient-top: #EBF3FF;
+      --bg-ambient-mid: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --ink-primary: #0F172A;
+      --ink-secondary: #64748B;
+      --blue-primary: #1A56FF;
+      --blue-light: #EFF6FF;
+      --blue-border: rgba(26, 86, 255, 0.14);
+      --lime-accent: #CDF22B;
+      --line-subtle: #F1F5F9;
+      --card-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      --hero-shadow: 0 10px 24px rgba(26, 86, 255, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-ambient-top) 0%, var(--bg-ambient-mid) 40%, #FFFFFF 100%);
+      background-attachment: fixed;
+      color: var(--ink-primary);
+      padding-bottom: 120px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-viewport {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 20px;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 16px;
+    }
+    .btn-circle-back {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .header-titles {
+      text-align: center;
+    }
+    .header-titles h1 {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: var(--ink-primary);
+    }
+    .header-titles p {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-top: 1px;
+    }
+    .btn-ribbon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--blue-primary);
+    }
+
+    /* Hero Resume Card (Identik dengan Card Biru Al-Baqarah di screenshot) */
+    .hero-banner {
+      background: linear-gradient(135deg, #1A56FF 0%, #38BDF8 100%);
+      border-radius: 20px;
+      padding: 18px 20px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      box-shadow: var(--hero-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.95;
+      margin-bottom: 2px;
+    }
+    .hero-sub {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    .btn-lime-play {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: var(--lime-accent);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #0F172A;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(205, 242, 43, 0.4);
+    }
+
+    /* Bismillah Box Clean */
+    .bismillah-wrap {
+      background: #FFFFFF;
+      border: 1px solid var(--blue-border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+    }
+    .bismillah-arabic {
+      font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+      font-size: 24px;
+      color: var(--blue-primary);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    /* Section Label */
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+      padding: 0 4px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink-secondary);
+    }
+    .section-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    /* Ayah Card (Bentuk & Style sama persis SurahTile di Index) */
+    .ayah-card {
+      background: var(--card-bg);
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .ayah-card.active {
+      border-color: var(--blue-primary);
+      box-shadow: 0 6px 20px rgba(26, 86, 255, 0.10);
+    }
+    .ayah-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .ayah-num-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+    .ayah-quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-micro-action {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-micro-action.mic-active {
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      border-color: var(--blue-primary);
+    }
+
+    /* Arab Typography (Sama persis warna biru kaligrafi di screenshot index) */
+    .arabic-ayah-text {
+      font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+      font-size: 28px;
+      line-height: 2.2;
+      text-align: right;
+      direction: rtl;
+      color: var(--blue-primary); /* Menggunakan biru ikonik SurahTile */
+      font-weight: 700;
+      margin: 6px 0 14px;
+    }
+    .arabic-ayah-text.plain-ink {
+      color: #0F172A;
+    }
+    .tajweed-mad { color: #DC2626; }
+    .tajweed-ghunnah { color: #D97706; }
+    .tajweed-ikhfa { color: #059669; }
+
+    /* Translation & Footer */
+    .ayah-transliteration {
+      font-size: 12px;
+      font-style: italic;
+      color: #94A3B8;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .ayah-translation {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .ayah-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: var(--blue-primary);
+      border: 1px solid rgba(26, 86, 255, 0.18);
+    }
+
+    /* Floating Pill Dock Navbar (Sama Persis Navbar Bawah Screenshot) */
+    .floating-nav-dock {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      max-width: 390px;
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      z-index: 100;
+    }
+    .nav-item-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      color: #94A3B8;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .nav-pill-active {
+      background: var(--blue-primary);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(26, 86, 255, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-viewport">
+
+    <!-- Top Bar -->
+    <header class="top-header">
+      <div class="btn-circle-back">←</div>
+      <div class="header-titles">
+        <h1>Surah Ya-Sin</h1>
+        <p>Surah ke-36 • 83 Ayat • Makkiyyah</p>
+      </div>
+      <div class="btn-ribbon">🔖</div>
+    </header>
+
+    <!-- Hero Card Biru Gradien (Identik Screenshot) -->
+    <div class="hero-banner">
+      <div>
+        <div class="hero-pill">LATIHAN TILAWAH</div>
+        <div class="hero-title">Siap latih makhraj surah ini?</div>
+        <div class="hero-sub">Ya-Sin • Ayat 1 s.d. 83</div>
+      </div>
+      <button class="btn-lime-play">▶</button>
+    </div>
+
+    <!-- Bismillah -->
+    <div class="bismillah-wrap">
+      <div class="bismillah-arabic">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="section-label-row">
+      <span class="section-title">DAFTAR AYAT</span>
+      <span class="section-badge">Juz 22 - 23</span>
+    </div>
+
+    <!-- Ayat 1 Card -->
+    <article class="ayah-card active">
+      <div class="ayah-top-row">
+        <div class="ayah-num-badge">1</div>
+        <div class="ayah-quick-actions">
+          <button class="btn-micro-action">🔊 Qari</button>
+          <button class="btn-micro-action mic-active">🎤 Latih</button>
+        </div>
+      </div>
+      <div class="arabic-ayah-text">
+        <span class="tajweed-mad">يسٓ</span>
+      </div>
+      <div class="ayah-transliteration">Yā-Sīn.</div>
+      <div class="ayah-translation">Yaa Siin.</div>
+      <div class="ayah-tag-pill">🏷️ Mad Lazim Harfi (6 Harakat)</div>
+    </article>
+
+    <!-- Ayat 2 Card -->
+    <article class="ayah-card">
+      <div class="ayah-top-row">
+        <div class="ayah-num-badge">2</div>
+        <div class="ayah-quick-actions">
+          <button class="btn-micro-action">🔊 Qari</button>
+          <button class="btn-micro-action">🎤 Latih</button>
+        </div>
+      </div>
+      <div class="arabic-ayah-text plain-ink">
+        <span>وَٱلْقُرْءَانِ</span>
+        <span class="tajweed-mad">ٱلْحَكِيمِ</span>
+      </div>
+      <div class="ayah-transliteration">Wal-qur'ānil-ḥakīm(i).</div>
+      <div class="ayah-translation">Demi Al-Qur'an yang penuh hikmah,</div>
+      <div class="ayah-tag-pill">🏷️ Mad 'Aridh Lissukun</div>
+    </article>
+
+    <!-- Ayat 3 Card -->
+    <article class="ayah-card">
+      <div class="ayah-top-row">
+        <div class="ayah-num-badge">3</div>
+        <div class="ayah-quick-actions">
+          <button class="btn-micro-action">🔊 Qari</button>
+          <button class="btn-micro-action">🎤 Latih</button>
+        </div>
+      </div>
+      <div class="arabic-ayah-text plain-ink">
+        <span class="tajweed-ghunnah">إِنَّكَ</span>
+        <span>لَمِنَ</span>
+        <span class="tajweed-mad">ٱلْمُرْسَلِينَ</span>
+      </div>
+      <div class="ayah-transliteration">Innaka laminal-mursalīn(a).</div>
+      <div class="ayah-translation">sungguh, engkau (Nabi Muhammad) benar-benar salah seorang dari rasul-rasul,</div>
+      <div class="ayah-tag-pill">🏷️ Ghunnah Musyaddadah (2 Harakat)</div>
+    </article>
+
+    <!-- Ayat 4 Card -->
+    <article class="ayah-card">
+      <div class="ayah-top-row">
+        <div class="ayah-num-badge">4</div>
+        <div class="ayah-quick-actions">
+          <button class="btn-micro-action">🔊 Qari</button>
+          <button class="btn-micro-action">🎤 Latih</button>
+        </div>
+      </div>
+      <div class="arabic-ayah-text plain-ink">
+        <span>عَلَىٰ</span>
+        <span class="tajweed-ikhfa">صِرَٰطٍۢ</span>
+        <span class="tajweed-mad">مُّسْتَقِيمٍ</span>
+      </div>
+      <div class="ayah-transliteration">'Alā ṣirāṭim mustaqīm(in).</div>
+      <div class="ayah-translation">(yang berada) di atas jalan yang lurus,</div>
+      <div class="ayah-tag-pill">🏷️ Idgham Bighunnah (Dengung)</div>
+    </article>
+
+  </div>
+
+  <!-- Floating Pill Navbar Dock (Presisi sama persis screenshot) -->
+  <nav class="floating-nav-dock">
+    <div class="nav-item-icon">🏠</div>
+    <div class="nav-pill-active">
+      <span>📖 Mushaf</span>
+    </div>
+    <div class="nav-item-icon">🎯</div>
+    <div class="nav-item-icon">📈</div>
+    <div class="nav-item-icon">👤</div>
+  </nav>
+
+</body>
+</html>

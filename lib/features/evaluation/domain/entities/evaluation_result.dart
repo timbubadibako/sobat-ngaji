@@ -10,6 +10,9 @@ class EvaluationResult {
     required this.highlights,
     required this.letterInsights,
     required this.events,
+    this.per,
+    this.editDistance,
+    this.latencyMs,
   });
 
   final String resultId;
@@ -21,6 +24,9 @@ class EvaluationResult {
   final List<HighlightSegment> highlights;
   final List<LetterInsight> letterInsights;
   final List<String> events;
+  final double? per;
+  final int? editDistance;
+  final int? latencyMs;
 }
 
 /// Highlighted ayah segment with semantic status.
@@ -29,11 +35,15 @@ class HighlightSegment {
     required this.segment,
     required this.status,
     required this.note,
+    this.expectedPhonemes,
+    this.detectedPhonemes,
   });
 
   final String segment;
   final HighlightStatus status;
   final String note;
+  final String? expectedPhonemes;
+  final String? detectedPhonemes;
 }
 
 enum HighlightStatus { read, current, needsCheck, needsRetry }

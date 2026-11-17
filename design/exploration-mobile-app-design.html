@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sobat Ngaji — Mobile & Tablet UI/UX Architecture Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* -------------------------------------------------------------
+       DESIGN TOKENS & SYSTEM ROOT
+       High-contrast, daylight-friendly mobile palette
+       ------------------------------------------------------------- */
+    :root {
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-arabic: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Color Tokens */
+      --color-slate-950: #020617;
+      --color-slate-900: #0F172A;
+      --color-slate-800: #1E293B;
+      --color-slate-700: #334155;
+      --color-slate-600: #475569;
+      --color-slate-500: #64748B;
+      --color-slate-400: #94A3B8;
+      --color-slate-200: #E2E8F0;
+      --color-slate-100: #F1F5F9;
+      --color-slate-50:  #F8FAFC;
+      --color-white:     #FFFFFF;
+
+      /* Primary Islamic Emerald */
+      --color-emerald-500: #10B981;
+      --color-emerald-600: #059669;
+      --color-emerald-700: #047857;
+      --color-emerald-50:  #ECFDF5;
+      --color-emerald-100: #D1FAE5;
+      --color-emerald-glow: rgba(16, 185, 129, 0.28);
+
+      /* Semantic Badges */
+      --color-amber-500:   #F59E0B;
+      --color-amber-600:   #D97706;
+      --color-amber-50:    #FFFBEB;
+      --color-amber-100:   #FEF3C7;
+      --color-red-500:     #EF4444;
+      --color-red-600:     #DC2626;
+      --color-red-50:      #FEF2F2;
+      --color-red-100:     #FEE2E2;
+
+      /* Sizing & Tap Targets (>= 48px standard) */
+      --tap-min: 48px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 8px 10px -4px rgba(15, 23, 42, 0.06);
+      --shadow-sheet: 0 -10px 40px rgba(15, 23, 42, 0.18);
+      --shadow-mic: 0 12px 30px rgba(16, 185, 129, 0.35);
+      --shadow-mic-rec: 0 0 0 12px rgba(239, 68, 68, 0.2), 0 12px 30px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Reset & Studio Stage */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #070B13;
+      color: var(--color-slate-100);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+
+    /* -------------------------------------------------------------
+       PROTOTYPE LAB CONTROLLER BAR (TOP DOCK)
+       ------------------------------------------------------------- */
+    .lab-controller {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-emerald-500), var(--color-emerald-700));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text h1 span.badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--color-slate-400);
+    }
+
+    .lab-controls-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segment-switch {
+      background: var(--color-slate-900);
+      border: 1px solid var(--color-slate-700);
+      padding: 4px;
+      border-radius: 10px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .segment-btn {
+      background: transparent;
+      border: none;
+      color: var(--color-slate-400);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-ui);
+    }
+
+    .segment-btn.active {
+      background: var(--color-slate-700);
+      color: var(--color-white);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .segment-btn:hover:not(.active) {
+      color: var(--color-slate-200);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .state-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .state-pills-row .label {
+      font-size: 11px;
+      color: var(--color-slate-400);
+      margin-right: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .state-pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--color-slate-400);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: all 0.15s ease;
+    }
+
+    .state-pill-btn.active-state {
+      background: var(--color-emerald-600);
+      color: white;
+      border-color: var(--color-emerald-500);
+    }
+
+    /* -------------------------------------------------------------
+       WORKSPACE STAGE & DEVICE BEZELS
+       ------------------------------------------------------------- */
+    .viewport-canvas {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* PHONE CONTAINER (390px x 844px) */
+    .device-phone {
+      width: 390px;
+      height: 844px;
+      background: var(--color-slate-900);
+      border-radius: 54px;
+      box-shadow: 0 0 0 12px #1E293B, 0 0 0 14px #0F172A, 0 35px 80px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* DYNAMIC ISLAND / TOP NOTCH */
+    .phone-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 32px;
+      background: #000000;
+      border-radius: 20px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+
+    .island-cam {
+      width: 11px;
+      height: 11px;
+      background: #0a1128;
+      border-radius: 50%;
+      border: 1.5px solid #162447;
+    }
+
+    .island-sensor {
+      width: 8px;
+      height: 8px;
+      background: #090e1a;
+      border-radius: 50%;
+    }
+
+    /* TABLET DUAL PANE CONTAINER (1024px x 680px) */
+    .device-tablet {
+      width: 1040px;
+      max-width: 96vw;
+      height: 720px;
+      background: var(--color-slate-900);
+      border-radius: 36px;
+      box-shadow: 0 0 0 14px #1E293B, 0 0 0 16px #0F172A, 0 40px 90px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* -------------------------------------------------------------
+       CORE PHONE SCREEN ARCHITECTURE (LIGHT SURFACE)
+       ------------------------------------------------------------- */
+    .mobile-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--color-slate-50);
+      color: var(--color-slate-900);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* STATUS BAR */
+    .mobile-status-bar {
+      height: 48px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-slate-800);
+      z-index: 100;
+      background: transparent;
+      user-select: none;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* APP HEADER / SURAH SELECTOR */
+    .mobile-app-header {
+      padding: 4px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--color-white);
+      border-bottom: 1px solid var(--color-slate-200);
+      z-index: 20;
+    }
+
+    .icon-tap-btn {
+      min-width: var(--tap-min);
+      min-height: var(--tap-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-md);
+      color: var(--color-slate-700);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .icon-tap-btn:active {
+      background: var(--color-slate-100);
+    }
+
+    .header-surah-title {
+      text-align: center;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .header-surah-title:active {
+      background: var(--color-slate-100);
+    }
+
+    .header-surah-title h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--color-slate-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .header-surah-title p {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-slate-500);
+    }
+
+    .mode-indicator-pill {
+      background: var(--color-emerald-50);
+      border: 1px solid var(--color-emerald-200);
+      color: var(--color-emerald-700);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-indicator-pill .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-emerald-500);
+    }
+
+    /* SCROLLABLE MAIN VIEWPORT */
+    .mobile-content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px 140px; /* Space for giant thumb mic */
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    /* STEPPER / AYAH PROGRESS BAR */
+    .ayah-stepper-card {
+      background: var(--color-white);
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stepper-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stepper-info span.ayah-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--color-emerald-600);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .stepper-info span.qari-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-slate-800);
+    }
+
+    .dots-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-slate-100);
+      color: var(--color-slate-500);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dot-step.active {
+      background: var(--color-slate-900);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .dot-step.done {
+      background: var(--color-emerald-500);
+      color: white;
+    }
+
+    /* -------------------------------------------------------------
+       INTERACTIVE MUSHAF / TALAQQI DISPLAY
+       ------------------------------------------------------------- */
+    .mushaf-card {
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-slate-200);
+      padding: 22px 18px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .mushaf-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--color-emerald-500), transparent);
+      opacity: 0.8;
+    }
+
+    .mushaf-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--color-slate-200);
+    }
+
+    .mushaf-ayah-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-slate-100);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-slate-700);
+    }
+
+    .qari-listen-btn {
+      background: var(--color-slate-100);
+      border: 1px solid var(--color-slate-200);
+      color: var(--color-slate-800);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-height: 36px;
+      transition: all 0.15s;
+    }
+
+    .qari-listen-btn:hover {
+      background: var(--color-slate-200);
+    }
+
+    .qari-listen-btn:active {
+      transform: scale(0.97);
+    }
+
+    .qari-listen-btn.playing {
+      background: var(--color-emerald-500);
+      color: white;
+      border-color: var(--color-emerald-600);
+    }
+
+    /* ARABIC WORDS FLOW CONTAINER */
+    .ayah-words-container {
+      direction: rtl;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 10px;
+      line-height: 2.2;
+      margin: 10px 0 16px;
+      padding: 6px 0;
+    }
+
+    /* WORD FEEDBACK PILL COMPONENT */
+    .word-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 12px 6px;
+      border-radius: var(--radius-md);
+      background: var(--color-slate-50);
+      border: 1.5px solid var(--color-slate-200);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      user-select: none;
+    }
+
+    .word-pill:active {
+      transform: scale(0.96);
+    }
+
+    .word-pill .arabic-text {
+      font-family: var(--font-arabic);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--color-slate-900);
+    }
+
+    .word-pill .translit-text {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-slate-500);
+      margin-top: 2px;
+      direction: ltr;
+    }
+
+    .word-pill .diagnosis-tag {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      display: none;
+      direction: ltr;
+    }
+
+    /* Word states in SCORED mode */
+    .state-scored .word-pill.status-fasih {
+      background: var(--color-emerald-50);
+      border-color: var(--color-emerald-500);
+    }
+    .state-scored .word-pill.status-fasih .arabic-text {
+      color: var(--color-emerald-700);
+    }
+    .state-scored .word-pill.status-fasih .diagnosis-tag {
+      display: inline-block;
+      background: var(--color-emerald-100);
+      color: var(--color-emerald-700);
+    }
+
+    .state-scored .word-pill.status-warning {
+      background: var(--color-amber-50);
+      border-color: var(--color-amber-500);
+      animation: pulseAttention 2s infinite ease-in-out;
+    }
+    .state-scored .word-pill.status-warning .arabic-text {
+      color: var(--color-amber-600);
+    }
+    .state-scored .word-pill.status-warning .diagnosis-tag {
+      display: inline-block;
+      background: var(--color-amber-100);
+      color: var(--color-amber-600);
+    }
+
+    .state-scored .word-pill.status-error {
+      background: var(--color-red-50);
+      border-color: var(--color-red-500);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+      animation: pulseAttention 1.6s infinite ease-in-out;
+    }
+    .state-scored .word-pill.status-error .arabic-text {
+      color: var(--color-red-600);
+    }
+    .state-scored .word-pill.status-error .diagnosis-tag {
+      display: inline-block;
+      background: var(--color-red-100);
+      color: var(--color-red-600);
+    }
+
+    @keyframes pulseAttention {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .ayah-translation-box {
+      background: var(--color-slate-50);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 1px solid var(--color-slate-200);
+      font-size: 13px;
+      color: var(--color-slate-600);
+      line-height: 1.5;
+    }
+
+    .ayah-translation-box strong {
+      color: var(--color-slate-800);
+    }
+
+    /* -------------------------------------------------------------
+       STATE 1: READY STATE CARDS & TIPS
+       ------------------------------------------------------------- */
+    .ready-state-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .instruction-card {
+      background: #FFFFFF;
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .instruction-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--color-emerald-50);
+      color: var(--color-emerald-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .instruction-copy h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-slate-900);
+      margin-bottom: 2px;
+    }
+
+    .instruction-copy p {
+      font-size: 12px;
+      color: var(--color-slate-500);
+      line-height: 1.4;
+    }
+
+    .audio-test-bar {
+      background: var(--color-white);
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--color-slate-600);
+    }
+
+    .audio-test-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .audio-test-meter-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .meter-bar {
+      width: 4px;
+      height: 6px;
+      background: var(--color-slate-200);
+      border-radius: 2px;
+      transition: height 0.1s ease;
+    }
+
+    .meter-bar.active {
+      background: var(--color-emerald-500);
+      height: 14px;
+    }
+
+    /* -------------------------------------------------------------
+       STATE 2: RECORDING ACTIVE TELEMETRY
+       ------------------------------------------------------------- */
+    .recording-state-block {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .live-recording-hud {
+      background: var(--color-slate-900);
+      border-radius: var(--radius-xl);
+      padding: 20px 16px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .rec-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .rec-blinker {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-red-500);
+      box-shadow: 0 0 8px var(--color-red-500);
+      animation: blinkRec 1s infinite;
+    }
+
+    @keyframes blinkRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.8); }
+    }
+
+    .rec-timer {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-white);
+      letter-spacing: 0.05em;
+    }
+
+    .live-waveform-canvas {
+      width: 100%;
+      height: 64px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .hud-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--color-slate-400);
+      font-family: var(--font-mono);
+    }
+
+    .hud-meta-row span strong {
+      color: #34D399;
+    }
+
+    .cancel-hint-banner {
+      background: var(--color-red-50);
+      border: 1px dashed var(--color-red-200);
+      color: var(--color-red-600);
+      padding: 10px 14px;
+      border-radius: var(--radius-lg);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    /* -------------------------------------------------------------
+       STATE 3: INSTANT SCORE & DIAGNOSIS SUMMARY
+       ------------------------------------------------------------- */
+    .score-state-block {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .score-hero-card {
+      background: linear-gradient(135deg, var(--color-slate-900), #162447);
+      border-radius: var(--radius-xl);
+      padding: 20px 18px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .score-hero-card::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--color-emerald-500) 0%, transparent 70%);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .score-top-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .score-badge-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .score-badge-group .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--color-emerald-400);
+      letter-spacing: 0.05em;
+    }
+
+    .score-badge-group h3 {
+      font-size: 26px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.02em;
+    }
+
+    .score-circle-display {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid var(--color-emerald-500);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .score-circle-display .number {
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+      font-family: var(--font-mono);
+      line-height: 1;
+    }
+
+    .score-circle-display .unit {
+      font-size: 10px;
+      color: var(--color-emerald-400);
+      font-weight: 700;
+    }
+
+    .metrics-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .metric-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .metric-item .metric-label {
+      font-size: 10px;
+      color: var(--color-slate-400);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .metric-item .metric-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #34D399;
+      font-family: var(--font-mono);
+    }
+
+    .metric-item.warning .metric-val {
+      color: var(--color-amber-500);
+    }
+
+    .alert-issue-card {
+      background: var(--color-amber-50);
+      border: 1px solid var(--color-amber-500);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .alert-issue-card:active {
+      transform: scale(0.98);
+      background: var(--color-amber-100);
+    }
+
+    .alert-issue-icon {
+      color: var(--color-amber-600);
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .alert-issue-body h5 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-amber-600);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .alert-issue-body p {
+      font-size: 12px;
+      color: var(--color-slate-700);
+      line-height: 1.4;
+    }
+
+    .score-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary-action {
+      min-height: var(--tap-min);
+      background: var(--color-white);
+      border: 1.5px solid var(--color-slate-200);
+      color: var(--color-slate-700);
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary-action:active {
+      background: var(--color-slate-100);
+      transform: scale(0.97);
+    }
+
+    .btn-primary-action {
+      min-height: var(--tap-min);
+      background: var(--color-emerald-600);
+      border: 1.5px solid var(--color-emerald-500);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      transition: all 0.15s;
+    }
+
+    .btn-primary-action:active {
+      background: var(--color-emerald-700);
+      transform: scale(0.97);
+    }
+
+    /* -------------------------------------------------------------
+       GIANT TACTILE MIC BUTTON (THUMB ZONE OPTIMIZED)
+       ------------------------------------------------------------- */
+    .thumb-control-dock {
+      position: absolute;
+      bottom: 74px; /* Above bottom nav */
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    .mic-button-wrapper {
+      position: relative;
+      pointer-events: auto;
+    }
+
+    .giant-mic-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-emerald-500), var(--color-emerald-600));
+      border: 4px solid var(--color-white);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-mic);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .giant-mic-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .giant-mic-btn:active {
+      transform: scale(0.94);
+    }
+
+    .giant-mic-btn svg {
+      width: 32px;
+      height: 32px;
+      fill: currentColor;
+      transition: all 0.2s;
+    }
+
+    /* Active Recording State of Mic Button */
+    .state-recording .giant-mic-btn {
+      background: linear-gradient(135deg, var(--color-red-500), var(--color-red-600));
+      box-shadow: var(--shadow-mic-rec);
+      animation: pulseMicRecording 1.4s infinite;
+    }
+
+    @keyframes pulseMicRecording {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6), 0 12px 30px rgba(239, 68, 68, 0.4);
+      }
+      70% {
+        box-shadow: 0 0 0 20px rgba(239, 68, 68, 0), 0 12px 30px rgba(239, 68, 68, 0.4);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 12px 30px rgba(239, 68, 68, 0.4);
+      }
+    }
+
+    .mic-caption-label {
+      margin-top: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.02em;
+      pointer-events: auto;
+    }
+
+    /* -------------------------------------------------------------
+       NATIVE BOTTOM NAVIGATION BAR (>= 48px tap targets)
+       ------------------------------------------------------------- */
+    .mobile-bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: var(--color-white);
+      border-top: 1px solid var(--color-slate-200);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 8px 18px; /* Includes home indicator clearance */
+      z-index: 70;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--color-slate-400);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: color 0.15s ease;
+      min-height: var(--tap-min);
+    }
+
+    .nav-tab-item svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      margin-bottom: 3px;
+    }
+
+    .nav-tab-item span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-tab-item.active {
+      color: var(--color-emerald-600);
+    }
+
+    .nav-tab-item.active svg {
+      stroke: var(--color-emerald-600);
+    }
+
+    .nav-tab-item.studio-active {
+      position: relative;
+    }
+
+    .nav-tab-item.studio-active::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 6px;
+      height: 6px;
+      background: var(--color-emerald-500);
+      border-radius: 50%;
+    }
+
+    /* HOME INDICATOR */
+    .phone-home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 4px;
+      background: var(--color-slate-900);
+      border-radius: 4px;
+      z-index: 1000;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* -------------------------------------------------------------
+       NATIVE-STYLE BOTTOM SHEET (WORD PHONETIC DIAGNOSIS)
+       ------------------------------------------------------------- */
+    .bottom-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .bottom-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet-dialog {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82%;
+      background: var(--color-white);
+      border-radius: 28px 28px 0 0;
+      box-shadow: var(--shadow-sheet);
+      z-index: 310;
+      transform: translateY(105%);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 24px;
+    }
+
+    .bottom-sheet-dialog.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle-bar {
+      width: 100%;
+      padding: 12px 0 6px;
+      display: flex;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-handle-pill {
+      width: 44px;
+      height: 5px;
+      background: var(--color-slate-300);
+      border-radius: 3px;
+    }
+
+    .sheet-body {
+      padding: 10px 20px 24px;
+      overflow-y: auto;
+      max-height: calc(80vh - 50px);
+    }
+
+    .sheet-word-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-slate-200);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sheet-word-header .arabic-large {
+      font-family: var(--font-arabic);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--color-slate-900);
+      line-height: 1.1;
+      direction: rtl;
+    }
+
+    .sheet-word-header .phonetic-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .sheet-word-header .rule-name {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--color-amber-600);
+      background: var(--color-amber-50);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .sheet-word-header .translit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-slate-500);
+      font-family: var(--font-mono);
+    }
+
+    /* AUDIO COMPARISON ENGINE IN SHEET */
+    .comparison-section {
+      background: var(--color-slate-50);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-slate-200);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .comparison-header {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--color-slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .audio-comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .audio-sample-card {
+      background: var(--color-white);
+      border: 1.5px solid var(--color-slate-200);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .audio-sample-card.reference {
+      border-color: var(--color-emerald-500);
+      background: #F0FDF4;
+    }
+
+    .sample-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sample-title-row.ref-title {
+      color: var(--color-emerald-700);
+    }
+
+    .sample-title-row.user-title {
+      color: var(--color-amber-600);
+    }
+
+    .sample-play-btn {
+      width: 100%;
+      height: 38px;
+      background: var(--color-slate-900);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .sample-play-btn.ref-btn {
+      background: var(--color-emerald-600);
+    }
+
+    .sample-play-btn:active {
+      transform: scale(0.97);
+    }
+
+    .diagnosis-detail-box {
+      background: var(--color-white);
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .diagnosis-detail-box h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--color-slate-900);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .diagnosis-detail-box p {
+      font-size: 12px;
+      color: var(--color-slate-600);
+      line-height: 1.5;
+    }
+
+    .makhraj-anatomy-hint {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--color-slate-50);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: var(--color-slate-700);
+      border-left: 3px solid var(--color-amber-500);
+    }
+
+    .sheet-action-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* -------------------------------------------------------------
+       TABLET LANDSCAPE DUAL PANE LAYOUT (1024px)
+       Left Pane: Studio & Reciter | Right Pane: Telemetry & In-depth
+       ------------------------------------------------------------- */
+    .tablet-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      background: var(--color-slate-100);
+      color: var(--color-slate-900);
+      position: relative;
+    }
+
+    .tablet-nav-rail {
+      width: 76px;
+      background: var(--color-slate-900);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 0;
+      gap: 20px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .tablet-rail-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-emerald-500), var(--color-emerald-700));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .tablet-rail-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: none;
+      color: var(--color-slate-400);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: all 0.15s;
+    }
+
+    .tablet-rail-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .tablet-rail-btn span {
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .tablet-rail-btn.active {
+      background: var(--color-emerald-600);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .tablet-dual-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 58% 42%;
+      overflow: hidden;
+    }
+
+    /* LEFT PANE: STUDIO STAGE */
+    .tablet-left-pane {
+      background: var(--color-white);
+      border-right: 1px solid var(--color-slate-200);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    .tablet-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .tablet-top-bar h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--color-slate-900);
+    }
+
+    .tablet-ayah-selector-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tablet-ayah-chip {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--color-slate-100);
+      border: 1px solid var(--color-slate-200);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-slate-600);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tablet-ayah-chip.active {
+      background: var(--color-slate-900);
+      color: white;
+      border-color: var(--color-slate-900);
+    }
+
+    .tablet-mushaf-card {
+      background: var(--color-slate-50);
+      border: 1.5px solid var(--color-slate-200);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tablet-mic-bar {
+      margin-top: auto;
+      background: var(--color-slate-50);
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tablet-mic-cta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* RIGHT PANE: LIVE TELEMETRY & WORD BREAKDOWN */
+    .tablet-right-pane {
+      background: var(--color-slate-900);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .telemetry-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .telemetry-title-bar h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-chip-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--color-emerald-500);
+      color: #34D399;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.05em;
+    }
+
+    .spectrum-container {
+      background: #070B13;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .spectrum-canvas {
+      width: 100%;
+      height: 90px;
+      display: block;
+      background: transparent;
+    }
+
+    .telemetry-stat-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .telemetry-stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .telemetry-stat-box span {
+      color: var(--color-slate-400);
+      display: block;
+      font-size: 9px;
+      margin-bottom: 2px;
+    }
+
+    .word-breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .breakdown-row-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .breakdown-row-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .breakdown-row-item .word-ar {
+      font-family: var(--font-arabic);
+      font-size: 22px;
+      font-weight: 700;
+      color: white;
+      direction: rtl;
+    }
+
+    .breakdown-row-item .word-score-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .score-green {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .score-amber {
+      background: rgba(245, 158, 11, 0.2);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .score-red {
+      background: rgba(239, 68, 68, 0.2);
+      color: #F87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* -------------------------------------------------------------
+       AUDIO PLAY SIMULATION TOAST
+       ------------------------------------------------------------- */
+    .audio-toast {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--color-slate-900);
+      color: white;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 500;
+    }
+
+    .audio-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* UTILITY ICONS (INLINE SVG) */
+    .icon {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      stroke-width: 0;
+      stroke: currentColor;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================================
+       PROTOTYPE LAB CONTROLLER BAR
+       Allows switching Phone / Tablet & testing tactile states
+       ============================================================= -->
+  <header class="lab-controller">
+    <div class="brand-meta">
+      <div class="brand-logo-badge">SN</div>
+      <div class="brand-text">
+        <h1>Sobat Ngaji AI Studio <span class="badge">Mobile Ergonomics</span></h1>
+        <p>Tactile Talaqqi &bull; Daylight-Friendly Mobile/Tablet Prototype</p>
+      </div>
+    </div>
+
+    <div class="lab-controls-group">
+      <!-- Device Switcher -->
+      <div class="segment-switch">
+        <button id="btnSwitchPhone" class="segment-btn active" onclick="setDeviceView('phone')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+          Phone (390px)
+        </button>
+        <button id="btnSwitchTablet" class="segment-btn" onclick="setDeviceView('tablet')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 17h.01"/></svg>
+          Tablet Dual-Pane (1024px)
+        </button>
+      </div>
+
+      <!-- State Machine Controller -->
+      <div class="state-pills-row">
+        <span class="label">State:</span>
+        <button id="stateBtnReady" class="state-pill-btn active-state" onclick="setAppStage('ready')">1. Ready</button>
+        <button id="stateBtnRecording" class="state-pill-btn" onclick="setAppStage('recording')">2. Recording</button>
+        <button id="stateBtnScored" class="state-pill-btn" onclick="setAppStage('scored')">3. Diagnosed</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =============================================================
+       VIEWPORT WORKSPACE CANVAS
+       ============================================================= -->
+  <main class="viewport-canvas">
+
+    <!-- ===========================================================
+         PHONE VIEWPORT CONTAINER (390px x 844px)
+         =========================================================== -->
+    <div id="phoneDeviceFrame" class="device-phone">
+      <!-- Top Dynamic Island & Notch -->
+      <div class="phone-island">
+        <div class="island-cam"></div>
+        <div class="island-sensor"></div>
+      </div>
+
+      <!-- Audio Toast Floating Notification -->
+      <div id="phoneAudioToast" class="audio-toast">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <span id="toastText">Audio Qari Diputar...</span>
+      </div>
+
+      <!-- Native Mobile Screen Frame -->
+      <div id="mobileScreen" class="mobile-screen">
+        
+        <!-- Status Bar -->
+        <div class="mobile-status-bar">
+          <span>09:41</span>
+          <div class="status-icons">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M0 2C0 1.44772.447715 1 1 1H15C15.5523 1 16 1.44772 16 2V10C16 10.5523 15.5523 11 15 11H1C0.447715 11 0 10.5523 0 10V2Z" fill-opacity="0.3"/><rect x="2" y="3" width="9" height="6" rx="1"/><rect x="14" y="4" width="1.5" height="4" rx="0.5"/></svg>
+            <svg width="15" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+          </div>
+        </div>
+
+        <!-- App Header with Surah Selector -->
+        <header class="mobile-app-header">
+          <button class="icon-tap-btn" title="Kembali" onclick="triggerHapticFeedback()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+
+          <div class="header-surah-title" onclick="triggerHapticFeedback()">
+            <h2>Al-Fatihah <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></h2>
+            <p>Surah ke-1 &bull; 7 Ayat &bull; Makkiyah</p>
+          </div>
+
+          <div class="mode-indicator-pill">
+            <div class="pulse-dot"></div>
+            <span>Talaqqi</span>
+          </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <div class="mobile-content-scroll" id="mobileScrollContainer">
+
+          <!-- Ayah Stepper Indicator Card -->
+          <div class="ayah-stepper-card">
+            <div class="stepper-info">
+              <span class="ayah-tag">Target Tilawah</span>
+              <span class="qari-name">Ayat 1 &bull; Model Qari Mishary</span>
+            </div>
+            <div class="dots-stepper">
+              <div class="dot-step active" onclick="switchAyah(1)">1</div>
+              <div class="dot-step" onclick="switchAyah(2)">2</div>
+              <div class="dot-step" onclick="switchAyah(3)">3</div>
+              <div class="dot-step" onclick="switchAyah(4)">4</div>
+              <div class="dot-step" onclick="switchAyah(5)">5</div>
+              <div class="dot-step" onclick="switchAyah(6)">6</div>
+              <div class="dot-step" onclick="switchAyah(7)">7</div>
+            </div>
+          </div>
+
+          <!-- Interactive Mushaf Card -->
+          <section class="mushaf-card" id="mushafCard">
+            <div class="mushaf-meta-bar">
+              <span class="mushaf-ayah-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                Ayat 1 / 7
+              </span>
+
+              <button id="btnPlayQariRef" class="qari-listen-btn" onclick="toggleQariAudio()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <span>Dengar Qari</span>
+              </button>
+            </div>
+
+            <!-- Words flow with interactive feedback pills -->
+            <div class="ayah-words-container" id="wordsContainer">
+              <!-- Word 1: Bismil -->
+              <div class="word-pill status-fasih" onclick="openWordSheet('bismillah', 'بِسْمِ', 'bis-mi', 'Tarqiq Kasrah', 'Fasih (98%)', 'Pelafalan kasrah bersih dan tipis sempurna.', 'green')">
+                <span class="arabic-text">بِسْمِ</span>
+                <span class="translit-text">bis-mi</span>
+                <span class="diagnosis-tag">Fasih 98%</span>
+              </div>
+
+              <!-- Word 2: Allahi -->
+              <div class="word-pill status-fasih" onclick="openWordSheet('allahi', 'ٱللَّهِ', 'l-lā-hi', 'Tarqiq Lam Jalalah', 'Fasih (97%)', 'Lam Jalalah dibaca tarqiq (tipis) karena didahului kasrah.', 'green')">
+                <span class="arabic-text">ٱللَّهِ</span>
+                <span class="translit-text">l-lā-hi</span>
+                <span class="diagnosis-tag">Fasih 97%</span>
+              </div>
+
+              <!-- Word 3: Ar-Rahmani -->
+              <div class="word-pill status-warning" onclick="openWordSheet('ar-rahmani', 'ٱلرَّحْمَٰنِ', 'r-raḥ-mā-ni', 'Mad Thabi\'i & Ra Tafkhim', 'Durasi +0.3s (82%)', 'Panjang harakat mad sedikit melebihi 2 harakat standar.', 'amber')">
+                <span class="arabic-text">ٱلرَّحْمَٰنِ</span>
+                <span class="translit-text">r-raḥ-mā-ni</span>
+                <span class="diagnosis-tag">Cek Harakat</span>
+              </div>
+
+              <!-- Word 4: Ar-Rahimi -->
+              <div class="word-pill status-error" onclick="openWordSheet('ar-rahimi', 'ٱلرَّحِيمِ', 'r-ra-ḥī-mi', 'Makhraj Ḥa (ح) & Mad \'Aridh', 'Makhraj Kurang (68%)', 'Huruf ح terbaca menyerupai هـ (Ha besar) di pangkal tenggorokan. Seharusnya wasathul halq.', 'red')">
+                <span class="arabic-text">ٱلرَّحِيمِ</span>
+                <span class="translit-text">r-ra-ḥī-mi</span>
+                <span class="diagnosis-tag">Koreksi Makhraj</span>
+              </div>
+            </div>
+
+            <!-- Translation -->
+            <div class="ayah-translation-box">
+              <strong>Artinya:</strong> "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."
+            </div>
+          </section>
+
+          <!-- STATE 1: READY STATE CONTAINER -->
+          <div id="blockReadyState" class="ready-state-block">
+            <div class="instruction-card">
+              <div class="instruction-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </div>
+              <div class="instruction-copy">
+                <h4>Siap Mengevaluasi Tilawah</h4>
+                <p>Ketuk tombol mikrofon di bawah. Bacakan ayat dengan tenang dan tartil.</p>
+              </div>
+            </div>
+
+            <div class="audio-test-bar">
+              <div class="audio-test-status">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--color-emerald-500);"></span>
+                Mikrofon Aktif &bull; Noise Rendah
+              </div>
+              <div class="audio-test-meter-pill">
+                <div class="meter-bar active"></div>
+                <div class="meter-bar active"></div>
+                <div class="meter-bar active"></div>
+                <div class="meter-bar"></div>
+                <div class="meter-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE 2: RECORDING ACTIVE TELEMETRY HUD -->
+          <div id="blockRecordingState" class="recording-state-block">
+            <div class="live-recording-hud">
+              <div class="hud-header">
+                <div class="rec-badge">
+                  <div class="rec-blinker"></div>
+                  MEREKAM SUARA
+                </div>
+                <div class="rec-timer" id="recTimerText">00:04</div>
+              </div>
+
+              <!-- Canvas Waveform Simulator -->
+              <canvas id="mobileWaveCanvas" class="live-waveform-canvas" width="340" height="64"></canvas>
+
+              <div class="hud-meta-row">
+                <span>RMS Level: <strong id="recLevelText">-18.4 dB</strong></span>
+                <span>Pitch F0: <strong id="recPitchText">142 Hz</strong></span>
+                <span>Maks: <strong>00:15</strong></span>
+              </div>
+            </div>
+
+            <div class="cancel-hint-banner">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Ketuk tombol mic kembali atau geser untuk membatalkan
+            </div>
+          </div>
+
+          <!-- STATE 3: INSTANT SCORE & DIAGNOSIS -->
+          <div id="blockScoreState" class="score-state-block">
+            <div class="score-hero-card">
+              <div class="score-top-flex">
+                <div class="score-badge-group">
+                  <span class="label">Predikat Tilawah</span>
+                  <h3>Jayyid Jiddan (جيد جداً)</h3>
+                </div>
+                <div class="score-circle-display">
+                  <span class="number">88</span>
+                  <span class="unit">SKOR</span>
+                </div>
+              </div>
+
+              <div class="metrics-breakdown-grid">
+                <div class="metric-item">
+                  <div class="metric-label">Makharij</div>
+                  <div class="metric-val">84%</div>
+                </div>
+                <div class="metric-item warning">
+                  <div class="metric-label">Mad & Waqf</div>
+                  <div class="metric-val">82%</div>
+                </div>
+                <div class="metric-item">
+                  <div class="metric-label">Kelancaran</div>
+                  <div class="metric-val">97%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tappable Issue Card -->
+            <div class="alert-issue-card" onclick="openWordSheet('ar-rahimi', 'ٱلرَّحِيمِ', 'r-ra-ḥī-mi', 'Makhraj Ḥa (ح) & Mad \'Aridh', 'Makhraj Kurang (68%)', 'Huruf ح terbaca menyerupai هـ (Ha besar) di pangkal tenggorokan. Seharusnya wasathul halq.', 'red')">
+              <div class="alert-issue-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="alert-issue-body">
+                <h5>1 Titik Perbaikan Ditemukan <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></h5>
+                <p>Ketuk kata <strong>ٱلرَّحِيمِ</strong> untuk membandingkan fonetik makhraj ح dengan Qari Mishary.</p>
+              </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="score-actions-row">
+              <button class="btn-secondary-action" onclick="setAppStage('ready')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                Ulangi Ayat
+              </button>
+              <button class="btn-primary-action" onclick="advanceNextAyah()">
+                <span>Lanjut Ayat 2</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+        </div><!-- /mobile-content-scroll -->
+
+        <!-- GIANT TACTILE MIC BUTTON (THUMB ZONE COMFORT) -->
+        <div class="thumb-control-dock">
+          <div class="mic-button-wrapper">
+            <button id="giantMicBtn" class="giant-mic-btn" onclick="handleGiantMicTap()" title="Mulai / Berhenti Merekam">
+              <svg id="micIconReady" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+              <svg id="micIconRecording" style="display:none;" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+          </div>
+          <div id="micCaptionLabel" class="mic-caption-label">Ketuk untuk Bicara</div>
+        </div>
+
+        <!-- NATIVE BOTTOM NAVIGATION BAR -->
+        <nav class="mobile-bottom-nav">
+          <button class="nav-tab-item" onclick="selectNavTab(this, 'Beranda')">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Beranda</span>
+          </button>
+          <button class="nav-tab-item" onclick="selectNavTab(this, 'Mushaf')">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Mushaf</span>
+          </button>
+          <button class="nav-tab-item active studio-active" onclick="selectNavTab(this, 'Studio')">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            <span>Studio</span>
+          </button>
+          <button class="nav-tab-item" onclick="selectNavTab(this, 'Insight')">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Insight</span>
+          </button>
+          <button class="nav-tab-item" onclick="selectNavTab(this, 'Profil')">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profil</span>
+          </button>
+        </nav>
+
+        <!-- Home Indicator -->
+        <div class="phone-home-indicator"></div>
+
+        <!-- NATIVE BOTTOM SHEET COMPONENT -->
+        <div id="sheetBackdrop" class="bottom-sheet-backdrop" onclick="closeWordSheet()"></div>
+        <div id="sheetDialog" class="bottom-sheet-dialog">
+          <div class="sheet-handle-bar" id="sheetHandle">
+            <div class="sheet-handle-pill"></div>
+          </div>
+
+          <div class="sheet-body">
+            <!-- Sheet Header -->
+            <div class="sheet-word-header">
+              <div class="arabic-large" id="sheetArabicWord">ٱلرَّحِيمِ</div>
+              <div class="phonetic-badge">
+                <span class="rule-name" id="sheetRuleName">Makhraj Ḥa (ح)</span>
+                <span class="translit" id="sheetTranslit">[ r-ra-ḥī-mi ]</span>
+              </div>
+            </div>
+
+            <!-- Phonetic A/B Comparison -->
+            <div class="comparison-section">
+              <div class="comparison-header">Perbandingan Akustik AI vs Qari</div>
+              <div class="audio-comparison-grid">
+                <!-- User Sample -->
+                <div class="audio-sample-card">
+                  <div class="sample-title-row user-title">
+                    <span>Rekaman Kamu</span>
+                    <span style="font-size:10px; font-family:var(--font-mono);">68%</span>
+                  </div>
+                  <button class="sample-play-btn" onclick="playMockSample('user')">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Dengar Kamu</span>
+                  </button>
+                </div>
+
+                <!-- Reference Sample -->
+                <div class="audio-sample-card reference">
+                  <div class="sample-title-row ref-title">
+                    <span>Syaikh Mishary</span>
+                    <span style="font-size:10px; font-weight:800;">REF</span>
+                  </div>
+                  <button class="sample-play-btn ref-btn" onclick="playMockSample('ref')">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Dengar Qari</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detail Explanation & Anatomy -->
+            <div class="diagnosis-detail-box">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Analisis Deteksi AI
+              </h4>
+              <p id="sheetDiagnosisDesc">
+                Huruf ح (Ḥa) terdeteksi keluar dari pangkal tenggorokan (menyerupai هـ). Huruf ح wajib dialirkan melalui tenggorokan bagian tengah (wasathul halq) dengan sifat hams yang bersih.
+              </p>
+
+              <div class="makhraj-anatomy-hint">
+                <strong>Panduan Makhraj:</strong> Tekan sedikit katup epiglotis di tengah tenggorokan hingga terasa hembusan nafas yang tajam dan bersih tanpa getaran pita suara.
+              </div>
+            </div>
+
+            <!-- Sheet Action Buttons -->
+            <div class="sheet-action-btns">
+              <button class="btn-secondary-action" style="flex:1;" onclick="closeWordSheet()">Tutup</button>
+              <button class="btn-primary-action" style="flex:2;" onclick="startIsolatedWordDrill()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/></svg>
+                Latih Kata Ini Saja
+              </button>
+            </div>
+          </div>
+        </div><!-- /bottom-sheet -->
+
+      </div><!-- /mobile-screen -->
+    </div><!-- /device-phone -->
+
+
+    <!-- ===========================================================
+         TABLET DUAL-PANE VIEWPORT CONTAINER (1024px x 680px)
+         =========================================================== -->
+    <div id="tabletDeviceFrame" class="device-tablet">
+      <div class="tablet-screen">
+        <!-- Tablet Navigation Rail -->
+        <aside class="tablet-nav-rail">
+          <div class="tablet-rail-logo">SN</div>
+          <button class="tablet-rail-btn" title="Beranda">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Beranda</span>
+          </button>
+          <button class="tablet-rail-btn" title="Mushaf">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Mushaf</span>
+          </button>
+          <button class="tablet-rail-btn active" title="Studio Talaqqi">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>Studio</span>
+          </button>
+          <button class="tablet-rail-btn" title="Statistik & Insight">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Insight</span>
+          </button>
+        </aside>
+
+        <!-- Dual Pane Split Content -->
+        <div class="tablet-dual-body">
+          
+          <!-- LEFT PANE: STUDIO STAGE -->
+          <section class="tablet-left-pane">
+            <div class="tablet-top-bar">
+              <div>
+                <h2>Al-Fatihah (الفاتحة)</h2>
+                <p style="font-size:12px; color:var(--color-slate-500);">Makkiyah &bull; Rujukan: Syaikh Mishary Rashid</p>
+              </div>
+
+              <div class="mode-indicator-pill">
+                <div class="pulse-dot"></div>
+                <span>Talaqqi Mode Dual-Pane</span>
+              </div>
+            </div>
+
+            <!-- Ayah selector strip -->
+            <div class="tablet-ayah-selector-strip">
+              <div class="tablet-ayah-chip active">Ayat 1 (بِسْمِ ٱللَّهِ)</div>
+              <div class="tablet-ayah-chip">Ayat 2 (ٱلْحَمْدُ لِلَّهِ)</div>
+              <div class="tablet-ayah-chip">Ayat 3 (ٱلرَّحْمَٰنِ)</div>
+              <div class="tablet-ayah-chip">Ayat 4 (مَٰلِكِ)</div>
+              <div class="tablet-ayah-chip">Ayat 5 (إِيَّاكَ)</div>
+              <div class="tablet-ayah-chip">Ayat 6 (ٱهْدِنَا)</div>
+              <div class="tablet-ayah-chip">Ayat 7 (صِرَٰطَ)</div>
+            </div>
+
+            <!-- Big Tablet Mushaf Card -->
+            <div class="tablet-mushaf-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                <span class="mushaf-ayah-badge">Ayat 1 dari 7</span>
+                <button class="qari-listen-btn" onclick="toggleQariAudio()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Dengar Tartil Qari</span>
+                </button>
+              </div>
+
+              <div class="ayah-words-container" style="justify-content:center; gap:14px; margin: 24px 0 30px;">
+                <div class="word-pill status-fasih" onclick="openWordSheet('bismillah', 'بِسْمِ', 'bis-mi', 'Tarqiq Kasrah', 'Fasih (98%)', 'Pelafalan kasrah bersih dan tipis sempurna.', 'green')">
+                  <span class="arabic-text" style="font-size:36px;">بِسْمِ</span>
+                  <span class="translit-text">bis-mi</span>
+                  <span class="diagnosis-tag" style="display:inline-block;">Fasih 98%</span>
+                </div>
+                <div class="word-pill status-fasih" onclick="openWordSheet('allahi', 'ٱللَّهِ', 'l-lā-hi', 'Tarqiq Lam Jalalah', 'Fasih (97%)', 'Lam Jalalah dibaca tarqiq (tipis) karena didahului kasrah.', 'green')">
+                  <span class="arabic-text" style="font-size:36px;">ٱللَّهِ</span>
+                  <span class="translit-text">l-lā-hi</span>
+                  <span class="diagnosis-tag" style="display:inline-block;">Fasih 97%</span>
+                </div>
+                <div class="word-pill status-warning" onclick="openWordSheet('ar-rahmani', 'ٱلرَّحْمَٰنِ', 'r-raḥ-mā-ni', 'Mad Thabi\'i & Ra Tafkhim', 'Durasi +0.3s (82%)', 'Panjang harakat mad sedikit melebihi 2 harakat standar.', 'amber')">
+                  <span class="arabic-text" style="font-size:36px;">ٱلرَّحْمَٰنِ</span>
+                  <span class="translit-text">r-raḥ-mā-ni</span>
+                  <span class="diagnosis-tag" style="display:inline-block;">Cek Harakat</span>
+                </div>
+                <div class="word-pill status-error" onclick="openWordSheet('ar-rahimi', 'ٱلرَّحِيمِ', 'r-ra-ḥī-mi', 'Makhraj Ḥa (ح) & Mad \'Aridh', 'Makhraj Kurang (68%)', 'Huruf ح terbaca menyerupai هـ (Ha besar) di pangkal tenggorokan. Seharusnya wasathul halq.', 'red')">
+                  <span class="arabic-text" style="font-size:36px;">ٱلرَّحِيمِ</span>
+                  <span class="translit-text">r-ra-ḥī-mi</span>
+                  <span class="diagnosis-tag" style="display:inline-block;">Koreksi Makhraj</span>
+                </div>
+              </div>
+
+              <div class="ayah-translation-box">
+                <strong>Terjemah Kemenag:</strong> Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang.
+              </div>
+            </div>
+
+            <!-- Tablet Mic Bar -->
+            <div class="tablet-mic-bar">
+              <div class="tablet-mic-cta">
+                <button class="giant-mic-btn" style="width:60px; height:60px;" onclick="handleGiantMicTap()">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+                </button>
+                <div>
+                  <h4 style="font-size:14px; font-weight:800;">Studio Talaqqi Interaktif</h4>
+                  <p style="font-size:12px; color:var(--color-slate-500);">Ketuk mic untuk menguji hafalan atau membaca mandiri</p>
+                </div>
+              </div>
+
+              <button class="btn-primary-action" style="padding:0 20px;" onclick="advanceNextAyah()">
+                <span>Ayat Berikutnya</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- RIGHT PANE: LIVE TELEMETRY & WORD BREAKDOWN -->
+          <section class="tablet-right-pane">
+            <div class="telemetry-title-bar">
+              <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Telemetri & Analisis Akustik
+              </h3>
+              <span class="live-chip-badge">AI EDGE 140ms</span>
+            </div>
+
+            <!-- Spectrum Display -->
+            <div class="spectrum-container">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--color-slate-400); margin-bottom:6px; font-family:var(--font-mono);">
+                <span>FFT Spectrum Realtime</span>
+                <span>RMS: -16.2 dB &bull; 148 Hz</span>
+              </div>
+              <canvas id="tabletSpectrumCanvas" class="spectrum-canvas" width="400" height="90"></canvas>
+              
+              <div class="telemetry-stat-pills">
+                <div class="telemetry-stat-box">
+                  <span>NOISE FLOOR</span>
+                  -44.2 dB
+                </div>
+                <div class="telemetry-stat-box">
+                  <span>CONFIDENCE</span>
+                  98.4%
+                </div>
+                <div class="telemetry-stat-box">
+                  <span>TAJWEED RULE</span>
+                  4 Aturan
+                </div>
+              </div>
+            </div>
+
+            <!-- Word-by-Word Telemetry List -->
+            <div style="font-size:12px; font-weight:800; color:var(--color-slate-300); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;">
+              Diagnosa Per-Kata:
+            </div>
+
+            <div class="word-breakdown-list">
+              <!-- Item 1 -->
+              <div class="breakdown-row-item" onclick="openWordSheet('bismillah', 'بِسْمِ', 'bis-mi', 'Tarqiq Kasrah', 'Fasih (98%)', 'Pelafalan kasrah bersih dan tipis sempurna.', 'green')">
+                <div>
+                  <div class="word-ar">بِسْمِ</div>
+                  <div style="font-size:11px; color:var(--color-slate-400);">Tarqiq Kasrah &bull; [ bis-mi ]</div>
+                </div>
+                <span class="word-score-tag score-green">98% FASIH</span>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="breakdown-row-item" onclick="openWordSheet('allahi', 'ٱللَّهِ', 'l-lā-hi', 'Tarqiq Lam Jalalah', 'Fasih (97%)', 'Lam Jalalah dibaca tarqiq (tipis) karena didahului kasrah.', 'green')">
+                <div>
+                  <div class="word-ar">ٱللَّهِ</div>
+                  <div style="font-size:11px; color:var(--color-slate-400);">Lam Jalalah Tarqiq &bull; [ l-lā-hi ]</div>
+                </div>
+                <span class="word-score-tag score-green">97% FASIH</span>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="breakdown-row-item" onclick="openWordSheet('ar-rahmani', 'ٱلرَّحْمَٰنِ', 'r-raḥ-mā-ni', 'Mad Thabi\'i & Ra Tafkhim', 'Durasi +0.3s (82%)', 'Panjang harakat mad sedikit melebihi 2 harakat standar.', 'amber')">
+                <div>
+                  <div class="word-ar">ٱلرَّحْمَٰنِ</div>
+                  <div style="font-size:11px; color:var(--color-slate-400);">Mad Thabi'i: +0.3s lebih panjang</div>
+                </div>
+                <span class="word-score-tag score-amber">82% CEK</span>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="breakdown-row-item" onclick="openWordSheet('ar-rahimi', 'ٱلرَّحِيمِ', 'r-ra-ḥī-mi', 'Makhraj Ḥa (ح) & Mad \'Aridh', 'Makhraj Kurang (68%)', 'Huruf ح terbaca menyerupai هـ (Ha besar) di pangkal tenggorokan. Seharusnya wasathul halq.', 'red')">
+                <div>
+                  <div class="word-ar">ٱلرَّحِيمِ</div>
+                  <div style="font-size:11px; color:var(--color-slate-400);">Makhraj Huruf ح: Wasathul Halq</div>
+                </div>
+                <span class="word-score-tag score-red">68% KOREKSI</span>
+              </div>
+            </div>
+
+          </section>
+
+        </div><!-- /tablet-dual-body -->
+      </div><!-- /tablet-screen -->
+    </div><!-- /device-tablet -->
+
+  </main>
+
+
+  <!-- =============================================================
+       VANILLA JAVASCRIPT: APPLICATION STATE MACHINE & AUDIO ENGINE
+       ============================================================= -->
+  <script>
+    /* -----------------------------------------------------------
+       GLOBAL APP STATE
+       ----------------------------------------------------------- */
+    const state = {
+      device: 'phone',          // 'phone' | 'tablet'
+      stage: 'ready',           // 'ready' | 'recording' | 'scored'
+      currentAyah: 1,
+      isRecording: false,
+      isQariPlaying: false,
+      recSeconds: 0,
+      recInterval: null,
+      audioContext: null,
+      selectedWord: null
+    };
+
+    /* Web Audio API Synthesizer for tactile feedback */
+    function getAudioCtx() {
+      if (!state.audioContext) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          state.audioContext = new AudioContext();
+        }
+      }
+      if (state.audioContext && state.audioContext.state === 'suspended') {
+        state.audioContext.resume();
+      }
+      return state.audioContext;
+    }
+
+    function playSyntheticTone(freq = 440, type = 'sine', duration = 0.12, gainLevel = 0.15) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(gainLevel, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Audio policy or no audio device fallback
+      }
+    }
+
+    function triggerHapticFeedback() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(12); } catch (e) {}
+      }
+      playSyntheticTone(600, 'sine', 0.05, 0.05);
+    }
+
+    /* -----------------------------------------------------------
+       DEVICE VIEW SWITCHER (PHONE VS TABLET)
+       ----------------------------------------------------------- */
+    function setDeviceView(viewMode) {
+      state.device = viewMode;
+      const phoneFrame = document.getElementById('phoneDeviceFrame');
+      const tabletFrame = document.getElementById('tabletDeviceFrame');
+      const btnPhone = document.getElementById('btnSwitchPhone');
+      const btnTablet = document.getElementById('btnSwitchTablet');
+
+      if (viewMode === 'phone') {
+        phoneFrame.style.display = 'flex';
+        tabletFrame.style.display = 'none';
+        btnPhone.classList.add('active');
+        btnTablet.classList.remove('active');
+      } else {
+        phoneFrame.style.display = 'none';
+        tabletFrame.style.display = 'flex';
+        btnTablet.classList.add('active');
+        btnPhone.classList.remove('active');
+      }
+      triggerHapticFeedback();
+    }
+
+    /* -----------------------------------------------------------
+       TACTILE STATE MACHINE: READY -> RECORDING -> SCORED
+       ----------------------------------------------------------- */
+    function setAppStage(targetStage) {
+      state.stage = targetStage;
+
+      // Update lab toggle pills
+      document.querySelectorAll('.state-pill-btn').forEach(b => b.classList.remove('active-state'));
+      if (targetStage === 'ready') document.getElementById('stateBtnReady').classList.add('active-state');
+      if (targetStage === 'recording') document.getElementById('stateBtnRecording').classList.add('active-state');
+      if (targetStage === 'scored') document.getElementById('stateBtnScored').classList.add('active-state');
+
+      // Update phone UI panels
+      const blockReady = document.getElementById('blockReadyState');
+      const blockRec = document.getElementById('blockRecordingState');
+      const blockScore = document.getElementById('blockScoreState');
+      const mobileScreen = document.getElementById('mobileScreen');
+      const micBtn = document.getElementById('giantMicBtn');
+      const micIconReady = document.getElementById('micIconReady');
+      const micIconRec = document.getElementById('micIconRecording');
+      const micCaption = document.getElementById('micCaptionLabel');
+
+      // Reset state-dependent classes
+      mobileScreen.classList.remove('state-ready', 'state-recording', 'state-scored');
+      mobileScreen.classList.add('state-' + targetStage);
+
+      if (targetStage === 'ready') {
+        blockReady.style.display = 'flex';
+        blockRec.style.display = 'none';
+        blockScore.style.display = 'none';
+        micIconReady.style.display = 'block';
+        micIconRec.style.display = 'none';
+        micCaption.innerText = 'Ketuk untuk Bicara';
+        micCaption.style.background = 'rgba(15, 23, 42, 0.85)';
+        stopRecordingTimer();
+      } else if (targetStage === 'recording') {
+        blockReady.style.display = 'none';
+        blockRec.style.display = 'flex';
+        blockScore.style.display = 'none';
+        micIconReady.style.display = 'none';
+        micIconRec.style.display = 'block';
+        micCaption.innerText = 'Merekam... Ketuk Selesai';
+        micCaption.style.background = 'rgba(239, 68, 68, 0.9)';
+        startRecordingTimer();
+        playSyntheticTone(750, 'sine', 0.15, 0.2); // Start beep
+      } else if (targetStage === 'scored') {
+        blockReady.style.display = 'none';
+        blockRec.style.display = 'none';
+        blockScore.style.display = 'flex';
+        micIconReady.style.display = 'block';
+        micIconRec.style.display = 'none';
+        micCaption.innerText = 'Evaluasi Selesai';
+        micCaption.style.background = 'rgba(16, 185, 129, 0.9)';
+        stopRecordingTimer();
+        playSyntheticTone(520, 'triangle', 0.2, 0.2); // Success tone
+      }
+    }
+
+    /* -----------------------------------------------------------
+       RECORDING TIMER & LIVE SIMULATION
+       ----------------------------------------------------------- */
+    function startRecordingTimer() {
+      state.isRecording = true;
+      state.recSeconds = 0;
+      updateRecTimerDisplay();
+      clearInterval(state.recInterval);
+      state.recInterval = setInterval(() => {
+        state.recSeconds++;
+        updateRecTimerDisplay();
+
+        // Simulate level fluctuations
+        const mockRms = (-14 - Math.random() * 9).toFixed(1);
+        const mockPitch = Math.floor(135 + Math.random() * 22);
+        const lvlEl = document.getElementById('recLevelText');
+        const pitchEl = document.getElementById('recPitchText');
+        if (lvlEl) lvlEl.innerText = mockRms + ' dB';
+        if (pitchEl) pitchEl.innerText = mockPitch + ' Hz';
+
+        // Auto evaluate after 8 seconds of recitation
+        if (state.recSeconds >= 8) {
+          setAppStage('scored');
+        }
+      }, 1000);
+    }
+
+    function stopRecordingTimer() {
+      state.isRecording = false;
+      clearInterval(state.recInterval);
+    }
+
+    function updateRecTimerDisplay() {
+      const min = String(Math.floor(state.recSeconds / 60)).padStart(2, '0');
+      const sec = String(state.recSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('recTimerText');
+      if (el) el.innerText = `${min}:${sec}`;
+    }
+
+    /* -----------------------------------------------------------
+       GIANT MIC TAP LOGIC
+       ----------------------------------------------------------- */
+    function handleGiantMicTap() {
+      triggerHapticFeedback();
+      if (state.stage === 'ready') {
+        setAppStage('recording');
+      } else if (state.stage === 'recording') {
+        setAppStage('scored');
+      } else {
+        // Scored -> Ready retry
+        setAppStage('ready');
+      }
+    }
+
+    /* -----------------------------------------------------------
+       QARI AUDIO SIMULATION
+       ----------------------------------------------------------- */
+    function toggleQariAudio() {
+      triggerHapticFeedback();
+      state.isQariPlaying = !state.isQariPlaying;
+      const btn = document.getElementById('btnPlayQariRef');
+      const toast = document.getElementById('phoneAudioToast');
+      const toastText = document.getElementById('toastText');
+
+      if (state.isQariPlaying) {
+        btn.classList.add('playing');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Jeda Qari</span>`;
+        toastText.innerText = 'Mendengarkan Syaikh Mishary Rashid...';
+        toast.classList.add('show');
+        playSyntheticTone(440, 'sine', 0.4, 0.1);
+
+        setTimeout(() => {
+          if (state.isQariPlaying) {
+            toggleQariAudio();
+          }
+        }, 4500);
+      } else {
+        btn.classList.remove('playing');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Dengar Qari</span>`;
+        toast.classList.remove('show');
+      }
+    }
+
+    /* -----------------------------------------------------------
+       NATIVE BOTTOM SHEET MODAL (WORD DIAGNOSIS)
+       ----------------------------------------------------------- */
+    function openWordSheet(key, arabic, translit, rule, scoreTag, desc, severity) {
+      triggerHapticFeedback();
+      state.selectedWord = { key, arabic, translit, rule, scoreTag, desc, severity };
+
+      document.getElementById('sheetArabicWord').innerText = arabic;
+      document.getElementById('sheetTranslit').innerText = `[ ${translit} ]`;
+      document.getElementById('sheetRuleName').innerText = rule;
+      document.getElementById('sheetDiagnosisDesc').innerText = desc;
+
+      const ruleBadge = document.getElementById('sheetRuleName');
+      if (severity === 'green') {
+        ruleBadge.style.color = 'var(--color-emerald-700)';
+        ruleBadge.style.background = 'var(--color-emerald-50)';
+      } else if (severity === 'amber') {
+        ruleBadge.style.color = 'var(--color-amber-600)';
+        ruleBadge.style.background = 'var(--color-amber-50)';
+      } else {
+        ruleBadge.style.color = 'var(--color-red-600)';
+        ruleBadge.style.background = 'var(--color-red-50)';
+      }
+
+      document.getElementById('sheetBackdrop').classList.add('open');
+      document.getElementById('sheetDialog').classList.add('open');
+    }
+
+    function closeWordSheet() {
+      triggerHapticFeedback();
+      document.getElementById('sheetBackdrop').classList.remove('open');
+      document.getElementById('sheetDialog').classList.remove('open');
+    }
+
+    function playMockSample(type) {
+      triggerHapticFeedback();
+      const toast = document.getElementById('phoneAudioToast');
+      const toastText = document.getElementById('toastText');
+      if (type === 'ref') {
+        toastText.innerText = 'Audio Rujukan: Tartil Bersih Syaikh Mishary';
+        playSyntheticTone(523.25, 'sine', 0.6, 0.15); // C5
+      } else {
+        toastText.innerText = 'Audio Rekaman Suara Anda (Tenggorokan)';
+        playSyntheticTone(370, 'sawtooth', 0.4, 0.08); // Slightly rough tone
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function startIsolatedWordDrill() {
+      closeWordSheet();
+      const toast = document.getElementById('phoneAudioToast');
+      const toastText = document.getElementById('toastText');
+      toastText.innerText = `Mode Drill Kata: "${state.selectedWord ? state.selectedWord.arabic : 'Latihan'}" Dimulai!`;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setAppStage('recording');
+      }, 1200);
+    }
+
+    /* -----------------------------------------------------------
+       AYAH NAVIGATION & ADVANCEMENT
+       ----------------------------------------------------------- */
+    function switchAyah(ayahNumber) {
+      triggerHapticFeedback();
+      state.currentAyah = ayahNumber;
+      document.querySelectorAll('.dot-step').forEach((d, i) => {
+        d.classList.remove('active');
+        if (i + 1 === ayahNumber) d.classList.add('active');
+      });
+      setAppStage('ready');
+    }
+
+    function advanceNextAyah() {
+      triggerHapticFeedback();
+      if (state.currentAyah < 7) {
+        switchAyah(state.currentAyah + 1);
+      } else {
+        switchAyah(1);
+      }
+    }
+
+    function selectNavTab(element, tabName) {
+      triggerHapticFeedback();
+      document.querySelectorAll('.nav-tab-item').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+    }
+
+    /* -----------------------------------------------------------
+       CANVAS VISUALIZERS (MOBILE WAVE & TABLET SPECTRUM)
+       Self-contained, pure JS, no external libraries.
+       ----------------------------------------------------------- */
+    function initVisualizers() {
+      const mobCanvas = document.getElementById('mobileWaveCanvas');
+      const tabCanvas = document.getElementById('tabletSpectrumCanvas');
+
+      let frameCount = 0;
+
+      function render() {
+        frameCount++;
+
+        // 1. Mobile Recording Wave Canvas
+        if (mobCanvas) {
+          const ctx = mobCanvas.getContext('2d');
+          const w = mobCanvas.width;
+          const h = mobCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const isRec = state.stage === 'recording';
+          const bars = 36;
+          const barWidth = 5;
+          const gap = (w - (bars * barWidth)) / (bars - 1);
+
+          for (let i = 0; i < bars; i++) {
+            const x = i * (barWidth + gap);
+            let barH;
+            if (isRec) {
+              const wave = Math.sin(frameCount * 0.12 + i * 0.3) * 0.5 + 0.5;
+              const noise = Math.random() * 0.35;
+              barH = Math.max(6, (wave * 0.65 + noise) * (h - 10));
+            } else {
+              barH = 6;
+            }
+
+            const y = (h - barH) / 2;
+            const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+            if (isRec) {
+              grad.addColorStop(0, '#EF4444');
+              grad.addColorStop(1, '#DC2626');
+            } else {
+              grad.addColorStop(0, '#334155');
+              grad.addColorStop(1, '#1E293B');
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x, y, barWidth, barH, 2) : ctx.fillRect(x, y, barWidth, barH);
+            ctx.fill();
+          }
+        }
+
+        // 2. Tablet FFT Spectrum Canvas
+        if (tabCanvas) {
+          const ctx = tabCanvas.getContext('2d');
+          const w = tabCanvas.width;
+          const h = tabCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const bins = 48;
+          const binW = (w / bins) - 2;
+
+          for (let i = 0; i < bins; i++) {
+            const x = i * (binW + 2);
+            const freqFactor = Math.sin(frameCount * 0.08 + i * 0.2) * 0.5 + 0.5;
+            const decay = Math.exp(-i / 30);
+            const binH = Math.max(4, freqFactor * decay * (h - 12) + (Math.random() * 8));
+            const y = h - binH;
+
+            const grad = ctx.createLinearGradient(0, y, 0, h);
+            grad.addColorStop(0, '#10B981');
+            grad.addColorStop(0.5, '#059669');
+            grad.addColorStop(1, '#0F172A');
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, y, binW, binH);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      render();
+    }
+
+    // Initialize after DOM ready
+    window.addEventListener('DOMContentLoaded', () => {
+      initVisualizers();
+      setAppStage('ready');
+    });
+  </script>
+</body>
+</html>

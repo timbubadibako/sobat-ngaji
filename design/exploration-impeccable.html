@@ -1,0 +1,2247 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sobat Ngaji · Studio Talaqqi AI (Impeccable Prototype)</title>
+  
+  <!-- Typography: High-contrast Plus Jakarta Sans (UI) + Noto Naskh Arabic (Quran) + JetBrains Mono (Research Metrics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & SYSTEM VARIABLES
+       Committed Palette:
+       - Twilight Navy: #0B132B
+       - Crisp Surface: #F8FAFC
+       - Emerald Match: #059669
+       - Amber Warning: #D97706
+       - Crimson Error: #E11D48
+       Anti-AI-slop: Strictly NO gradient text, NO ghost blur cards, NO nested cards,
+       NO arbitrary large border-radius (>14px), NO cheesy AI eyebrows.
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --bg-shell: #E9EBF8;
+      --bg-app: #F8F9FE;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #F1F3FC;
+      --surface-muted: #E4E7F5;
+      
+      --text-ink: #17161B;
+      --text-muted: #4B5267;
+      --text-soft: #737A91;
+      
+      --border-subtle: #E2E5F3;
+      --border-strong: #C8CEE8;
+      
+      /* Electric Cobalt & Volt Lime Brand Tokens from User Reference */
+      --cobalt: #1E45FB;
+      --cobalt-dark: #1230C8;
+      --cobalt-surface: #EEF1FD;
+      --cobalt-border: #C8D1FD;
+      --cobalt-text: #1E45FB;
+      
+      --volt: #CDF22B;
+      --volt-dark: #A5C80E;
+      --volt-surface: #F7FDE6;
+      --volt-border: #E4F991;
+      --volt-text: #17161B;
+      
+      --emerald: #10B981;
+      --emerald-surface: #F7FDE6; /* Volt lime tint for approved */
+      --emerald-border: #D2FC59;
+      --emerald-text: #17161B;
+      
+      --amber: #F59E0B;
+      --amber-surface: #FFFBEB;
+      --amber-border: #FDE68A;
+      --amber-text: #92400E;
+      
+      --rose: #EF4444;
+      --rose-surface: #FEF2F2;
+      --rose-border: #FECACA;
+      --rose-text: #B91C1C;
+      
+      --lavender-tint: #DAD9FB;
+      
+      --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-quran: "Noto Naskh Arabic", "Amiri", serif;
+      --font-mono: "JetBrains Mono", monospace;
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+      
+      --shadow-sm: 0 1px 3px rgba(30, 69, 251, 0.04);
+      --shadow-md: 0 6px 18px rgba(30, 69, 251, 0.08);
+      --shadow-lg: 0 16px 36px rgba(30, 69, 251, 0.12);
+      
+      --shell-max-w: 1240px;
+      --app-w: 390px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-shell: #050814;
+      --bg-app: #0B132B;
+      --surface-card: #111C38;
+      --surface-subtle: #172447;
+      --surface-muted: #1E2D54;
+      
+      --text-ink: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-soft: #64748B;
+      
+      --border-subtle: #1E2C4F;
+      --border-strong: #2E4170;
+      
+      --navy-deep: #38BDF8;
+      --navy-tint: #E2E8F0;
+      
+      --emerald: #10B981;
+      --emerald-surface: #064E3B;
+      --emerald-border: #047857;
+      --emerald-text: #6EE7B7;
+      
+      --amber: #F59E0B;
+      --amber-surface: #78350F;
+      --amber-border: #B45309;
+      --amber-text: #FDE68A;
+      
+      --rose: #F43F5E;
+      --rose-surface: #881337;
+      --rose-border: #BE123C;
+      --rose-text: #FECDD3;
+      
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-shell);
+      color: var(--text-ink);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* Top Shell Toolbar */
+    .shell-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface-card);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shell-nav {
+      max-width: var(--shell-max-w);
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-quran);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-ink);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-text);
+    }
+
+    .brand-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .controls-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Segmented Control for View Mode */
+    .segmented-control {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-ink);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-card);
+      color: var(--text-ink);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+
+    .seg-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2;
+    }
+
+    /* Theme & Action Buttons */
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-ink);
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Main Container Shell */
+    .viewport-stage {
+      max-width: var(--shell-max-w);
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       DEVICE FRAME (Phone 390px vs Tablet Landscape 1024px)
+       ========================================================================== */
+    .device-chassis {
+      width: 100%;
+      max-width: var(--app-w);
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      border-radius: 36px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.3s ease;
+    }
+
+    /* Tablet Landscape Viewport (1024px) */
+    .device-chassis.view-tablet {
+      max-width: 1024px;
+      border-radius: 20px;
+    }
+
+    /* Smartphone Status Bar (Top Bezel) */
+    .phone-status-bar {
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-ink);
+      user-select: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+    }
+
+    .device-chassis.view-tablet .phone-status-bar {
+      display: none;
+    }
+
+    .status-island {
+      width: 90px;
+      height: 18px;
+      background: var(--navy-deep);
+      border-radius: var(--radius-pill);
+    }
+
+    [data-theme="dark"] .status-island {
+      background: #000000;
+    }
+
+    /* App Shell Header */
+    .app-header {
+      padding: 16px 20px 14px;
+      background: var(--surface-card);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .surah-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .surah-h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-ink);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .surah-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .session-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    /* Tablet Two-Column Layout */
+    .tablet-grid {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .device-chassis.view-tablet .tablet-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 680px;
+    }
+
+    .tablet-left-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .tablet-right-col {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-card);
+    }
+
+    /* Talaqqi Studio Content Body */
+    .studio-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Diagnosis Legend Bar */
+    .status-legend-bar {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-bullet {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .legend-bullet.match { background: var(--emerald); }
+    .legend-bullet.warn  { background: var(--amber); }
+    .legend-bullet.error { background: var(--rose); }
+
+    /* ==========================================================================
+       QURAN TEXT PRESENTATION (Kemenag RTL, Justified Calligraphy)
+       Strict Anti-AI-slop: High contrast, Noto Naskh Arabic, legitimate tashkeel
+       ========================================================================== */
+    .quran-manuscript-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ayah-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ayah-container:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .ayah-header-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ayah-num-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+      background: var(--surface-subtle);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ayah-action-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    /* Arabic Row with Word-by-Word Granularity */
+    .arabic-script-row {
+      direction: rtl;
+      text-align: right;
+      font-family: var(--font-quran);
+      font-size: 32px;
+      line-height: 2.3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 4px 0;
+      user-select: none;
+    }
+
+    .device-chassis.view-tablet .arabic-script-row {
+      font-size: 36px;
+      line-height: 2.3;
+      gap: 8px 14px;
+    }
+
+    /* Interactive Quran Word */
+    .quran-word {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      color: var(--text-ink);
+      transition: background-color 0.15s ease, outline 0.15s ease, transform 0.1s ease;
+    }
+
+    .quran-word:hover {
+      background: var(--surface-subtle);
+    }
+
+    .quran-word:focus-visible {
+      outline: 2px solid var(--navy-deep);
+      outline-offset: 2px;
+    }
+
+    .quran-word.active {
+      background: var(--surface-subtle);
+      outline: 2px solid var(--navy-deep);
+      outline-offset: 2px;
+    }
+
+    /* Word Status Highlights (Underlines & Indicators) */
+    .quran-word.match {
+      border-bottom: 3px solid var(--emerald);
+    }
+
+    .quran-word.warn {
+      border-bottom: 3px dashed var(--amber);
+    }
+
+    .quran-word.error {
+      border-bottom: 3px solid var(--rose);
+      background-color: var(--rose-surface);
+    }
+
+    /* End of Ayah Ornament (Traditional Calligraphic Medallion) */
+    .ayah-end-ornament {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin: 0 4px;
+      vertical-align: middle;
+      color: var(--text-muted);
+    }
+
+    .ayah-end-ornament svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .ayah-end-ornament .ring-outer {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.5;
+    }
+
+    .ayah-end-ornament .ring-inner {
+      fill: var(--surface-subtle);
+      stroke: var(--border-strong);
+      stroke-width: 1;
+    }
+
+    .ayah-end-ornament .ayah-digit {
+      font-family: var(--font-quran);
+      font-size: 15px;
+      font-weight: 700;
+      fill: var(--text-ink);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Translation Text */
+    .ayah-translation {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      font-style: italic;
+      padding-top: 4px;
+    }
+
+    /* ==========================================================================
+       RECORDING PANEL (Interactive Mic, Waveform Simulator, Live Metrics)
+       ========================================================================== */
+    .recording-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rec-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rec-state-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .recording .pulse-dot {
+      background: var(--rose);
+      box-shadow: 0 0 0 4px var(--rose-border);
+      animation: mic-blink 1s infinite alternate;
+    }
+
+    @keyframes mic-blink {
+      0% { opacity: 0.4; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .rec-timer {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Waveform Simulator Canvas */
+    .waveform-wrapper {
+      position: relative;
+      height: 64px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #waveformCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .waveform-overlay-msg {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+
+    /* Mic Controls & Overall Score Gauge */
+    .rec-actions-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .mic-button-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mic-main-btn {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .mic-main-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .mic-main-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mic-main-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    /* Pulsing Ripple when Recording */
+    .recording .mic-main-btn {
+      background: var(--rose);
+    }
+
+    .recording .mic-main-btn::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--rose);
+      animation: ripple 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    .mic-helper-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mic-prompt-bold {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .mic-prompt-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Evaluation Score Radial Badge */
+    .score-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .score-radial {
+      position: relative;
+      width: 44px;
+      height: 44px;
+    }
+
+    .score-radial svg {
+      width: 44px;
+      height: 44px;
+      transform: rotate(-90deg);
+    }
+
+    .score-radial circle {
+      fill: none;
+      stroke-width: 4;
+    }
+
+    .score-radial .bg-circle {
+      stroke: var(--border-subtle);
+    }
+
+    .score-radial .progress-circle {
+      stroke: var(--emerald);
+      stroke-linecap: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 8;
+      transition: stroke-dashoffset 0.8s ease;
+    }
+
+    .score-radial .score-number {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .score-label-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .score-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .score-subtitle {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--emerald-text);
+    }
+
+    /* ==========================================================================
+       RESEARCH METRICS PANEL (PER, CER, Levenshtein, Latency ms)
+       Strict anti-AI-slop: High density, tabular numbers, pristine alignment
+       ========================================================================== */
+    .research-metrics-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .metrics-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metrics-h2 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metrics-model-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-soft);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .metric-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-ink);
+    }
+
+    .metric-val.good { color: var(--emerald-text); }
+    .metric-val.warn { color: var(--amber-text); }
+    .metric-val.bad  { color: var(--rose-text); }
+
+    .metric-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .latency-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .latency-bar-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--border-subtle);
+      display: flex;
+      overflow: hidden;
+    }
+
+    .latency-seg-vad { width: 17%; background: var(--text-soft); }
+    .latency-seg-feat { width: 22%; background: var(--amber); }
+    .latency-seg-infer { width: 61%; background: var(--emerald); }
+
+    .latency-legend {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-soft);
+    }
+
+    /* ==========================================================================
+       WORD INSPECTOR PANEL (Bottom Sheet in Phone, Docked in Tablet)
+       Phoneme breakdown, makhraj diagnostics, reference audio player
+       ========================================================================== */
+    .word-sheet-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 19, 43, 0.45);
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .word-sheet-scrim.open {
+      display: block;
+      opacity: 1;
+    }
+
+    .word-inspector-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-card);
+      overflow-y: auto;
+    }
+
+    /* Phone Bottom Sheet Mode */
+    .device-chassis:not(.view-tablet) .word-inspector-panel {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      width: 100%;
+      max-width: 390px;
+      max-height: 82vh;
+      border-radius: 20px 20px 0 0;
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      box-shadow: var(--shadow-lg);
+      z-index: 210;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .device-chassis:not(.view-tablet) .word-inspector-panel.open {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Tablet Docked Inspector Mode */
+    .device-chassis.view-tablet .word-inspector-panel {
+      position: static;
+      height: 100%;
+      border-left: 1px solid var(--border-subtle);
+      border-radius: 0;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .inspector-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--surface-card);
+      z-index: 5;
+    }
+
+    .sheet-drag-handle {
+      display: none;
+      width: 40px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--border-strong);
+      margin: 8px auto 0;
+    }
+
+    .device-chassis:not(.view-tablet) .sheet-drag-handle {
+      display: block;
+    }
+
+    .inspector-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .inspector-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Word Headline in Inspector */
+    .word-headline-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .word-arabic-large {
+      font-family: var(--font-quran);
+      font-size: 40px;
+      line-height: 1.4;
+      color: var(--text-ink);
+      direction: rtl;
+    }
+
+    .word-latin-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .word-translit {
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .word-meaning {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-badge-chip.match {
+      background: var(--emerald-surface);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .status-badge-chip.warn {
+      background: var(--amber-surface);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-badge-chip.error {
+      background: var(--rose-surface);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+    }
+
+    /* Phoneme Chain Breakdown */
+    .phoneme-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+
+    .phoneme-chips-chain {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ph-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ph-chip .ph-symbol {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .ph-chip .ph-meta {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .ph-chip.match {
+      border-color: var(--emerald-border);
+      background: var(--emerald-surface);
+    }
+    .ph-chip.match .ph-symbol { color: var(--emerald-text); }
+
+    .ph-chip.warn {
+      border-color: var(--amber-border);
+      background: var(--amber-surface);
+    }
+    .ph-chip.warn .ph-symbol { color: var(--amber-text); }
+
+    .ph-chip.error {
+      border-color: var(--rose-border);
+      background: var(--rose-surface);
+    }
+    .ph-chip.error .ph-symbol { color: var(--rose-text); }
+
+    /* Makhraj Articulation Diagnostics */
+    .diagnosis-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diag-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .makhraj-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .diag-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .diag-tip {
+      font-size: 11px;
+      line-height: 1.5;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-ink);
+      font-weight: 600;
+    }
+
+    /* Reference Audio Player */
+    .audio-preview-cluster {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .audio-play-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .audio-play-btn:active {
+      transform: translateY(0);
+    }
+
+    .audio-play-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .audio-playing-bars {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 14px;
+    }
+
+    .audio-play-btn.playing .audio-playing-bars {
+      display: inline-flex;
+    }
+
+    .audio-playing-bars span {
+      width: 3px;
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 2px;
+      animation: sound-bars 0.8s infinite ease-in-out alternate;
+    }
+
+    .audio-playing-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .audio-playing-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes sound-bars {
+      0% { height: 20%; }
+      100% { height: 100%; }
+    }
+
+    /* Tablet Empty State inside Inspector */
+    .empty-inspector-state {
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      color: var(--text-soft);
+      height: 100%;
+    }
+
+    .empty-inspector-state svg {
+      width: 44px;
+      height: 44px;
+      stroke: var(--border-strong);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .empty-inspector-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .empty-inspector-desc {
+      font-size: 12px;
+      max-width: 240px;
+      line-height: 1.5;
+    }
+
+    /* Accessibility / Focus Visible */
+    :focus-visible {
+      outline: 2px solid var(--navy-deep);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP SHELL TOOLBAR: Mode Switchers (Phone 390px vs Tablet 1024px) & Theme
+       ======================================================================== -->
+  <header class="shell-header" role="banner">
+    <div class="shell-nav">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">ص</div>
+        <div>
+          <div class="brand-name">Sobat Ngaji</div>
+        </div>
+        <span class="brand-badge">Studio Talaqqi AI</span>
+      </div>
+
+      <div class="controls-cluster">
+        <!-- Viewport Switcher -->
+        <div class="segmented-control" role="radiogroup" aria-label="Pilihan Ukuran Layar">
+          <button class="seg-btn active" id="btnViewPhone" role="radio" aria-checked="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="3"></rect><line x1="12" y1="18" x2="12" y2="18.01"></line></svg>
+            <span>Phone (390px)</span>
+          </button>
+          <button class="seg-btn" id="btnViewTablet" role="radio" aria-checked="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="3"></rect><line x1="12" y1="17" x2="12" y2="17.01"></line></svg>
+            <span>Tablet (1024px)</span>
+          </button>
+        </div>
+
+        <!-- Dark / Light Theme Toggle -->
+        <button class="icon-btn" id="btnThemeToggle" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">
+          <svg id="themeIcon" viewBox="0 0 24 24">
+            <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       DEVICE CONTAINER STAGE
+       ======================================================================== -->
+  <main class="viewport-stage" role="main">
+    <div class="device-chassis" id="deviceFrame">
+      
+      <!-- Top Smartphone Bar (Clock & Notch) -->
+      <div class="phone-status-bar" aria-hidden="true">
+        <span>09:41</span>
+        <div class="status-island"></div>
+        <div style="display: flex; gap: 4px; align-items: center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="9" width="10" height="6" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <!-- App Header -->
+      <div class="app-header">
+        <div class="surah-title-group">
+          <h1 class="surah-h1">
+            Surah Al-Fatihah
+            <span style="font-family: var(--font-quran); font-size: 20px; font-weight: normal; color: var(--text-soft);">الفاتحة</span>
+          </h1>
+          <span class="surah-sub">Ayat 1 – 2 · Makkiyyah · Qari' Acuan: Mishary Rashid</span>
+        </div>
+        <div class="session-chip">
+          <span>Talaqqi Aktif</span>
+        </div>
+      </div>
+
+      <!-- Main Layout Body (Tablet splits left & right) -->
+      <div class="tablet-grid">
+        
+        <!-- LEFT COLUMN: Quran Manuscript + Recording + Research Metrics (on mobile) -->
+        <div class="tablet-left-col">
+          <div class="studio-content">
+            
+            <!-- Diagnostics Legend Strip -->
+            <div class="status-legend-bar" aria-label="Legenda Status Evaluasi Tajweed">
+              <span class="legend-title">Indikator Tajweed</span>
+              <div class="legend-items">
+                <span class="legend-tag">
+                  <span class="legend-bullet match"></span>
+                  <span>Match (Sesuai)</span>
+                </span>
+                <span class="legend-tag">
+                  <span class="legend-bullet warn"></span>
+                  <span>Peringatan (Hams/Madd)</span>
+                </span>
+                <span class="legend-tag">
+                  <span class="legend-bullet error"></span>
+                  <span>Makhraj Error</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- QURAN TEXT SECTION (Kemenag standard RTL) -->
+            <section class="quran-manuscript-card" aria-label="Naskah Al-Qur'an Surah Al-Fatihah Ayat 1-2">
+              
+              <!-- Ayat 1 -->
+              <article class="ayah-container" data-ayah="1">
+                <div class="ayah-header-line">
+                  <span class="ayah-num-badge">Ayat 1 · Basmalah</span>
+                  <span class="ayah-action-hint">Ketuk kata untuk bedah makhraj</span>
+                </div>
+
+                <div class="arabic-script-row" dir="rtl" lang="ar">
+                  <button type="button" class="quran-word match" data-word-id="w1" aria-label="Kata: Bismi, Status: Match">
+                    بِسْمِ
+                  </button>
+                  <button type="button" class="quran-word match" data-word-id="w2" aria-label="Kata: Allahi, Status: Match">
+                    ٱللَّهِ
+                  </button>
+                  <button type="button" class="quran-word warn" data-word-id="w3" aria-label="Kata: Ar-Rahmani, Status: Peringatan Hams Haa">
+                    ٱلرَّحْمَـٰنِ
+                  </button>
+                  <button type="button" class="quran-word match" data-word-id="w4" aria-label="Kata: Ar-Rahimi, Status: Match">
+                    ٱلرَّحِيمِ
+                  </button>
+                  
+                  <!-- End of Ayah 1 Ornament -->
+                  <span class="ayah-end-ornament" title="Akhir Ayat 1" aria-label="Akhir Ayat 1">
+                    <svg viewBox="0 0 44 44">
+                      <circle cx="22" cy="22" r="19" class="ring-outer"/>
+                      <circle cx="22" cy="22" r="14" class="ring-inner"/>
+                      <text x="22" y="24" class="ayah-digit">١</text>
+                    </svg>
+                  </span>
+                </div>
+
+                <p class="ayah-translation">
+                  "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."
+                </p>
+              </article>
+
+              <!-- Ayat 2 -->
+              <article class="ayah-container" data-ayah="2">
+                <div class="ayah-header-line">
+                  <span class="ayah-num-badge">Ayat 2 · Hamdalah</span>
+                  <span class="ayah-action-hint">Ketuk kata untuk bedah makhraj</span>
+                </div>
+
+                <div class="arabic-script-row" dir="rtl" lang="ar">
+                  <button type="button" class="quran-word match" data-word-id="w5" aria-label="Kata: Al-Hamdu, Status: Match">
+                    ٱلْحَمْدُ
+                  </button>
+                  <button type="button" class="quran-word match" data-word-id="w6" aria-label="Kata: Lillahi, Status: Match">
+                    لِلَّهِ
+                  </button>
+                  <button type="button" class="quran-word match" data-word-id="w7" aria-label="Kata: Rabbi, Status: Match">
+                    رَبِّ
+                  </button>
+                  <button type="button" class="quran-word error" data-word-id="w8" aria-label="Kata: Al-Alamin, Status: Error Substitusi Huruf Ain">
+                    ٱلْعَـٰلَمِينَ
+                  </button>
+                  
+                  <!-- End of Ayah 2 Ornament -->
+                  <span class="ayah-end-ornament" title="Akhir Ayat 2" aria-label="Akhir Ayat 2">
+                    <svg viewBox="0 0 44 44">
+                      <circle cx="22" cy="22" r="19" class="ring-outer"/>
+                      <circle cx="22" cy="22" r="14" class="ring-inner"/>
+                      <text x="22" y="24" class="ayah-digit">٢</text>
+                    </svg>
+                  </span>
+                </div>
+
+                <p class="ayah-translation">
+                  "Segala puji bagi Allah, Tuhan seluruh alam."
+                </p>
+              </article>
+
+            </section>
+
+            <!-- RECORDING & SIMULATOR PANEL -->
+            <section class="recording-card" id="recCard" aria-label="Panel Perekaman Talaqqi Suara">
+              <div class="rec-top-row">
+                <div class="rec-state-label">
+                  <span class="pulse-dot"></span>
+                  <span id="recStatusText">Evaluasi Siap · Ketuk Mic untuk Baca Ulang</span>
+                </div>
+                <div class="rec-timer" id="recTimer">00:04 / 00:15</div>
+              </div>
+
+              <!-- Animated Waveform Simulator -->
+              <div class="waveform-wrapper">
+                <canvas id="waveformCanvas" width="400" height="64"></canvas>
+                <span class="waveform-overlay-msg" id="waveformMsg">Audio Spektrogram 16kHz Mono</span>
+              </div>
+
+              <!-- Action Strip with Mic Button & Score Ring -->
+              <div class="rec-actions-strip">
+                <div class="mic-button-cluster">
+                  <button type="button" class="mic-main-btn" id="btnMicRecord" aria-label="Tombol Rekam Mikrofon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                  </button>
+                  <div class="mic-helper-text">
+                    <span class="mic-prompt-bold" id="micPromptTitle">Mulai Talaqqi</span>
+                    <span class="mic-prompt-sub" id="micPromptSub">Bacakan Ayat 1 dan Ayat 2</span>
+                  </div>
+                </div>
+
+                <!-- Radial Overall Score Badge -->
+                <div class="score-badge-wrap" title="Skor Keseluruhan: 91 dari 100">
+                  <div class="score-radial">
+                    <svg viewBox="0 0 36 36">
+                      <path class="bg-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                      <path class="progress-circle" id="scoreRingPath" stroke-dasharray="91, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span class="score-number" id="scoreNum">91</span>
+                  </div>
+                  <div class="score-label-col">
+                    <span class="score-title">Skor Tilawah</span>
+                    <span class="score-subtitle">Jayyid Jiddan</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- RESEARCH METRICS PANEL (Mobile view includes it in stack) -->
+            <section class="research-metrics-card" id="mobileMetricsCard" aria-label="Metrik Riset Akurasi Model AI">
+              <div class="metrics-header">
+                <h2 class="metrics-h2">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                  Metrik Riset Akustik
+                </h2>
+                <span class="metrics-model-badge">Conformer-CTC · v2.4</span>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric-cell">
+                  <div class="metric-label">
+                    <span>PER (Phoneme Error)</span>
+                    <span title="Phoneme Error Rate">ⓘ</span>
+                  </div>
+                  <div class="metric-val good" id="metricPER">4.16%</div>
+                  <span class="metric-sub">1 error dari 24 fonem</span>
+                </div>
+
+                <div class="metric-cell">
+                  <div class="metric-label">
+                    <span>CER (Character Error)</span>
+                    <span title="Character Error Rate">ⓘ</span>
+                  </div>
+                  <div class="metric-val good" id="metricCER">2.43%</div>
+                  <span class="metric-sub">1 huruf substitusi</span>
+                </div>
+
+                <div class="metric-cell">
+                  <div class="metric-label">
+                    <span>Levenshtein Dist.</span>
+                    <span title="Jarak edit Viterbi">ⓘ</span>
+                  </div>
+                  <div class="metric-val warn" id="metricLev">1</div>
+                  <span class="metric-sub">Substitusi: 1 · Del: 0 · Ins: 0</span>
+                </div>
+
+                <div class="metric-cell">
+                  <div class="metric-label">
+                    <span>Latency E2E</span>
+                    <span title="Total inferensi end-to-end">ⓘ</span>
+                  </div>
+                  <div class="metric-val good" id="metricLat">184 ms</div>
+                  <span class="metric-sub">RTF: 0.046x (Realtime)</span>
+                </div>
+              </div>
+
+              <!-- Latency Breakdown Segmented Bar -->
+              <div class="latency-breakdown">
+                <div class="latency-bar-track">
+                  <div class="latency-seg-vad" title="VAD: 32ms"></div>
+                  <div class="latency-seg-feat" title="Mel Extract: 40ms"></div>
+                  <div class="latency-seg-infer" title="Conformer Inference: 112ms"></div>
+                </div>
+                <div class="latency-legend">
+                  <span>VAD: 32ms</span>
+                  <span>Ekstraksi Mel: 40ms</span>
+                  <span>Inferensi: 112ms</span>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: DOCKED WORD INSPECTOR (Active on Tablet, or Bottom Sheet on Phone) -->
+        <div class="tablet-right-col" id="tabletInspectorCol">
+          
+          <!-- Background scrim for phone sheet -->
+          <div class="word-sheet-scrim" id="sheetScrim"></div>
+
+          <aside class="word-inspector-panel" id="wordInspectorPanel" role="region" aria-label="Detail Analisis Kata & Makhraj">
+            <div class="sheet-drag-handle" aria-hidden="true"></div>
+
+            <div class="inspector-header">
+              <span class="inspector-title">Bedah Tajweed & Fonem</span>
+              <button type="button" class="icon-btn" id="btnCloseInspector" aria-label="Tutup Panel">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+
+            <div class="inspector-body" id="inspectorBody">
+              <!-- Rendered Dynamically by JavaScript -->
+            </div>
+          </aside>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       LOGIC & INTERACTION ENGINE (Vanilla JavaScript)
+       Zero external library dependencies
+       ======================================================================== -->
+  <script>
+    /* ==========================================================================
+       DATA MODEL: SURAH AL-FATIHAH (AYAT 1-2) WORD-LEVEL PHONEME BREAKDOWN
+       ========================================================================== */
+    const WORDS_DATA = {
+      w1: {
+        id: "w1",
+        ayah: "Ayat 1",
+        ar: "بِسْمِ",
+        trans: "bi-smi",
+        meaning: "Dengan nama",
+        status: "match",
+        statusLabel: "Tajweed Sempurna",
+        score: 98,
+        phonemes: [
+          { ph: "b", status: "match", label: "Ba (ب)" },
+          { ph: "i", status: "match", label: "Kasrah" },
+          { ph: "s", status: "match", label: "Sin (س)" },
+          { ph: "m", status: "match", label: "Mim (م)" },
+          { ph: "i", status: "match", label: "Kasrah" }
+        ],
+        makhrajName: "Asy-Syafatain & Tharf Al-Lisan",
+        makhrajDesc: "Huruf ب keluar dari pertemuan dua bibir dengan rapat. Huruf س keluar dari ujung lidah bertemu dinding gigi seri bawah dengan desis (safir) dan hams yang bersih.",
+        tip: "Artikulasi makhraj dan desis huruf Sin sangat presisi. Pertahankan ketajaman safir.",
+        pitch: 220
+      },
+      w2: {
+        id: "w2",
+        ayah: "Ayat 1",
+        ar: "ٱللَّهِ",
+        trans: "Allāh-i",
+        meaning: "Allah",
+        status: "match",
+        statusLabel: "Tajweed Sempurna",
+        score: 96,
+        phonemes: [
+          { ph: "l", status: "match", label: "Lam Tarqiq" },
+          { ph: "l", status: "match", label: "Tasydid" },
+          { ph: "aː", status: "match", label: "Alif Madd" },
+          { ph: "h", status: "match", label: "Haa (هـ)" },
+          { ph: "i", status: "match", label: "Kasrah" }
+        ],
+        makhrajName: "Tarqiq Lam & Aqshal Halq",
+        makhrajDesc: "Lam Jalalah dibaca tarqiq (tipis) karena didahului kasrah pada kata 'bismi'. Huruf هـ keluar dari aqshal halq (pangkal tenggorokan).",
+        tip: "Tarqiq dan mad thabi'i 2 harakat pas. Tidak ada getaran berlebih.",
+        pitch: 247
+      },
+      w3: {
+        id: "w3",
+        ayah: "Ayat 1",
+        ar: "ٱلرَّحْمَـٰنِ",
+        trans: "ar-Raḥmā-ni",
+        meaning: "Maha Pengasih",
+        status: "warn",
+        statusLabel: "Peringatan: Hams Kurang Bersih",
+        score: 74,
+        phonemes: [
+          { ph: "r", status: "match", label: "Ra Tafkhim" },
+          { ph: "ħ", status: "warn", label: "Haa' (ح) Lemah" },
+          { ph: "m", status: "match", label: "Mim (م)" },
+          { ph: "aː", status: "match", label: "Alif Kharijiah" },
+          { ph: "n", status: "match", label: "Nun (ن)" },
+          { ph: "i", status: "match", label: "Kasrah" }
+        ],
+        makhrajName: "Wasathul Halq (Tengah Tenggorokan)",
+        makhrajDesc: "Huruf ح (Haa' pedas) keluar dari tengah tenggorokan (wasathul halq) dengan sifat hams & rakhawah. Deteksi AI mencatat desis kurang menyempit, hampir terdengar seperti هـ (pangkal dada).",
+        tip: "Sempitkan rongga faring di dekat jakun saat melafalkan ح sukun. Jangan sampai tergelincir ke pangkal tenggorokan.",
+        pitch: 262
+      },
+      w4: {
+        id: "w4",
+        ayah: "Ayat 1",
+        ar: "ٱلرَّحِيمِ",
+        trans: "ar-Raḥīm",
+        meaning: "Maha Penyayang",
+        status: "match",
+        statusLabel: "Tajweed Sempurna",
+        score: 95,
+        phonemes: [
+          { ph: "r", status: "match", label: "Ra Tafkhim" },
+          { ph: "ħ", status: "match", label: "Haa' (ح)" },
+          { ph: "iː", status: "match", label: "Mad 'Aridh" },
+          { ph: "m", status: "match", label: "Mim Waqaf" }
+        ],
+        makhrajName: "Wasathul Halq & Al-Jauf",
+        makhrajDesc: "Kadar mad 'aridh lissukun konsisten 4 harakat pada posisi waqaf di akhir ayat.",
+        tip: "Irama dan panjang mad stabil. Waqaf sempurna.",
+        pitch: 294
+      },
+      w5: {
+        id: "w5",
+        ayah: "Ayat 2",
+        ar: "ٱلْحَمْدُ",
+        trans: "al-ḥamdu",
+        meaning: "Segala puji",
+        status: "match",
+        statusLabel: "Tajweed Sempurna",
+        score: 97,
+        phonemes: [
+          { ph: "ʔ", status: "match", label: "Hamzah Qath'" },
+          { ph: "l", status: "match", label: "Lam Idzhar" },
+          { ph: "ħ", status: "match", label: "Haa' (ح)" },
+          { ph: "m", status: "match", label: "Mim Tawassuth" },
+          { ph: "d", status: "match", label: "Dal (د)" },
+          { ph: "u", status: "match", label: "Dammah" }
+        ],
+        makhrajName: "Idzhar Qamariyah & Tharf Al-Lisan",
+        makhrajDesc: "Idzhar pada huruf Lam terdengar jernih tanpa saktah dan tanpa pantulan qalqalah liar.",
+        tip: "Sifat tawassuth pada Lam dan Mim terkontrol dengan sempurna.",
+        pitch: 330
+      },
+      w6: {
+        id: "w6",
+        ayah: "Ayat 2",
+        ar: "لِلَّهِ",
+        trans: "lillāhi",
+        meaning: "Bagi Allah",
+        status: "match",
+        statusLabel: "Tajweed Sempurna",
+        score: 96,
+        phonemes: [
+          { ph: "l", status: "match", label: "Lam Jarr" },
+          { ph: "l", status: "match", label: "Lam Jalalah" },
+          { ph: "aː", status: "match", label: "Alif Madd" },
+          { ph: "h", status: "match", label: "Haa (هـ)" },
+          { ph: "i", status: "match", label: "Kasrah" }
+        ],
+        makhrajName: "Tarqiq Lam Jalalah & Aqshal Halq",
+        makhrajDesc: "Pelepasan kasrah murni tanpa terseret imalah. Lam Jalalah tipis teratur.",
+        tip: "Pertahankan ketebalan artikulasi yang stabil.",
+        pitch: 349
+      },
+      w7: {
+        id: "w7",
+        ayah: "Ayat 2",
+        ar: "رَبِّ",
+        trans: "rabbi",
+        meaning: "Tuhan semesta",
+        status: "match",
+        statusLabel: "Tajweed Sempurna",
+        score: 94,
+        phonemes: [
+          { ph: "r", status: "match", label: "Ra Tafkhim" },
+          { ph: "b", status: "match", label: "Ba Syaddah" },
+          { ph: "i", status: "match", label: "Kasrah" }
+        ],
+        makhrajName: "Dhahru Tharf Al-Lisan",
+        makhrajDesc: "Ra' dibaca tebal (tafkhim) dengan getaran takrir satu kali yang terukur. Tekanan nabr pada syaddah Ba pas.",
+        tip: "Hindari getaran takrir berlebih (maksimal 1-2 ketukan lidah).",
+        pitch: 392
+      },
+      w8: {
+        id: "w8",
+        ayah: "Ayat 2",
+        ar: "ٱلْعَـٰلَمِينَ",
+        trans: "al-‘ālamīn",
+        meaning: "Seluruh alam",
+        status: "error",
+        statusLabel: "Makhraj Error (Substitusi)",
+        score: 48,
+        phonemes: [
+          { ph: "l", status: "match", label: "Lam Idzhar" },
+          { ph: "ʕ", status: "error", label: "Salah: Terucap [ ʔ ] Hamzah" },
+          { ph: "aː", status: "warn", label: "Mad Thabi'i" },
+          { ph: "l", status: "match", label: "Lam (ل)" },
+          { ph: "m", status: "match", label: "Mim (م)" },
+          { ph: "iː", status: "match", label: "Mad 'Aridh" },
+          { ph: "n", status: "match", label: "Nun Waqaf" }
+        ],
+        makhrajName: "Wasathul Halq (Huruf 'Ain / ع)",
+        makhrajDesc: "SUBSTITUSI FONEM: Fonem /ʕ/ ('Ain) tertukar menjadi /ʔ/ (Hamzah). Anda melafalkan 'al-alamin' bukan 'al-'alamin'. Aliran suara terlepas di pita suara bawah tanpa penekanan katup epiglotis tengah faring.",
+        tip: "Latihan Otot: Tekan pangkal lidah ke belakang dan rasakan jakun terangkat sedikit untuk menyempitkan rongga tengah tenggorokan saat mengucap 'Ain.",
+        pitch: 440
+      }
+    };
+
+    /* State Management */
+    let currentActiveWordId = "w8"; // Default selection on load
+    let isRecording = false;
+    let recordingTimer = null;
+    let recordingSeconds = 0;
+    let waveAnimFrame = null;
+    let isAudioPlaying = false;
+
+    // DOM Elements
+    const deviceFrame = document.getElementById("deviceFrame");
+    const btnViewPhone = document.getElementById("btnViewPhone");
+    const btnViewTablet = document.getElementById("btnViewTablet");
+    const btnThemeToggle = document.getElementById("btnThemeToggle");
+    const wordInspectorPanel = document.getElementById("wordInspectorPanel");
+    const sheetScrim = document.getElementById("sheetScrim");
+    const inspectorBody = document.getElementById("inspectorBody");
+    const btnCloseInspector = document.getElementById("btnCloseInspector");
+    const btnMicRecord = document.getElementById("btnMicRecord");
+    const recCard = document.getElementById("recCard");
+    const recStatusText = document.getElementById("recStatusText");
+    const recTimer = document.getElementById("recTimer");
+    const micPromptTitle = document.getElementById("micPromptTitle");
+    const micPromptSub = document.getElementById("micPromptSub");
+    const waveformCanvas = document.getElementById("waveformCanvas");
+    const waveformMsg = document.getElementById("waveformMsg");
+    const scoreNum = document.getElementById("scoreNum");
+    const scoreRingPath = document.getElementById("scoreRingPath");
+
+    /* ==========================================================================
+       VIEWPORT TOGGLE (Phone 390px vs Tablet Landscape 1024px)
+       ========================================================================== */
+    function setViewMode(mode) {
+      if (mode === "tablet") {
+        deviceFrame.classList.add("view-tablet");
+        btnViewTablet.classList.add("active");
+        btnViewTablet.setAttribute("aria-checked", "true");
+        btnViewPhone.classList.remove("active");
+        btnViewPhone.setAttribute("aria-checked", "false");
+        sheetScrim.classList.remove("open");
+        wordInspectorPanel.classList.remove("open");
+      } else {
+        deviceFrame.classList.remove("view-tablet");
+        btnViewPhone.classList.add("active");
+        btnViewPhone.setAttribute("aria-checked", "true");
+        btnViewTablet.classList.remove("active");
+        btnViewTablet.setAttribute("aria-checked", "false");
+      }
+      renderWordDetail(currentActiveWordId);
+      resizeCanvas();
+    }
+
+    btnViewPhone.addEventListener("click", () => setViewMode("phone"));
+    btnViewTablet.addEventListener("click", () => setViewMode("tablet"));
+
+    /* ==========================================================================
+       THEME TOGGLE (Dark / Light)
+       ========================================================================== */
+    function initTheme() {
+      const savedTheme = localStorage.getItem("sobat_ngaji_theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+
+    btnThemeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("sobat_ngaji_theme", next);
+    });
+
+    initTheme();
+
+    /* ==========================================================================
+       INTERACTIVE WORD TAP & INSPECTOR ENGINE
+       ========================================================================== */
+    function selectWord(wordId) {
+      currentActiveWordId = wordId;
+
+      // Update active highlight on Quran words
+      document.querySelectorAll(".quran-word").forEach(el => {
+        if (el.dataset.wordId === wordId) {
+          el.classList.add("active");
+        } else {
+          el.classList.remove("active");
+        }
+      });
+
+      renderWordDetail(wordId);
+
+      // In Phone mode, open bottom sheet & scrim
+      if (!deviceFrame.classList.contains("view-tablet")) {
+        wordInspectorPanel.classList.add("open");
+        sheetScrim.classList.add("open");
+      }
+    }
+
+    function closeInspector() {
+      wordInspectorPanel.classList.remove("open");
+      sheetScrim.classList.remove("open");
+    }
+
+    btnCloseInspector.addEventListener("click", closeInspector);
+    sheetScrim.addEventListener("click", closeInspector);
+
+    // Bind tap on every Quran word
+    document.querySelectorAll(".quran-word").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectWord(btn.dataset.wordId);
+      });
+    });
+
+    function renderWordDetail(wordId) {
+      const data = WORDS_DATA[wordId];
+      if (!data) return;
+
+      const badgeClass = data.status === "match" ? "match" : data.status === "warn" ? "warn" : "error";
+
+      const phonemeBadgesHtml = data.phonemes.map(p => `
+        <div class="ph-chip ${p.status}">
+          <span class="ph-symbol">[ ${p.ph} ]</span>
+          <span class="ph-meta">${p.label}</span>
+        </div>
+      `).join("");
+
+      inspectorBody.innerHTML = `
+        <!-- Word Headline -->
+        <div class="word-headline-box">
+          <div class="word-latin-meta">
+            <span class="status-badge-chip ${badgeClass}">${data.statusLabel} · Skor ${data.score}%</span>
+            <span class="word-translit">${data.trans}</span>
+            <span class="word-meaning">${data.meaning} (${data.ayah})</span>
+          </div>
+          <div class="word-arabic-large">${data.ar}</div>
+        </div>
+
+        <!-- Phoneme Breakdown Section -->
+        <div class="phoneme-section">
+          <span class="section-label">Rincian Fonem & Tajweed</span>
+          <div class="phoneme-chips-chain">
+            ${phonemeBadgesHtml}
+          </div>
+        </div>
+
+        <!-- Makhraj Articulation Diagnosis -->
+        <div class="diagnosis-box">
+          <div class="diag-title-row">
+            <span class="makhraj-title">${data.makhrajName}</span>
+          </div>
+          <p class="diag-desc">${data.makhrajDesc}</p>
+          <div class="diag-tip">
+            <strong>Koreksi Akustik:</strong> ${data.tip}
+          </div>
+        </div>
+
+        <!-- Reference Audio Button (Web Audio API Synthesizer) -->
+        <div class="audio-preview-cluster">
+          <button type="button" class="audio-play-btn" id="btnPlayReference" data-pitch="${data.pitch}">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span id="btnAudioText">Dengarkan Qari' Acuan</span>
+            <div class="audio-playing-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </button>
+        </div>
+      `;
+
+      // Bind Audio Synthesis to the reference button
+      const btnPlayRef = document.getElementById("btnPlayReference");
+      if (btnPlayRef) {
+        btnPlayRef.addEventListener("click", () => {
+          playReferenceVocalTone(data.pitch);
+        });
+      }
+    }
+
+    /* ==========================================================================
+       SYNTHESIZED VOCAL AUDIO PREVIEW (WEB AUDIO API)
+       Harmonic formant synthesis simulating classical Arabic recitation vocal tone
+       ========================================================================== */
+    function playReferenceVocalTone(freq = 262) {
+      if (isAudioPlaying) return;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        alert("Web Audio API tidak didukung pada browser ini.");
+        return;
+      }
+
+      try {
+        const ctx = new AudioCtx();
+        const duration = 1.8;
+        const now = ctx.currentTime;
+
+        isAudioPlaying = true;
+        const playBtn = document.getElementById("btnPlayReference");
+        const audioText = document.getElementById("btnAudioText");
+        if (playBtn) {
+          playBtn.classList.add("playing");
+          if (audioText) audioText.textContent = "Memutar Acuan...";
+        }
+
+        // Formant vocal synthesis
+        const oscRoot = ctx.createOscillator();
+        const oscHarmonic = ctx.createOscillator();
+        const oscSub = ctx.createOscillator();
+
+        const mainGain = ctx.createGain();
+        const formantFilter = ctx.createBiquadFilter();
+
+        formantFilter.type = "bandpass";
+        formantFilter.frequency.setValueAtTime(freq * 1.8, now);
+        formantFilter.Q.setValueAtTime(3.8, now);
+
+        // Vocal frequency with subtle natural vibrato
+        oscRoot.type = "sawtooth";
+        oscRoot.frequency.setValueAtTime(freq, now);
+        oscRoot.frequency.exponentialRampToValueAtTime(freq * 0.98, now + duration);
+
+        oscHarmonic.type = "sine";
+        oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+        oscSub.type = "triangle";
+        oscSub.frequency.setValueAtTime(freq * 0.5, now);
+
+        // Smooth natural amplitude envelope
+        mainGain.gain.setValueAtTime(0.001, now);
+        mainGain.gain.linearRampToValueAtTime(0.24, now + 0.12);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        oscRoot.connect(formantFilter);
+        oscHarmonic.connect(formantFilter);
+        oscSub.connect(formantFilter);
+        formantFilter.connect(mainGain);
+        mainGain.connect(ctx.destination);
+
+        oscRoot.start(now);
+        oscHarmonic.start(now);
+        oscSub.start(now);
+
+        oscRoot.stop(now + duration);
+        oscHarmonic.stop(now + duration);
+        oscSub.stop(now + duration);
+
+        setTimeout(() => {
+          isAudioPlaying = false;
+          if (playBtn) {
+            playBtn.classList.remove("playing");
+            if (audioText) audioText.textContent = "Dengarkan Qari' Acuan";
+          }
+          ctx.close();
+        }, duration * 1000);
+
+      } catch (err) {
+        console.warn("Audio playback notice:", err);
+        isAudioPlaying = false;
+      }
+    }
+
+    /* ==========================================================================
+       WAVEFORM SIMULATOR CANVAS (Idle vs Live Moving Sine Waves)
+       ========================================================================== */
+    const ctxWave = waveformCanvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = waveformCanvas.getBoundingClientRect();
+      waveformCanvas.width = rect.width * window.devicePixelRatio || 350;
+      waveformCanvas.height = rect.height * window.devicePixelRatio || 64;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    let waveOffset = 0;
+    function renderWaveform() {
+      const w = waveformCanvas.width;
+      const h = waveformCanvas.height;
+      ctxWave.clearRect(0, 0, w, h);
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const baseLineColor = isDark ? "#334155" : "#CBD5E1";
+      const activeColor = isRecording ? "#E11D48" : (isDark ? "#38BDF8" : "#059669");
+
+      // Draw middle center guide line
+      ctxWave.strokeStyle = baseLineColor;
+      ctxWave.lineWidth = 1;
+      ctxWave.beginPath();
+      ctxWave.moveTo(0, h / 2);
+      ctxWave.lineTo(w, h / 2);
+      ctxWave.stroke();
+
+      const numBars = 48;
+      const barSpacing = w / numBars;
+      const barWidth = barSpacing * 0.55;
+
+      for (let i = 0; i < numBars; i++) {
+        const x = i * barSpacing + barSpacing * 0.2;
+        let amplitude = 0.15;
+
+        if (isRecording) {
+          // Dynamic pulsating sound waves
+          const wave1 = Math.sin((i * 0.3) + waveOffset * 0.15);
+          const wave2 = Math.cos((i * 0.5) - waveOffset * 0.1);
+          amplitude = Math.abs(wave1 * 0.5 + wave2 * 0.4) + 0.12;
+        } else {
+          // Static calm envelope
+          amplitude = (Math.sin(i * 0.18) * 0.35 + 0.45) * 0.5;
+        }
+
+        const barHeight = Math.max(4, amplitude * (h * 0.75));
+        const y = (h - barHeight) / 2;
+
+        ctxWave.fillStyle = activeColor;
+        ctxWave.beginPath();
+        if (ctxWave.roundRect) {
+          ctxWave.roundRect(x, y, barWidth, barHeight, 2);
+        } else {
+          ctxWave.rect(x, y, barWidth, barHeight);
+        }
+        ctxWave.fill();
+      }
+
+      waveOffset++;
+      waveAnimFrame = requestAnimationFrame(renderWaveform);
+    }
+
+    renderWaveform();
+
+    /* ==========================================================================
+       RECORDING INTERACTION & SIMULATION ENGINE
+       ========================================================================== */
+    btnMicRecord.addEventListener("click", () => {
+      if (!isRecording) {
+        startRecording();
+      } else {
+        stopRecordingAndEvaluate();
+      }
+    });
+
+    function startRecording() {
+      isRecording = true;
+      recCard.classList.add("recording");
+      recStatusText.textContent = "Merekam Tilawah Suara Anda...";
+      micPromptTitle.textContent = "Sedang Merekam";
+      micPromptSub.textContent = "Ketuk tombol untuk selesai";
+      waveformMsg.textContent = "Menangkap sinyal mikrofon 16kHz PCM...";
+
+      recordingSeconds = 0;
+      recTimer.textContent = "00:00 / 00:15";
+
+      recordingTimer = setInterval(() => {
+        recordingSeconds++;
+        const s = String(recordingSeconds % 60).padStart(2, "0");
+        recTimer.textContent = `00:${s} / 00:15`;
+
+        // Auto-stop at 15 seconds
+        if (recordingSeconds >= 15) {
+          stopRecordingAndEvaluate();
+        }
+      }, 1000);
+    }
+
+    function stopRecordingAndEvaluate() {
+      isRecording = false;
+      clearInterval(recordingTimer);
+      recCard.classList.remove("recording");
+
+      recStatusText.textContent = "Memproses Spektrogram & Inferensi Conformer...";
+      micPromptTitle.textContent = "Menganalisis...";
+      micPromptSub.textContent = "Model CTC Viterbi decoding";
+      waveformMsg.textContent = "Memvalidasi PER, CER & Makhraj...";
+
+      // Simulate neural net inference latency
+      setTimeout(() => {
+        recStatusText.textContent = "Evaluasi Selesai · Skor 91/100";
+        micPromptTitle.textContent = "Mulai Talaqqi";
+        micPromptSub.textContent = "Bacakan Ayat 1 dan Ayat 2";
+        waveformMsg.textContent = "Audio Spektrogram 16kHz Mono";
+        recTimer.textContent = "00:04 / 00:15";
+
+        // Animate score badge
+        scoreNum.textContent = "91";
+        scoreRingPath.setAttribute("stroke-dasharray", "91, 100");
+
+        // Flash research metrics
+        const perEl = document.getElementById("metricPER");
+        if (perEl) {
+          perEl.style.transform = "scale(1.1)";
+          setTimeout(() => perEl.style.transform = "none", 300);
+        }
+      }, 950);
+    }
+
+    /* Initialize default state */
+    setViewMode("tablet"); // Default to tablet view to show off dual-column beauty
+    selectWord("w8"); // Focus on the error word 'al-'alamin' to showcase diagnosis
+
+    // Keyboard support: Escape closes bottom sheet
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeInspector();
+      }
+    });
+  </script>
+</body>
+</html>

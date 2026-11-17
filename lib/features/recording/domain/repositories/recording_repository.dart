@@ -37,7 +37,7 @@ abstract interface class RecordingRepository {
     Uint8List chunk,
   );
 
-  Future<void> finishStreaming(String sessionId);
+  Future<String?> finishStreaming(String sessionId);
 
   Future<void> cancelStreaming(String sessionId);
 }

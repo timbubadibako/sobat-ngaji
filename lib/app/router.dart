@@ -73,12 +73,23 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         pageBuilder: (context, state) =>
-            NoTransitionPage(key: state.pageKey, child: const LoginScreen()),
+            _authTransitionPage(state: state, child: const LoginScreen()),
       ),
       GoRoute(
         path: '/signup',
         pageBuilder: (context, state) =>
-            NoTransitionPage(key: state.pageKey, child: const SignupScreen()),
+            _authTransitionPage(state: state, child: const SignupScreen()),
+      ),
+      GoRoute(
+        path: '/mushaf/reader',
+        pageBuilder: (context, state) {
+          final pageStr = state.uri.queryParameters['page'];
+          final page = int.tryParse(pageStr ?? '') ?? 1;
+          return _smoothPage(
+            state: state,
+            child: MushafReaderScreen(initialPage: page),
+          );
+        },
       ),
       ShellRoute(
         pageBuilder: (context, state, child) => NoTransitionPage(
@@ -94,7 +105,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/mushaf',
             pageBuilder: (context, state) =>
-                _smoothPage(state: state, child: const MushafScreen()),
+                _smoothPage(state: state, child: const QuranIndexScreen()),
           ),
           GoRoute(
             path: '/practice',
@@ -148,6 +159,43 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+CustomTransitionPage<void> _authTransitionPage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 320),
+    reverseTransitionDuration: const Duration(milliseconds: 320),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        return child;
+      }
+
+      final isSignup = state.matchedLocation == '/signup';
+      final slideOffset = isSignup ? const Offset(0.08, 0) : const Offset(-0.08, 0);
+
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeOutCubic,
+      );
+
+      return FadeTransition(
+        opacity: Tween<double>(begin: 0.0, end: 1.0).animate(curved),
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: slideOffset,
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
 CustomTransitionPage<void> _smoothPage({
   required GoRouterState state,

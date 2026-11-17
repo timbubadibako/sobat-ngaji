@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/practice_item.dart';
 
-/// Tappable practice material row.
+/// Compact & Polished Practice Tile — Identik proporsi tinggi & padding dengan SurahTile di Mushaf Gate.
 class PracticeCard extends StatelessWidget {
   const PracticeCard({required this.item, required this.onTap, super.key});
 
@@ -14,71 +13,123 @@ class PracticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLetterDrill = item.tags.any(
-      (tag) => tag.toLowerCase() == 'letters',
-    );
+    final isLetterDrill = item.tags.contains('letters');
 
-    return AppCard(
+    return InkWell(
       onTap: onTap,
-      borderColor: AppColors.line,
-      elevation: 1,
-      shadowColor: AppColors.ink.withValues(alpha: 0.10),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.aqua.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.medium),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFF1F5F9)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-            child: isLetterDrill
-                ? Text(
-                    item.arabicName.isEmpty ? 'ح' : item.arabicName,
-                    textDirection: TextDirection.rtl,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: AppColors.teal,
+          ],
+        ),
+        child: Row(
+          children: [
+            // Badge Nomor Surah / Huruf - Ukuran compact 32x32 presisi sama dengan SurahTile
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A56FF).withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: isLetterDrill
+                  ? Text(
+                      item.arabicName.isEmpty ? 'ح' : item.arabicName,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(
+                        fontFamily: 'LPMQIsepMisbah',
+                        fontFamilyFallback: ['Noto Naskh Arabic', 'Amiri'],
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1A56FF),
+                      ),
+                    )
+                  : Text(
+                      '${item.surahNumber}',
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1A56FF),
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 12),
+
+            // Info Surah & Deskripsi Ringkas
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.surahName,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
-                    ),
-                  )
-                : Text(
-                    '${item.surahNumber}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: AppColors.teal,
-                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF0F172A),
                     ),
                   ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.surahName, style: theme.textTheme.titleLarge),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  '${item.ayahLabel} · ${item.level.toLowerCase()} · ${item.estimatedMinutes} min',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: AppColors.muted,
+                  const SizedBox(height: 2),
+                  Text(
+                    '${item.ayahLabel} • ${item.focus}',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.45),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          if (!isLetterDrill)
-            Text(
-              item.arabicName,
-              textDirection: TextDirection.rtl,
-              style: const TextStyle(
-                fontSize: 22,
-                height: 34 / 22,
-                color: AppColors.ink,
-                fontWeight: FontWeight.w600,
+                ],
               ),
             ),
-        ],
+            const SizedBox(width: 8),
+
+            // Kaligrafi Arab Ringkas di Sisi Kanan
+            if (!isLetterDrill && item.arabicName.isNotEmpty)
+              Text(
+                item.arabicName,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontFamily: 'LPMQIsepMisbah',
+                  fontFamilyFallback: ['Noto Naskh Arabic', 'Amiri'],
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1A56FF),
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A56FF).withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${item.estimatedMinutes}m',
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A56FF),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

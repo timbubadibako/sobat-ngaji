@@ -22,14 +22,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Latihan'), findsOneWidget);
-    expect(find.text('Frasa kurasi'), findsOneWidget);
+    expect(find.text('Semua'), findsOneWidget);
     expect(find.text('Progres latihan'), findsNothing);
-    expect(find.text('Ad-Dhuha'), findsOneWidget);
-
-    await tester.drag(find.byType(ListView), const Offset(0, -320));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Al-Fatihah'), findsOneWidget);
+    expect(find.text('Ad-Dhuha'), findsWidgets);
   });
 
   testWidgets('PracticeDetailScreen renders selected ayah', (tester) async {

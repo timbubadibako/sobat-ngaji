@@ -92,7 +92,7 @@ Sobat Ngaji
 ## MVP
 - Authentication dasar.
 - Home dengan Daily Qira.
-- Bottom navigation: Home, Practice, Insight, Profile.
+- Bottom navigation (5 Menu): Home, Mushaf, Latihan (Practice), Insight, Profil.
 - Practice item list berbasis data lokal atau mock API.
 - Reference audio player.
 - Recording UI.

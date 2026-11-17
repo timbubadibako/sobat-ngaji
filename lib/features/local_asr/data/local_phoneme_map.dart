@@ -8,16 +8,80 @@ class LocalPhonemeMap {
   LocalPhonemeMap(Map<String, dynamic> values)
     : _values = values.map(
         (key, value) => MapEntry(_normalizeArabic(key), value.toString()),
-      );
+      ),
+      _stripped = _buildStrippedMap(values);
 
   final Map<String, String> _values;
+  final Map<String, String> _stripped;
 
-  String? targetFor(String arabicText) => _values[_normalizeArabic(arabicText)];
+  static Map<String, String> _buildStrippedMap(Map<String, dynamic> values) {
+    final map = <String, String>{};
+    for (final entry in values.entries) {
+      final stripped = stripArabic(entry.key);
+      if (stripped.isNotEmpty && !map.containsKey(stripped)) {
+        map[stripped] = entry.value.toString();
+      }
+    }
+    return map;
+  }
+
+  String? targetFor(String arabicText) {
+    if (arabicText.trim().isEmpty) return null;
+
+    // 1. Direct exact normalized match
+    final direct = _values[_normalizeArabic(arabicText)];
+    if (direct != null) return direct;
+
+    // 2. Diacritics-stripped skeleton match
+    final stripped = stripArabic(arabicText);
+    final strippedMatch = _stripped[stripped];
+    if (strippedMatch != null) return strippedMatch;
+
+    // 3. Multi-verse or multi-phrase greedy segmentation
+    final words = stripped.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return null;
+
+    final matchedPhonemes = <String>[];
+    var idx = 0;
+    while (idx < words.length) {
+      var found = false;
+      for (var end = words.length; end > idx; end--) {
+        final chunk = words.sublist(idx, end).join(' ');
+        final chunkPhoneme = _stripped[chunk];
+        if (chunkPhoneme != null) {
+          matchedPhonemes.add(chunkPhoneme);
+          idx = end;
+          found = true;
+          break;
+        }
+      }
+      if (!found) break;
+    }
+
+    if (matchedPhonemes.isNotEmpty && idx == words.length) {
+      return matchedPhonemes.join(' ');
+    }
+
+    return null;
+  }
 
   static String _normalizeArabic(String value) => value
       .replaceAll('\u0640', '')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
+
+  static String stripArabic(String value) {
+    return value
+        .replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]'), '')
+        .replaceAll('\u0640', '')
+        .replaceAll(RegExp(r'[إأآٱ]'), 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ة', 'ه')
+        .replaceAll('ؤ', 'و')
+        .replaceAll('ئ', 'ي')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
 }
 
 Map<String, dynamic> _decodePhonemeMap(String raw) =>
