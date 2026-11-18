@@ -1,44 +1,51 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/network/api_client.dart';
 import '../../domain/entities/page_reading_state.dart';
 import '../../domain/entities/sequence_metrics.dart';
 
 final pageSessionServiceProvider = Provider<PageSessionService>((ref) {
-  return PageSessionService(client: ref.watch(apiClientProvider));
+  return PageSessionService();
 });
 
+/// Supabase-backed recitation session persistence.
+/// Stores page sessions directly in PostgreSQL `page_sessions` & `page_failed_words`.
 class PageSessionService {
-  PageSessionService({required Dio client}) : _client = client;
+  PageSessionService({SupabaseClient? client})
+      : _client = client;
 
-  final Dio _client;
+  final SupabaseClient? _client;
+
+  SupabaseClient get _effectiveClient => _client ?? Supabase.instance.client;
 
   Future<String?> createSession({
     required int pageNumber,
     String? clientSessionId,
   }) async {
     try {
-      final response = await _client.post(
-        '/page-sessions',
-        data: {
-          'pageNumber': pageNumber,
-          if (clientSessionId != null) 'clientSessionId': clientSessionId,
-          'device': {
-            'platform': Platform.isAndroid ? 'android' : Platform.isIOS ? 'ios' : 'desktop',
-            'appVersion': '1.0.0',
-          },
-        },
-      );
-      if (response.statusCode == 201 && response.data is Map<String, dynamic>) {
-        return (response.data as Map<String, dynamic>)['id'] as String?;
-      }
+      final user = _effectiveClient.auth.currentUser;
+      if (user == null) return null;
+
+      final row = await _effectiveClient.from('page_sessions').insert({
+        'user_id': user.id,
+        'page_number': pageNumber,
+        'status': 'started',
+        'client_session_id': clientSessionId,
+        'device_platform': Platform.isAndroid
+            ? 'android'
+            : Platform.isIOS
+                ? 'ios'
+                : 'desktop',
+        'app_version': '1.0.0',
+      }).select('id').single();
+
+      return row['id'] as String?;
     } catch (_) {
       // Offline fallback: don't block user
+      return null;
     }
-    return null;
   }
 
   Future<bool> submitSummary({
@@ -51,48 +58,57 @@ class PageSessionService {
     required List<WordEvaluationDetail> failedWords,
   }) async {
     try {
-      final payload = {
-        'pageNumber': pageNumber,
-        'elapsedSeconds': elapsedSeconds,
-        'compositeScore': compositeScore,
-        'coveragePercent': coveragePercent,
-        'metrics': {
-          'cer': metrics.cer,
-          'per': metrics.per,
-          'wer': metrics.wer,
-          'latencyMs': metrics.latencyMs,
-          'totalReferencePhonemes': metrics.totalReferencePhonemes,
-          'substitutedPhonemes': metrics.substitutedPhonemes,
-          'deletedPhonemes': metrics.deletedPhonemes,
-          'insertedPhonemes': metrics.insertedPhonemes,
-        },
-        'failedWords': failedWords.map((fw) {
+      final user = _effectiveClient.auth.currentUser;
+      if (user == null) return false;
+
+      // 1. Update session status & summary
+      await _effectiveClient.from('page_sessions').update({
+        'status': 'completed',
+        'elapsed_seconds': elapsedSeconds,
+        'composite_score': compositeScore,
+        'coverage_percent': coveragePercent,
+        'cer': metrics.cer,
+        'per': metrics.per,
+        'wer': metrics.wer,
+        'latency_ms': metrics.latencyMs,
+        'total_reference_phonemes': metrics.totalReferencePhonemes,
+        'substituted_phonemes': metrics.substitutedPhonemes,
+        'deleted_phonemes': metrics.deletedPhonemes,
+        'inserted_phonemes': metrics.insertedPhonemes,
+        'completed_at': DateTime.now().toIso8601String(),
+      }).eq('id', sessionId);
+
+      // 2. Insert failed words if any
+      if (failedWords.isNotEmpty) {
+        final rows = failedWords.map((fw) {
           final weakLetter = _extractWeakLetter(fw.arabicText);
           return {
+            'page_session_id': sessionId,
             'location': fw.location,
-            'textUthmani': fw.arabicText,
+            'text_uthmani': fw.arabicText,
             'status': fw.status.name,
-            'targetPhonemes': fw.targetPhonemes,
-            'detectedPhonemes': fw.detectedPhonemes,
-            'weakLetter': weakLetter,
+            'target_phonemes': fw.targetPhonemes,
+            'detected_phonemes': fw.detectedPhonemes,
+            'weak_letter': weakLetter,
             'similarity': fw.similarity,
             'note': fw.note,
           };
-        }).toList(),
-      };
+        }).toList();
 
-      final response = await _client.post(
-        '/page-sessions/$sessionId/summary',
-        data: payload,
-      );
-      return response.statusCode == 200;
+        await _effectiveClient.from('page_failed_words').insert(rows);
+      }
+
+      return true;
     } catch (_) {
       return false;
     }
   }
 
   String? _extractWeakLetter(String arabicText) {
-    final clean = arabicText.replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'), '');
+    final clean = arabicText.replaceAll(
+      RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'),
+      '',
+    );
     return clean.isNotEmpty ? clean[0] : null;
   }
 }

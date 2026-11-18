@@ -22,4 +22,15 @@ abstract final class AppConfig {
     'SOBAT_NGAJI_AUTH_BYPASS',
     defaultValue: false,
   );
+
+  /// Supabase project credentials
+  static const supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://etpjmwxpzdhiiusvpsjx.supabase.co',
+  );
+
+  static const supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_nvG4KHdlG3Ic2Mlu-isPzw_UtP5BCm5',
+  );
 }

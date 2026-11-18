@@ -5,6 +5,7 @@ import '../../../../core/network/api_client.dart';
 import '../../domain/entities/home_summary.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../datasources/home_remote_data_source.dart';
+import '../datasources/supabase_home_remote_data_source.dart';
 
 /// Coordinates the Home data source and maps technical errors to failures.
 class HomeRepositoryImpl implements HomeRepository {
@@ -29,7 +30,7 @@ class HomeRepositoryImpl implements HomeRepository {
 }
 
 final homeRemoteDataSourceProvider = Provider<HomeRemoteDataSource>((ref) {
-  return BackendHomeRemoteDataSource(ref.watch(apiClientProvider));
+  return SupabaseHomeRemoteDataSource();
 });
 
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {

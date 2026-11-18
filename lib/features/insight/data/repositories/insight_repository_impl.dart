@@ -5,6 +5,7 @@ import '../../../../core/errors/app_failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/weekly_insight.dart';
 import '../../domain/repositories/insight_repository.dart';
+import 'supabase_insight_repository.dart';
 
 /// Backend-backed Insight repository.
 class InsightRepositoryImpl implements InsightRepository {
@@ -123,5 +124,5 @@ class InsightRepositoryImpl implements InsightRepository {
 }
 
 final insightRepositoryProvider = Provider<InsightRepository>((ref) {
-  return InsightRepositoryImpl(ref.watch(apiClientProvider));
+  return SupabaseInsightRepository();
 });

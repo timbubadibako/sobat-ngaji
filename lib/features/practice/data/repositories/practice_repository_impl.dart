@@ -5,6 +5,7 @@ import '../../../../core/network/api_client.dart';
 import '../../domain/entities/practice_item.dart';
 import '../../domain/repositories/practice_repository.dart';
 import '../datasources/practice_local_data_source.dart';
+import '../datasources/supabase_practice_data_source.dart';
 
 /// Repository implementation for curated practice materials.
 class PracticeRepositoryImpl implements PracticeRepository {
@@ -44,7 +45,7 @@ class PracticeRepositoryImpl implements PracticeRepository {
 final practiceLocalDataSourceProvider = Provider<PracticeLocalDataSource>((
   ref,
 ) {
-  return BackendPracticeDataSource(ref.watch(apiClientProvider));
+  return SupabasePracticeDataSource();
 });
 
 final practiceRepositoryProvider = Provider<PracticeRepository>((ref) {

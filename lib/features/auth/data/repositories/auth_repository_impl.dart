@@ -8,6 +8,7 @@ import '../../../../core/storage/secure_storage_service.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
+import '../datasources/supabase_auth_remote_data_source.dart';
 
 const _authSessionKey = 'auth_session';
 
@@ -99,7 +100,7 @@ class AuthRepositoryImpl implements AuthRepository {
 }
 
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
-  return BackendAuthRemoteDataSource(ref.watch(apiClientProvider));
+  return SupabaseAuthRemoteDataSource();
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
