@@ -261,6 +261,20 @@ class LetterArticulationMapCard extends StatefulWidget {
 
 class _LetterArticulationMapCardState extends State<LetterArticulationMapCard> {
   MakhrajCategory _selectedCategory = MakhrajCategory.all;
+  HijaiyahLetterInfo? _inspectedLetter;
+
+  @override
+  void initState() {
+    super.initState();
+    // Default inspeksi ke huruf Dhad atau huruf fokus
+    _inspectedLetter = kAll29Hijaiyah.firstWhere(
+      (l) => l.letter.trim() == widget.focusLetter.trim(),
+      orElse: () => kAll29Hijaiyah.firstWhere(
+        (l) => l.letter == 'ض',
+        orElse: () => kAll29Hijaiyah.first,
+      ),
+    );
+  }
 
   int _getScoreForLetter(HijaiyahLetterInfo item) {
     final match = widget.masteryList.where(
@@ -284,7 +298,7 @@ class _LetterArticulationMapCardState extends State<LetterArticulationMapCard> {
     int countSedang = 0; // 70 - 84
     int countEvaluasi = 0; // < 70
 
-    for (final info in kAll29Hijaiyah) {
+    for (final info in displayedLetters) {
       final s = _getScoreForLetter(info);
       if (s >= 85) {
         countMahir++;
@@ -294,6 +308,9 @@ class _LetterArticulationMapCardState extends State<LetterArticulationMapCard> {
         countEvaluasi++;
       }
     }
+
+    final inspected = _inspectedLetter ?? displayedLetters.first;
+    final inspectedScore = _getScoreForLetter(inspected);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -328,7 +345,7 @@ class _LetterArticulationMapCardState extends State<LetterArticulationMapCard> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Peta Artikulasi 29 Huruf',
+                  'Peta 29 Makhraj Huruf',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 15,
@@ -343,125 +360,213 @@ class _LetterArticulationMapCardState extends State<LetterArticulationMapCard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFFFF1F2),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFDBEAFE)),
+                  border: Border.all(color: const Color(0xFFFDA4AF)),
                 ),
-                child: Text(
-                  '$countMahir Mahir • $countEvaluasi Evaluasi',
-                  style: const TextStyle(
+                child: const Text(
+                  '1 Perlu Evaluasi',
+                  style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A56FF),
+                    color: Color(0xFFE11D48),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Klik huruf bertanda evaluasi untuk melihat saran perbaikan',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF64748B),
-            ),
-          ),
           const SizedBox(height: 12),
 
-          // Threshold Indicator Bar (Neo Colors)
+          // Clean Segmented Pill Tabs
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _ThresholdBadge(
-                    dotColor: const Color(0xFF059669),
-                    label: 'Mahir (≥85%)',
-                    count: '$countMahir',
-                    textColor: const Color(0xFF065F46),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    width: 1,
-                    height: 14,
-                    color: const Color(0xFFCBD5E1),
-                  ),
-                  _ThresholdBadge(
-                    dotColor: const Color(0xFF3B82F6),
-                    label: 'Sedang (70-84%)',
-                    count: '$countSedang',
-                    textColor: const Color(0xFF1E40AF),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    width: 1,
-                    height: 14,
-                    color: const Color(0xFFCBD5E1),
-                  ),
-                  _ThresholdBadge(
-                    dotColor: const Color(0xFFEA580C),
-                    label: 'Evaluasi (<70%)',
-                    count: '$countEvaluasi',
-                    textColor: const Color(0xFF9A3412),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Rumpun Makhraj Segment Pills
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
             child: Row(
               children: [
                 for (final cat in MakhrajCategory.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _CategoryPill(
-                      label: '${cat.label} (${cat.count})',
-                      isSelected: _selectedCategory == cat,
-                      onTap: () => setState(() => _selectedCategory = cat),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedCategory = cat;
+                        });
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _selectedCategory == cat
+                              ? Colors.white
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: _selectedCategory == cat
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.06),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Text(
+                          cat == MakhrajCategory.all
+                              ? 'Semua (29)'
+                              : (cat == MakhrajCategory.lisan
+                                  ? 'Lidah (18)'
+                                  : (cat == MakhrajCategory.halq
+                                      ? 'Tenggorokan (6)'
+                                      : 'Bibir (4)')),
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: _selectedCategory == cat
+                                ? const Color(0xFF0F172A)
+                                : const Color(0xFF64748B),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
 
-          // 7-Column Matrix Grid
+          // Dynamic Status Strip
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _selectedCategory == MakhrajCategory.all
+                    ? 'Menampilkan seluruh 29 makhraj'
+                    : (_selectedCategory == MakhrajCategory.lisan
+                        ? 'Organ Lidah (Al-Lisan) • 18 Huruf'
+                        : (_selectedCategory == MakhrajCategory.halq
+                            ? 'Tenggorokan (Al-Halq) • 6 Huruf'
+                            : 'Dua Bibir (Asy-Syafatain) • 4 Huruf')),
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+              Text(
+                '$countMahir Fasih • $countSedang Cukup • $countEvaluasi Kurang',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF059669),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Uniform 6-Column Grid
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: displayedLetters.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
+              crossAxisCount: 6,
               crossAxisSpacing: 6,
               mainAxisSpacing: 6,
-              childAspectRatio: 0.70,
+              childAspectRatio: 0.95,
             ),
             itemBuilder: (context, index) {
               final item = displayedLetters[index];
               final score = _getScoreForLetter(item);
+              final isInspected = inspected.letter == item.letter;
               final isFocus = item.letter.trim() == widget.focusLetter.trim();
 
               return _LetterTile(
                 item: item,
                 score: score,
                 isFocus: isFocus,
-                onTap: () => _showLetterDetail(context, item, score),
+                isInspected: isInspected,
+                onTap: () {
+                  setState(() {
+                    _inspectedLetter = item;
+                  });
+                },
               );
             },
+          ),
+          const SizedBox(height: 14),
+
+          // Integrated Letter Inspector Card
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Huruf ${inspected.name} (${inspected.letter}) • $inspectedScore% ${inspectedScore >= 85 ? '(Fasih)' : (inspectedScore >= 70 ? '(Cukup)' : '(Perlu Drill)')}',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: inspectedScore < 70
+                              ? const Color(0xFFE11D48)
+                              : const Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        inspected.makhrajDetail,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF64748B),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: const Color(0xFF1A56FF),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: () => _showLetterDetail(context, inspected, inspectedScore),
+                  child: const Text(
+                    'Detail',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -776,12 +881,14 @@ class _LetterTile extends StatelessWidget {
     required this.item,
     required this.score,
     required this.isFocus,
+    required this.isInspected,
     required this.onTap,
   });
 
   final HijaiyahLetterInfo item;
   final int score;
   final bool isFocus;
+  final bool isInspected;
   final VoidCallback onTap;
 
   @override
@@ -805,38 +912,38 @@ class _LetterTile extends StatelessWidget {
       textColor = const Color(0xFF15803D);
       scoreColor = const Color(0xFF15803D);
     } else {
-      bgColor = const Color(0xFFF8FAFC);
-      borderColor = const Color(0xFFCBD5E1);
-      textColor = const Color(0xFF0F172A);
-      scoreColor = const Color(0xFF475569);
+      bgColor = const Color(0xFFEFF6FF);
+      borderColor = const Color(0xFFBFDBFE);
+      textColor = const Color(0xFF1D4ED8);
+      scoreColor = const Color(0xFF1D4ED8);
     }
+
+    final isHighlighted = isInspected || isFocus;
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isFocus ? const Color(0xFF1A56FF) : borderColor,
-            width: isFocus ? 2.0 : 1.2,
+            color: isHighlighted ? const Color(0xFF1A56FF) : borderColor,
+            width: isHighlighted ? 2.0 : 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-            if (isFocus)
-              BoxShadow(
-                color: const Color(0xFF1A56FF).withValues(alpha: 0.25),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-          ],
+          boxShadow: isHighlighted
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF1A56FF).withValues(alpha: 0.25),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 1),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Expanded(
               child: Center(
@@ -847,7 +954,7 @@ class _LetterTile extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'LPMQIsepMisbah',
                       fontFamilyFallback: const ['Noto Naskh Arabic', 'Amiri'],
-                      fontSize: 18,
+                      fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: textColor,
                       height: 1.0,
@@ -857,7 +964,7 @@ class _LetterTile extends StatelessWidget {
               ),
             ),
             Text(
-              '$score',
+              '$score%',
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 9,
@@ -866,7 +973,7 @@ class _LetterTile extends StatelessWidget {
                 height: 1.0,
               ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 2),
           ],
         ),
       ),

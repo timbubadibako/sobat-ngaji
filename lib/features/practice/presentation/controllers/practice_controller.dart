@@ -106,6 +106,10 @@ final practiceItemProvider = FutureProvider.family<PracticeItem, String>((
   return ref.watch(practiceRepositoryProvider).loadPracticeItem(id);
 });
 
+final completedPracticeIdsProvider = FutureProvider<Set<String>>((ref) {
+  return ref.watch(practiceRepositoryProvider).loadCompletedPracticeIds();
+});
+
 class PracticeNeighbors {
   const PracticeNeighbors({this.previous, this.next});
 

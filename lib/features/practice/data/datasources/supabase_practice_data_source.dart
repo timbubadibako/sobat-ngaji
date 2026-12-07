@@ -50,6 +50,28 @@ class SupabasePracticeDataSource implements PracticeLocalDataSource {
     }
   }
 
+  @override
+  Future<Set<String>> fetchCompletedPracticeIds() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return const <String>{};
+
+    try {
+      final rows = await _client
+          .from('practice_sessions')
+          .select('practice_item_id')
+          .eq('user_id', user.id)
+          .gte('score', 75);
+
+      return (rows as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map((r) => r['practice_item_id'] as String?)
+          .whereType<String>()
+          .toSet();
+    } catch (_) {
+      return const <String>{};
+    }
+  }
+
   PracticeItem _fromRow(Map<String, dynamic> json) {
     final tags = (json['tags'] as List<dynamic>?) ?? const [];
 

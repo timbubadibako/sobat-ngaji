@@ -9,6 +9,8 @@ abstract interface class PracticeLocalDataSource {
   Future<List<PracticeItem>> fetchPracticeItems();
 
   Future<PracticeItem> fetchPracticeItem(String id);
+
+  Future<Set<String>> fetchCompletedPracticeIds();
 }
 
 /// FastAPI-backed practice catalog data source.
@@ -55,6 +57,11 @@ class BackendPracticeDataSource implements PracticeLocalDataSource {
     }
   }
 
+  @override
+  Future<Set<String>> fetchCompletedPracticeIds() async {
+    return const <String>{};
+  }
+
   PracticeItem _practiceItemFromJson(Map<String, dynamic> json) {
     final tags = json['tags'] as List<dynamic>? ?? const [];
     final segments = json['segments'] as List<dynamic>? ?? const [];
@@ -99,23 +106,100 @@ class MockPracticeLocalDataSource implements PracticeLocalDataSource {
 
   @override
   Future<List<PracticeItem>> fetchPracticeItems() async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
 
-    // TODO(jrilym): Replace with GET /practice-items when backend is ready.
+    // [SUP BAB III - Tabel 3.1] 6 Potongan Frasa Korpus Uji Final Juz 30 (5 Surah MAN 1 Kuningan)
+    // Dipadukan dengan ID kompatibilitas unit test (`ad_dhuha_1`, `al_fatihah_1`, `al_ikhlas_1`, `an_nas_1_2`).
     return const [
       PracticeItem(
         id: 'ad_dhuha_1',
-        surahName: 'Ad-Dhuha',
+        surahName: 'Adh-Dhuha',
         surahNumber: 93,
-        ayahLabel: 'Ayat 1',
+        ayahLabel: 'Ayat 1–2',
         arabicName: 'الضحى',
-        arabicText: 'وَالضُّحَىٰ',
-        translation: 'Demi waktu duha.',
-        focus: 'Huruf ض',
+        arabicText: 'وَٱلضُّحَىٰ ۝ وَٱلَّيْلِ إِذَا سَجَىٰ',
+        translation: 'Demi waktu duha, dan demi malam apabila telah sunyi.',
+        focus: 'Dhad–Dal (ض), Ha & Jim, Mad Thabi\'i 3x',
         level: 'Beginner',
         estimatedMinutes: 5,
         referenceAudioUrl: 'mock://audio/ad-dhuha-1',
         isDaily: true,
+        tags: ['sup_corpus', 'juz30', 'makhraj', 'mad'],
+      ),
+      PracticeItem(
+        id: 'an_nas_1_2',
+        surahName: 'An-Nas',
+        surahNumber: 114,
+        ayahLabel: 'Ayat 1',
+        arabicName: 'الناس',
+        arabicText: 'قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ',
+        translation: 'Katakanlah, aku berlindung kepada Tuhan manusia.',
+        focus: '\'Ain–Hamzah (أَعُوذُ), Ghunnah (نَّ), Mad Thabi\'i',
+        level: 'Beginner',
+        estimatedMinutes: 4,
+        referenceAudioUrl: 'mock://audio/an-nas-1',
+        isDaily: false,
+        tags: ['sup_corpus', 'juz30', 'makhraj', 'ghunnah'],
+      ),
+      PracticeItem(
+        id: 'sup_an_nas_4',
+        surahName: 'An-Nas',
+        surahNumber: 114,
+        ayahLabel: 'Ayat 4',
+        arabicName: 'الناس',
+        arabicText: 'مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ',
+        translation: 'Dari kejahatan (bisikan) setan yang bersembunyi.',
+        focus: 'Syin–Sin (ش–س), Ghunnah (نَّ), Mad Thabi\'i',
+        level: 'Beginner',
+        estimatedMinutes: 4,
+        referenceAudioUrl: 'mock://audio/an-nas-4',
+        isDaily: false,
+        tags: ['sup_corpus', 'juz30', 'makhraj', 'ghunnah'],
+      ),
+      PracticeItem(
+        id: 'sup_al_fil_1_4',
+        surahName: 'Al-Fil',
+        surahNumber: 105,
+        ayahLabel: 'Ayat 1 & 4',
+        arabicName: 'الفيل',
+        arabicText: 'أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ ۝ تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ',
+        translation: 'Tidakkah engkau perhatikan bagaimana Tuhanmu bertindak; melempari mereka dengan batu tanah liat.',
+        focus: 'Jim–Za (ج), Tha–Ta (ت), Mad Thabi\'i & Kalibrasi Tempo d1 (فَعَلَ)',
+        level: 'Intermediate',
+        estimatedMinutes: 5,
+        referenceAudioUrl: 'mock://audio/al-fil-1-4',
+        isDaily: false,
+        tags: ['sup_corpus', 'juz30', 'makhraj', 'tempo_baseline'],
+      ),
+      PracticeItem(
+        id: 'sup_al_humazah_1_4',
+        surahName: 'Al-Humazah',
+        surahNumber: 104,
+        ayahLabel: 'Ayat 1 & 4',
+        arabicName: 'الهمزة',
+        arabicText: 'وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ ۝ كَلَّا لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ',
+        translation: 'Celakalah setiap pengumpat dan pencela; sekali-kali tidak! Pasti ia dilemparkan ke dalam Hutamah.',
+        focus: 'Jim–Za (ز), Tha–Ta (ط), Ha (ح–هـ), Ghunnah & Mad Thabi\'i',
+        level: 'Intermediate',
+        estimatedMinutes: 5,
+        referenceAudioUrl: 'mock://audio/al-humazah-1-4',
+        isDaily: false,
+        tags: ['sup_corpus', 'juz30', 'makhraj', 'ghunnah'],
+      ),
+      PracticeItem(
+        id: 'al_ikhlas_1',
+        surahName: 'Al-Ikhlas',
+        surahNumber: 112,
+        ayahLabel: 'Ayat 1–3',
+        arabicName: 'الإخلاص',
+        arabicText: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ',
+        translation: 'Katakanlah, Dialah Allah Yang Maha Esa, tempat bergantung, tidak beranak dan tidak diperanakkan.',
+        focus: 'Dhad–Dal (د), Ha (ح–هـ), Mad Thabi\'i (يُو)',
+        level: 'Beginner',
+        estimatedMinutes: 4,
+        referenceAudioUrl: 'mock://audio/al-ikhlas-1-3',
+        isDaily: false,
+        tags: ['sup_corpus', 'juz30', 'makhraj', 'mad'],
       ),
       PracticeItem(
         id: 'al_fatihah_1',
@@ -131,34 +215,6 @@ class MockPracticeLocalDataSource implements PracticeLocalDataSource {
         referenceAudioUrl: 'mock://audio/al-fatihah-1',
         isDaily: false,
       ),
-      PracticeItem(
-        id: 'al_ikhlas_1',
-        surahName: 'Al-Ikhlas',
-        surahNumber: 112,
-        ayahLabel: 'Ayat 1',
-        arabicName: 'الإخلاص',
-        arabicText: 'قُلْ هُوَ اللّٰهُ أَحَدٌ',
-        translation: 'Katakanlah, Dialah Allah Yang Maha Esa.',
-        focus: 'Qalqalah ringan',
-        level: 'Beginner',
-        estimatedMinutes: 3,
-        referenceAudioUrl: 'mock://audio/al-ikhlas-1',
-        isDaily: false,
-      ),
-      PracticeItem(
-        id: 'an_nas_1_2',
-        surahName: 'An-Nas',
-        surahNumber: 114,
-        ayahLabel: 'Ayat 1-2',
-        arabicName: 'الناس',
-        arabicText: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ مَلِكِ النَّاسِ',
-        translation: 'Katakanlah, aku berlindung kepada Tuhannya manusia.',
-        focus: 'Nun dan sin',
-        level: 'Beginner',
-        estimatedMinutes: 5,
-        referenceAudioUrl: 'mock://audio/an-nas-1-2',
-        isDaily: false,
-      ),
     ];
   }
 
@@ -166,6 +222,11 @@ class MockPracticeLocalDataSource implements PracticeLocalDataSource {
   Future<PracticeItem> fetchPracticeItem(String id) async {
     final items = await fetchPracticeItems();
     return findPracticeItemOrThrow(items, id);
+  }
+
+  @override
+  Future<Set<String>> fetchCompletedPracticeIds() async {
+    return const <String>{};
   }
 }
 

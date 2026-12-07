@@ -12,6 +12,8 @@ class PracticeCardItem {
     required this.phonemes,
     required this.duration,
     required this.isHighPriority,
+    this.drillArabic = '',
+    this.drillLatin = '',
     this.score,
     this.frontGradient,
     this.backGradient,
@@ -25,6 +27,8 @@ class PracticeCardItem {
   final List<String> phonemes;
   final String duration;
   final bool isHighPriority;
+  final String drillArabic;
+  final String drillLatin;
   final int? score;
   final Gradient? frontGradient;
   final Gradient? backGradient;
@@ -37,6 +41,7 @@ class StackedPracticeCards extends StatefulWidget {
     required this.dailyQira,
     required this.continuePractice,
     required this.onStartPractice,
+    this.onOpenDetail,
     this.allCards,
     this.height,
     super.key,
@@ -45,6 +50,7 @@ class StackedPracticeCards extends StatefulWidget {
   final DailyQira dailyQira;
   final ContinuePractice? continuePractice;
   final ValueChanged<PracticeCardItem> onStartPractice;
+  final ValueChanged<PracticeCardItem>? onOpenDetail;
   final List<PracticeCardItem>? allCards;
   final double? height;
 
@@ -110,6 +116,8 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
         phonemes: const ['ص', 'ڠ', 'ض'],
         duration: '5 Menit',
         isHighPriority: true,
+        drillArabic: 'صَ - صِ - صُ - بَصْ',
+        drillLatin: 'Sho - Shi - Shu - Bash',
         score: continueItem?.lastMatch,
         frontGradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -136,6 +144,8 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
         phonemes: ['و', 'ي', 'ا'],
         duration: '4 Menit',
         isHighPriority: false,
+        drillArabic: 'جَآءَ نَصْرُ اللّٰهِ',
+        drillLatin: 'Jaaa-a Nashrullooh',
         score: 91,
         frontGradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -162,6 +172,8 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
         phonemes: ['ح', 'خ', 'ع'],
         duration: '3 Menit',
         isHighPriority: false,
+        drillArabic: 'حَ - حِ - حُ - بَحْ',
+        drillLatin: 'Ha - Hi - Hu - Bah',
         score: 82,
         frontGradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -188,6 +200,8 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
         phonemes: ['ن', 'م', 'س'],
         duration: '6 Menit',
         isHighPriority: true,
+        drillArabic: 'مِن شَرِّ مَا خَلَقَ',
+        drillLatin: 'Ming syarri maa kholaq',
         score: 88,
         frontGradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -214,6 +228,8 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
         phonemes: ['ق', 'ط', 'د'],
         duration: '4 Menit',
         isHighPriority: false,
+        drillArabic: 'اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ',
+        drillLatin: 'Ihdinash-shiroothol mustaqiim',
         score: null,
         frontGradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -240,6 +256,8 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
         phonemes: ['ب', 'ج', 'د'],
         duration: '5 Menit',
         isHighPriority: true,
+        drillArabic: 'قُلْ هُوَ اللّٰهُ أَحَدٌ ۚ',
+        drillLatin: 'Qul huwalloohu ahad',
         score: 79,
         frontGradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -414,6 +432,7 @@ class _StackedPracticeCardsState extends State<StackedPracticeCards>
                       item: topItem,
                       height: cardHeight,
                       onStart: () => widget.onStartPractice(topItem),
+                      onOpenDetail: () => (widget.onOpenDetail ?? widget.onStartPractice)(topItem),
                       onSkip: _cycleNextCard,
                     ),
                   ),
@@ -467,12 +486,14 @@ class _FrontHeroCard extends StatelessWidget {
   const _FrontHeroCard({
     required this.item,
     required this.onStart,
+    required this.onOpenDetail,
     required this.onSkip,
     required this.height,
   });
 
   final PracticeCardItem item;
   final VoidCallback onStart;
+  final VoidCallback onOpenDetail;
   final VoidCallback onSkip;
   final double height;
 
@@ -516,144 +537,189 @@ class _FrontHeroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 1. Top Bar: Phonemes & Time Chip
+          // 1. Top Bar: Category Chip, Phonemes, and Direct Action Button
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Overlapping Fun Emoji Avatars
-              Row(
-                children: List.generate(item.phonemes.length, (index) {
-                  final seedName = 'santri_${item.id}_$index';
-                  final colors = [
-                    const Color(0xFF38BDF8),
-                    AppColors.pistachio,
-                    const Color(0xFF818CF8),
-                  ];
-                  final bg = colors[index % colors.length];
-                  return Transform.translate(
-                    offset: Offset(index * -10.0, 0),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: bg,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+              // Category Chip
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1F000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
                       ),
-                      child: ClipOval(
-                        child: Image.network(
-                          'https://api.dicebear.com/10.x/fun-emoji/png?seed=$seedName&size=72',
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Center(
-                            child: Text(
-                              item.phonemes[index],
-                              style: const TextStyle(
-                                fontFamily: 'Reem Kufi',
-                                fontFamilyFallback: [
-                                  'Noto Sans Arabic',
-                                  'Arial',
-                                ],
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    ],
+                  ),
+                  child: Text(
+                    item.category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      color: Color(0xFF1A56FF),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
                     ),
-                  );
-                }),
-              ),
-
-              // Time Chip Glassy
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.35),
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.schedule_rounded,
-                      size: 14,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      item.duration,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+              ),
+              const SizedBox(width: 8),
+
+              // Right Actions: Time Chip & Open Detail Arrow Button
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
                       ),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.schedule_rounded,
+                          size: 12,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          item.duration,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: onOpenDetail,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
 
-          // 2. Middle Content: Category, Title, Subtitle
+          // 2. Middle Content: Surah Metadata, Centered Elegant Quran Verse & Translation
           Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Category / Priority Badge
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x1F000000),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
+              // Surah Name & Ayah Badge Header
+              GestureDetector(
+                onTap: onOpenDetail,
+                behavior: HitTestBehavior.opaque,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.title.replaceAll('\n', ' • '),
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 11,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ],
                 ),
-                child: Text(
-                  item.category,
-                  style: const TextStyle(
-                    color: Color(0xFF1A56FF),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
+              ),
+              const SizedBox(height: 12),
+
+              // Arabic Quranic Focus Showcase (Spacious, Central, High Legibility)
+              if (item.drillArabic.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        item.drillArabic,
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'LPMQIsepMisbah',
+                          fontFamilyFallback: ['Noto Naskh Arabic', 'Amiri'],
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          height: 1.5,
+                        ),
+                      ),
+                      if (item.drillLatin.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          item.drillLatin,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white.withValues(alpha: 0.92),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ),
+              const SizedBox(height: 8),
 
-              // Card Title
-              GestureDetector(
-                onTap: onStart,
-                behavior: HitTestBehavior.opaque,
-                child: Text(
-                  item.title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    height: 1.15,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-
-              // Subtitle
+              // Subtitle & Focus indicator
               Row(
                 children: [
                   Container(
@@ -676,6 +742,7 @@ class _FrontHeroCard extends StatelessWidget {
                     child: Text(
                       item.subtitle,
                       style: TextStyle(
+                        fontFamily: 'Inter',
                         color: Colors.white.withValues(alpha: 0.85),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

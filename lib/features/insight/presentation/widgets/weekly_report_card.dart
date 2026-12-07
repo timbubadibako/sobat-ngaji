@@ -18,24 +18,24 @@ class WeeklyReportCard extends StatelessWidget {
           value: '$activeDaysCount / 7',
           label: 'Hari Aktif',
           color: const Color(0xFF1A56FF),
-          bgColor: const Color(0xFFEFF6FF),
-          borderColor: const Color(0xFFDBEAFE),
+          icon: Icons.calendar_today_rounded,
+          iconBg: const Color(0xFFEFF6FF),
         ),
         const SizedBox(width: 8),
         _BentoMetricCell(
           value: '${insight.averageScore}%',
           label: 'Rata-rata Skor',
           color: const Color(0xFF059669),
-          bgColor: const Color(0xFFF0FDF4),
-          borderColor: const Color(0xFFDCFCE7),
+          icon: Icons.verified_rounded,
+          iconBg: const Color(0xFFF0FDF4),
         ),
         const SizedBox(width: 8),
         _BentoMetricCell(
           value: '+${insight.growthPercent}%',
           label: 'Kenaikan',
           color: const Color(0xFFC2410C),
-          bgColor: const Color(0xFFFFF7ED),
-          borderColor: const Color(0xFFFFEDD5),
+          icon: Icons.trending_up_rounded,
+          iconBg: const Color(0xFFFFF7ED),
         ),
       ],
     );
@@ -47,28 +47,28 @@ class _BentoMetricCell extends StatelessWidget {
     required this.value,
     required this.label,
     required this.color,
-    required this.bgColor,
-    required this.borderColor,
+    required this.icon,
+    required this.iconBg,
   });
 
   final String value;
   final String label;
   final Color color;
-  final Color bgColor;
-  final Color borderColor;
+  final IconData icon;
+  final Color iconBg;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: borderColor, width: 1.2),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -76,18 +76,38 @@ class _BentoMetricCell extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: color,
-                letterSpacing: -0.3,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                      letterSpacing: -0.3,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, size: 14, color: color),
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               label,
               style: const TextStyle(

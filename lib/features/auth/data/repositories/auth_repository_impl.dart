@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,13 +88,16 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       return await operation();
     } on FormatException catch (error) {
+      debugPrint('[AuthRepo] FormatException: ${error.message}');
       throw AppFailure(code: 'auth_invalid_input', message: error.message);
-    } on AppFailure {
+    } on AppFailure catch (e) {
+      debugPrint('[AuthRepo] AppFailure: ${e.code} - ${e.message}');
       rethrow;
-    } on Object {
-      throw const AppFailure(
+    } catch (e, stack) {
+      debugPrint('[AuthRepo] Guard catch: $e\n$stack');
+      throw AppFailure(
         code: 'auth_request_failed',
-        message: 'Autentikasi belum berhasil. Coba lagi.',
+        message: 'Autentikasi gagal: $e',
       );
     }
   }

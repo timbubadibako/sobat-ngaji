@@ -163,11 +163,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
 
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    debugPrint('[LoginUI] Submitting login for email: $email');
+
     await ref
         .read(authControllerProvider.notifier)
         .signIn(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
+          email: email,
+          password: password,
         );
   }
 }

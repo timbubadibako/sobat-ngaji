@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import 'package:dio/dio.dart';
 
@@ -6,6 +7,7 @@ import '../../../../core/network/api_client.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/auth_tokens.dart';
 import '../../domain/entities/auth_user.dart';
+import 'supabase_auth_remote_data_source.dart';
 
 /// Remote data source contract for auth API operations.
 abstract interface class AuthRemoteDataSource {
@@ -29,20 +31,7 @@ class BackendAuthRemoteDataSource implements AuthRemoteDataSource {
     required String email,
     required String password,
   }) async {
-    try {
-      final response = await _client.post<Map<String, dynamic>>(
-        '/auth/login',
-        data: {'email': email.trim(), 'password': password},
-      );
-
-      return _sessionFromJson(response.data ?? const {});
-    } on Object catch (error) {
-      throw mapDioFailure(
-        error,
-        fallbackCode: 'auth_request_failed',
-        fallbackMessage: 'Autentikasi belum berhasil. Coba lagi.',
-      );
-    }
+    return SupabaseAuthRemoteDataSource().signIn(email: email, password: password);
   }
 
   @override
@@ -51,24 +40,7 @@ class BackendAuthRemoteDataSource implements AuthRemoteDataSource {
     required String email,
     required String password,
   }) async {
-    try {
-      final response = await _client.post<Map<String, dynamic>>(
-        '/auth/signup',
-        data: {
-          'name': name.trim(),
-          'email': email.trim(),
-          'password': password,
-        },
-      );
-
-      return _sessionFromJson(response.data ?? const {});
-    } on Object catch (error) {
-      throw mapDioFailure(
-        error,
-        fallbackCode: 'auth_request_failed',
-        fallbackMessage: 'Autentikasi belum berhasil. Coba lagi.',
-      );
-    }
+    return SupabaseAuthRemoteDataSource().signUp(name: name, email: email, password: password);
   }
 
   AuthSession _sessionFromJson(Map<String, dynamic> json) {

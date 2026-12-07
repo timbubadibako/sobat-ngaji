@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
@@ -253,6 +255,45 @@ class _RecordButtonState extends State<RecordButton> {
   int? _pointer;
   Offset? _startPosition;
   bool _cancelArmed = false;
+  Timer? _beatTimer;
+  int _beatElapsedMs = 0;
+
+  @override
+  void didUpdateWidget(covariant RecordButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isRecording && !oldWidget.isRecording) {
+      _startBeatTimer();
+    } else if (!widget.isRecording && oldWidget.isRecording) {
+      _stopBeatTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _beatTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startBeatTimer() {
+    _beatTimer?.cancel();
+    _beatElapsedMs = 0;
+    _beatTimer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      if (!mounted) return;
+      setState(() {
+        _beatElapsedMs += 50;
+      });
+    });
+  }
+
+  void _stopBeatTimer() {
+    _beatTimer?.cancel();
+    _beatTimer = null;
+    if (mounted) {
+      setState(() {
+        _beatElapsedMs = 0;
+      });
+    }
+  }
 
   void _handleDown(PointerDownEvent event) {
     if (!widget.enabled || _pointer != null) return;
@@ -352,14 +393,31 @@ class _RecordButtonState extends State<RecordButton> {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    _cancelArmed
-                        ? Icons.close_rounded
-                        : widget.isRecording
-                        ? Icons.mic_rounded
-                        : Icons.mic_none_rounded,
-                    size: 38,
-                    color: Colors.white,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Circular Beat Pills Meter (6 Harakat Tajwid Ring)
+                      if (widget.isRecording && !_cancelArmed)
+                        Positioned.fill(
+                          child: Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: CustomPaint(
+                              painter: _CircularBeatPillPainter(
+                                elapsedMs: _beatElapsedMs,
+                              ),
+                            ),
+                          ),
+                        ),
+                      Icon(
+                        _cancelArmed
+                            ? Icons.close_rounded
+                            : widget.isRecording
+                            ? Icons.mic_rounded
+                            : Icons.mic_none_rounded,
+                        size: 38,
+                        color: Colors.white,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -375,10 +433,90 @@ class _RecordButtonState extends State<RecordButton> {
                   color: Color(0xFFEA580C),
                 ),
               ),
+            ] else if (widget.isRecording) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                _getBeatLabel(_beatElapsedMs),
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E3A8A),
+                  letterSpacing: -0.2,
+                ),
+              ),
             ],
           ],
         ),
       ),
     );
+  }
+
+  String _getBeatLabel(int ms) {
+    final harakat = (ms / 300.0).clamp(0.0, 6.0);
+    if (harakat < 1.0) return '1 Harakat (Pendek)';
+    if (harakat < 2.5) return '2 Harakat (Mad Asli)';
+    if (harakat < 4.5) return '4 Harakat (Mad Jaiz/Wajib)';
+    return '6 Harakat (Mad Lazim)';
+  }
+}
+
+/// Custom painter for 6 circular tajweed beat pills
+class _CircularBeatPillPainter extends CustomPainter {
+  _CircularBeatPillPainter({required this.elapsedMs});
+
+  final int elapsedMs;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const totalPills = 6;
+    const sweepAngle = (2 * math.pi) / totalPills;
+    const pillSweep = sweepAngle * 0.72;
+    final radius = size.width / 2;
+    final center = Offset(radius, radius);
+
+    // 1 Harakat ≈ 300 ms
+    final activeHarakat = (elapsedMs / 300.0).clamp(0.0, 6.0);
+
+    for (var i = 0; i < totalPills; i++) {
+      // Start from top (-pi / 2)
+      final startAngle = -math.pi / 2 + (i * sweepAngle) + (sweepAngle - pillSweep) / 2;
+      final isActive = (i + 1) <= activeHarakat;
+      final isNext = i < activeHarakat && (i + 1) > activeHarakat;
+
+      Color pillColor;
+      if (isActive) {
+        if (i < 2) {
+          pillColor = const Color(0xFF38BDF8); // 2 Harakat (Cyan / Mad Asli)
+        } else if (i < 4) {
+          pillColor = const Color(0xFF34D399); // 4 Harakat (Emerald / Mad Wajib)
+        } else {
+          pillColor = const Color(0xFFFBBF24); // 6 Harakat (Gold / Mad Lazim)
+        }
+      } else if (isNext) {
+        pillColor = Colors.white.withValues(alpha: 0.65);
+      } else {
+        pillColor = Colors.white.withValues(alpha: 0.22);
+      }
+
+      final paint = Paint()
+        ..color = pillColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = isActive ? 5.0 : 3.5
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius - 3),
+        startAngle,
+        pillSweep,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CircularBeatPillPainter oldDelegate) {
+    return oldDelegate.elapsedMs != elapsedMs;
   }
 }

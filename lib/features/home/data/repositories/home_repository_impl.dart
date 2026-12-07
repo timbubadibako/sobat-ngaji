@@ -16,14 +16,14 @@ class HomeRepositoryImpl implements HomeRepository {
   @override
   Future<HomeSummary> loadHomeSummary({String? userName}) async {
     try {
-      // TODO(jrilym): Replace local Home mock with backend-backed source.
       return await _remoteDataSource.fetchHomeSummary(userName: userName);
-    } on AppFailure {
+    } on AppFailure catch (e) {
+      // Re-throw with original failure message to see exact cause
       rethrow;
-    } on Object {
-      throw const AppFailure(
+    } catch (e) {
+      throw AppFailure(
         code: 'home_load_failed',
-        message: 'Ringkasan belum berhasil dimuat. Coba lagi sebentar.',
+        message: 'Ringkasan gagal dimuat: $e',
       );
     }
   }

@@ -40,6 +40,15 @@ class PracticeRepositoryImpl implements PracticeRepository {
       );
     }
   }
+
+  @override
+  Future<Set<String>> loadCompletedPracticeIds() async {
+    try {
+      return await localDataSource.fetchCompletedPracticeIds();
+    } catch (_) {
+      return const <String>{};
+    }
+  }
 }
 
 final practiceLocalDataSourceProvider = Provider<PracticeLocalDataSource>((

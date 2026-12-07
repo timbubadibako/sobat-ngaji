@@ -105,7 +105,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/mushaf',
             pageBuilder: (context, state) =>
-                _smoothPage(state: state, child: const QuranIndexScreen()),
+                NoTransitionPage(key: state.pageKey, child: const QuranIndexScreen()),
           ),
           GoRoute(
             path: '/practice',
@@ -147,12 +147,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/insight',
             pageBuilder: (context, state) =>
-                _smoothPage(state: state, child: const InsightScreen()),
+                NoTransitionPage(key: state.pageKey, child: const InsightScreen()),
           ),
           GoRoute(
             path: '/profile',
             pageBuilder: (context, state) =>
-                _smoothPage(state: state, child: const ProfileScreen()),
+                NoTransitionPage(key: state.pageKey, child: const ProfileScreen()),
           ),
         ],
       ),

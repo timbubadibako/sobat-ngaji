@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
@@ -51,16 +52,18 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         ),
       );
     } on AuthException catch (e) {
+      debugPrint('[SupabaseAuth] AuthException: ${e.message} (code: ${e.statusCode})');
       throw AppFailure(
         code: 'auth_failed',
         message: _mapAuthError(e.message),
       );
     } on AppFailure {
       rethrow;
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('[SupabaseAuth] Unexpected error: $e\n$stack');
       throw AppFailure(
         code: 'auth_error',
-        message: 'Koneksi gagal. Periksa koneksi internet Anda.',
+        message: 'Koneksi gagal: $e',
       );
     }
   }
@@ -91,6 +94,21 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         );
       }
 
+      // Auto login if session is empty (e.g. autoconfirm without immediate session)
+      String accessToken = session?.accessToken ?? '';
+      String refreshToken = session?.refreshToken ?? '';
+
+      if (accessToken.isEmpty) {
+        try {
+          final loginRes = await _client.auth.signInWithPassword(
+            email: email.trim(),
+            password: password,
+          );
+          accessToken = loginRes.session?.accessToken ?? '';
+          refreshToken = loginRes.session?.refreshToken ?? '';
+        } catch (_) {}
+      }
+
       return AuthSession(
         user: AuthUser(
           id: user.id,
@@ -98,8 +116,8 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           email: user.email ?? '',
         ),
         tokens: AuthTokens(
-          accessToken: session?.accessToken ?? '',
-          refreshToken: session?.refreshToken ?? '',
+          accessToken: accessToken,
+          refreshToken: refreshToken,
         ),
       );
     } on AuthException catch (e) {
@@ -112,7 +130,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     } catch (e) {
       throw AppFailure(
         code: 'auth_error',
-        message: 'Koneksi gagal. Periksa koneksi internet Anda.',
+        message: 'Koneksi gagal: $e',
       );
     }
   }

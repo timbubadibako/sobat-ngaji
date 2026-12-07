@@ -26,6 +26,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 class _ProfileScreenState extends ConsumerState<ProfileScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _staggerController;
+  final Map<String, String> _customPreferences = {};
 
   @override
   void initState() {
@@ -40,6 +41,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   void dispose() {
     _staggerController.dispose();
     super.dispose();
+  }
+
+  String _getPrefValue(String key, String fallback) {
+    return _customPreferences[key] ?? fallback;
+  }
+
+  Future<void> _pickPreference({
+    required String title,
+    required String description,
+    required List<String> options,
+    required String currentValue,
+  }) async {
+    final picked = await showPreferenceOptionSheet(
+      context: context,
+      title: title,
+      description: description,
+      options: options,
+      currentValue: currentValue,
+    );
+
+    if (picked != null && picked != currentValue) {
+      setState(() {
+        _customPreferences[title] = picked;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$title diubah: $picked'),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    }
   }
 
   Widget _staggeredItem({
@@ -87,11 +126,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         child: profileState.when(
           loading: () => const _ProfileSkeleton(),
           error: (error, _) => ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.md,
               AppSpacing.md,
               AppSpacing.md,
-              400.0,
+              isWideTablet ? 40.0 : 108.0, // Clean clearance for bottom dock
             ),
             children: [
               ErrorStateView(
@@ -188,23 +227,58 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               ),
             );
 
-            // Extended preferences with realistic dummy items matching prototype
-            final allPreferences = [
-              ...profile.preferences,
-              const PreferenceItem(
+            // Right Column Modules (Grouped Inset Cards for Settings)
+            final talaqqiPreferences = [
+              PreferenceItem(
+                title: 'Tingkat Kemahiran',
+                value: _getPrefValue(
+                  'Tingkat Kemahiran',
+                  'Menengah (Mutawassith) • Frasa & Wasal',
+                ),
+                icon: 'tune',
+              ),
+              PreferenceItem(
+                title: 'Feedback Suara AI',
+                value: _getPrefValue(
+                  'Feedback Suara AI',
+                  'Umpan Balik Akustik & Fonem Aktif',
+                ),
+                icon: 'mic',
+              ),
+              PreferenceItem(
+                title: 'Model Inferensi ASR',
+                value: _getPrefValue(
+                  'Model Inferensi ASR',
+                  'On-Device Sherpa-ONNX • Offline Cepat',
+                ),
+                icon: 'model',
+              ),
+            ];
+
+            final mushafPreferences = [
+              PreferenceItem(
                 title: 'Standar Rasm Mushaf',
-                value: 'Kemenag RI • Ayat Pojok 15 Baris',
+                value: _getPrefValue(
+                  'Standar Rasm Mushaf',
+                  'Kemenag RI • Ayat Pojok 15 Baris',
+                ),
                 icon: 'language',
               ),
-              const PreferenceItem(
+              PreferenceItem(
                 title: 'Qari Murattal Referensi',
-                value: 'Syaikh Mishari Rashid • Tempo Sedang',
+                value: _getPrefValue(
+                  'Qari Murattal Referensi',
+                  'Syaikh Mishari Rashid • Tempo Sedang',
+                ),
                 icon: 'qari',
               ),
-              const PreferenceItem(
-                title: 'Model Inferensi ASR',
-                value: 'On-Device Sherpa-ONNX • Offline Cepat',
-                icon: 'model',
+              PreferenceItem(
+                title: 'Laporan Pekanan',
+                value: _getPrefValue(
+                  'Laporan Pekanan',
+                  'Setiap Hari Ahad (Mingguan)',
+                ),
+                icon: 'report',
               ),
             ];
 
@@ -233,7 +307,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               ),
             ];
 
-            // Right Column Modules (Settings, Logout)
+            // Right Column Modules (Grouped Settings, Logout)
             final rightColumnModules = [
               _staggeredItem(
                 start: 0.48,
@@ -245,7 +319,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     const Padding(
                       padding: EdgeInsets.only(left: 2, bottom: 8),
                       child: Text(
-                        'PREFERENSI TALAQQI & AUDIO AI',
+                        'TALAQQI & EVALUASI AI',
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11,
@@ -255,18 +329,128 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         ),
                       ),
                     ),
-                    for (final preference in allPreferences)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: PreferenceRow(preference: preference),
-                      ),
+                    GroupedSettingsCard(
+                      children: [
+                        PreferenceRow(
+                          preference: talaqqiPreferences[0],
+                          onTap: () => _pickPreference(
+                            title: 'Tingkat Kemahiran',
+                            description:
+                                'Tentukan panjang potongan bacaan saat sesi latihan talaqqi.',
+                            options: const [
+                              'Pemula (Mubtadi) • Potongan Kata',
+                              'Menengah (Mutawassith) • Frasa & Wasal',
+                              'Mahir (Mutaqaddim) • Ayat Penuh',
+                            ],
+                            currentValue: talaqqiPreferences[0].value,
+                          ),
+                        ),
+                        PreferenceRow(
+                          preference: talaqqiPreferences[1],
+                          onTap: () => _pickPreference(
+                            title: 'Feedback Suara AI',
+                            description:
+                                'Atur bagaimana AI memberikan peringatan saat mendeteksi kesalahan makhraj/tajwid.',
+                            options: const [
+                              'Umpan Balik Akustik & Fonem Aktif',
+                              'Koreksi Makhraj Huruf Saja',
+                              'Mode Senyap • Analisis di Akhir Saja',
+                            ],
+                            currentValue: talaqqiPreferences[1].value,
+                          ),
+                        ),
+                        PreferenceRow(
+                          preference: talaqqiPreferences[2],
+                          onTap: () => _pickPreference(
+                            title: 'Model Inferensi ASR',
+                            description:
+                                'Pilih engine speech recognition untuk evaluasi tajwid talaqqi.',
+                            options: const [
+                              'On-Device Sherpa-ONNX • Offline Cepat',
+                              'Cloud Hybrid Whisper • Akurasi Tinggi',
+                            ],
+                            currentValue: talaqqiPreferences[2].value,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               _staggeredItem(
-                start: 0.58,
-                end: 0.95,
+                start: 0.54,
+                end: 0.88,
+                slideY: 16.0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 2, bottom: 8),
+                      child: Text(
+                        'MUSHAF & AUDIO REFERENSI',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF64748B),
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                    GroupedSettingsCard(
+                      children: [
+                        PreferenceRow(
+                          preference: mushafPreferences[0],
+                          onTap: () => _pickPreference(
+                            title: 'Standar Rasm Mushaf',
+                            description:
+                                'Pilih standar penulisan rasm khat mushaf pada fitur membaca.',
+                            options: const [
+                              'Kemenag RI • Ayat Pojok 15 Baris',
+                              'Madinah Utsmani • 15 Baris',
+                              'IndoPak Subkontinen • 16 Baris',
+                            ],
+                            currentValue: mushafPreferences[0].value,
+                          ),
+                        ),
+                        PreferenceRow(
+                          preference: mushafPreferences[1],
+                          onTap: () => _pickPreference(
+                            title: 'Qari Murattal Referensi',
+                            description:
+                                'Pilih audio qari panutan untuk contoh pengucapan tilawah.',
+                            options: const [
+                              'Syaikh Mishari Rashid • Tempo Sedang',
+                              'Syaikh Mahmud Khalil Al-Hushary • Tartil Lambat',
+                              'Syaikh Abdurrahman As-Sudais • Tartil Cepat',
+                            ],
+                            currentValue: mushafPreferences[1].value,
+                          ),
+                        ),
+                        PreferenceRow(
+                          preference: mushafPreferences[2],
+                          onTap: () => _pickPreference(
+                            title: 'Laporan Pekanan',
+                            description:
+                                'Waktu pengiriman rangkuman evaluasi makhraj dan istiqomah belajar.',
+                            options: const [
+                              'Setiap Hari Ahad (Mingguan)',
+                              'Setiap Akhir Bulan',
+                              'Nonaktif',
+                            ],
+                            currentValue: mushafPreferences[2].value,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _staggeredItem(
+                start: 0.62,
+                end: 0.96,
                 slideY: 18.0,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,11 +478,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             ];
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.md,
                 AppSpacing.md,
-                400.0, // Clearance for floating bottom dock
+                isWideTablet ? 40.0 : 108.0, // Clean clearance for floating bottom dock
               ),
               children: [
                 headerWidget,
@@ -350,7 +534,7 @@ class _ProfileSkeleton extends StatelessWidget {
           AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
-          400.0,
+          108.0,
         ),
         children: const [
           SkeletonBox(width: 140, height: 32, radius: AppRadius.medium),

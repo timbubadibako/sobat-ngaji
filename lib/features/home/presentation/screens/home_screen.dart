@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../features/auth/presentation/controllers/auth_controller.dart';
+import '../../../../features/practice/domain/entities/practice_item.dart';
+import '../../../../features/practice/presentation/controllers/practice_controller.dart';
 import '../../../../shared/widgets/aqua_screen_scaffold.dart';
 import '../../../../shared/widgets/shimmer_skeleton.dart';
 import '../../../../shared/widgets/smooth_content_transition.dart';
@@ -14,6 +17,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/home_summary.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/ai_recommendation_preview.dart';
+import '../widgets/home_quick_record_sheet.dart';
 import '../widgets/stacked_practice_cards.dart';
 
 /// Home: Neo-Glassy Dashboard with 3D stacked practice cards and interactive slider.
@@ -80,30 +84,23 @@ class _HomeContentState extends ConsumerState<_HomeContent>
     super.dispose();
   }
 
-  List<PracticeCardItem> _buildAllCards(HomeSummary summary) {
+  List<PracticeCardItem> _buildAllCards(
+    HomeSummary summary, {
+    List<PracticeItem> remoteItems = const [],
+    Set<String> completedIds = const {},
+  }) {
     final hasContinue = summary.continuePractice != null;
     final continueItem = summary.continuePractice;
 
-    return [
-      PracticeCardItem(
-        id: continueItem?.practiceId ?? summary.dailyQira.practiceItemId ?? 'c1',
-        category: hasContinue ? 'CONTINUE LEARNING' : 'TARGET HARI INI',
-        title: hasContinue
-            ? '${continueItem?.surahName ?? summary.dailyQira.surahName}\n${continueItem?.ayahLabel ?? summary.dailyQira.ayahLabel}'
-            : 'Latihan Makhraj\nHuruf ص & ڠ',
-        subtitle: hasContinue
-            ? 'Skor terakhir: ${continueItem?.lastMatch}% • Rekam ulang'
-            : '${summary.dailyQira.surahName} ${summary.dailyQira.ayahLabel} • Target 90% Kelancaran',
-        phonemes: const ['ص', 'ڠ', 'ض'],
-        duration: '5 Menit',
-        isHighPriority: true,
-        score: continueItem?.lastMatch,
-        frontGradient: const LinearGradient(
+    // Palette gradient pairs: 1. Cobalt, 2. Amber, 3. Emerald, 4. Rose/Pink, 5. Violet, 6. Crimson
+    final palettes = [
+      (
+        front: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF1A56FF), Color(0xFF0038E0)],
         ),
-        backGradient: LinearGradient(
+        back: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -111,129 +108,260 @@ class _HomeContentState extends ConsumerState<_HomeContent>
             const Color(0xFF1D4ED8).withValues(alpha: 0.70),
           ],
         ),
-        shadowColor: const Color(0xFF1A56FF),
+        shadow: const Color(0xFF1A56FF),
       ),
-      const PracticeCardItem(
-        id: 'c2',
-        category: 'TAHSIN HARAKAT',
-        title: 'Mad Wajib Muttasil\nSurah An-Nasr',
-        subtitle: 'Ayat 1–3 • Panjang 4–5 harakat presisi',
-        phonemes: ['و', 'ي', 'ا'],
-        duration: '4 Menit',
-        isHighPriority: false,
-        score: 91,
-        frontGradient: LinearGradient(
+      (
+        front: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFFEA580C), Color(0xFFC2410C)],
         ),
-        backGradient: LinearGradient(
+        back: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xD9F97316),
-            Color(0xB3EA580C),
+            const Color(0xD9F97316),
+            const Color(0xB3EA580C),
           ],
         ),
-        shadowColor: Color(0xFFEA580C),
+        shadow: const Color(0xFFEA580C),
       ),
-      const PracticeCardItem(
-        id: 'c3',
-        category: 'LATIHAN MAKHRAJ',
-        title: 'Makhraj Al-Halq\nHuruf ح & خ',
-        subtitle: 'At-Tin 1–8 • Fokus getaran tenggorokan',
-        phonemes: ['ح', 'خ', 'ع'],
-        duration: '3 Menit',
-        isHighPriority: false,
-        score: 82,
-        frontGradient: LinearGradient(
+      (
+        front: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF059669), Color(0xFF047857)],
         ),
-        backGradient: LinearGradient(
+        back: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xD910B981),
-            Color(0xB3059669),
+            const Color(0xD910B981),
+            const Color(0xB3059669),
           ],
         ),
-        shadowColor: Color(0xFF059669),
+        shadow: const Color(0xFF059669),
       ),
-      const PracticeCardItem(
-        id: 'c4',
-        category: 'TILAWAH MANDIRI',
-        title: 'Ghunnah & Ikhfa\nSurah Al-Falaq',
-        subtitle: 'Ayat 1–5 • Tempo konsisten & stabil',
-        phonemes: ['ن', 'م', 'س'],
-        duration: '6 Menit',
-        isHighPriority: true,
-        score: 88,
-        frontGradient: LinearGradient(
+      (
+        front: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFFF472B6), Color(0xFFEC4899)],
         ),
-        backGradient: LinearGradient(
+        back: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xD9F9A8D4),
-            Color(0xB3F472B6),
+            const Color(0xD9F9A8D4),
+            const Color(0xB3F472B6),
           ],
         ),
-        shadowColor: Color(0xFFEC4899),
+        shadow: const Color(0xFFEC4899),
       ),
-      const PracticeCardItem(
-        id: 'c5',
-        category: 'DAILY QIRA',
-        title: 'Kelancaran Tartil\nSurah Al-Fatihah',
-        subtitle: 'Ayat 1–7 • Sinkronisasi Waqaf & Ibtida',
-        phonemes: ['ق', 'ط', 'د'],
-        duration: '4 Menit',
-        isHighPriority: false,
-        score: null,
-        frontGradient: LinearGradient(
+      (
+        front: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF7C3AED), Color(0xFF6D28D9)],
         ),
-        backGradient: LinearGradient(
+        back: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xD98B5CF6),
-            Color(0xB37C3AED),
+            const Color(0xD98B5CF6),
+            const Color(0xB37C3AED),
           ],
         ),
-        shadowColor: Color(0xFF7C3AED),
+        shadow: const Color(0xFF7C3AED),
       ),
-      const PracticeCardItem(
-        id: 'c6',
-        category: 'EVALUASI AKUSTIK',
-        title: 'Qalqalah Kubra\nSurah Al-Ikhlas',
-        subtitle: 'Ayat 1–4 • Pantulan tajam di waqaf',
-        phonemes: ['ب', 'ج', 'د'],
-        duration: '5 Menit',
-        isHighPriority: true,
-        score: 79,
-        frontGradient: LinearGradient(
+      (
+        front: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
         ),
-        backGradient: LinearGradient(
+        back: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xD9EF4444),
-            Color(0xB3DC2626),
+            const Color(0xD9EF4444),
+            const Color(0xB3DC2626),
           ],
         ),
-        shadowColor: Color(0xFFDC2626),
+        shadow: const Color(0xFFDC2626),
       ),
     ];
+
+    // Filter remoteItems to curriculum-level surah items (exclude standalone single-letter drills)
+    final curriculumItems = remoteItems
+        .where((item) => !item.tags.contains('letters'))
+        .toList();
+
+    // Helper: Select next uncompleted task variant for a specific curriculum category
+    PracticeItem? resolveNextTask(String categoryTag, bool Function(PracticeItem) fallbackMatch) {
+      final categoryTasks = curriculumItems
+          .where((i) => i.tags.contains(categoryTag))
+          .toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+
+      if (categoryTasks.isNotEmpty) {
+        // Return first task not yet completed by student, or loop to latest
+        final nextUncompleted = categoryTasks.where((t) => !completedIds.contains(t.id)).firstOrNull;
+        return nextUncompleted ?? categoryTasks.last;
+      }
+      return curriculumItems.where(fallbackMatch).firstOrNull;
+    }
+
+    // 6 Dynamic Curriculum Slots:
+    // Slot 1: Target Hari Ini / Continue Learning (Daily / Ad-Dhuha)
+    PracticeItem? slot1Item;
+    if (hasContinue) {
+      slot1Item = curriculumItems.where((i) => i.id == continueItem?.practiceId).firstOrNull;
+    }
+    slot1Item ??= resolveNextTask('category_daily', (i) => i.isDaily || i.id.contains('dhuha')) ??
+        curriculumItems.firstOrNull;
+
+    // Slot 2: Tahsin Harakat (Mad Wajib & Panjang Harakat / An-Nasr / Al-Insyirah / Al-Qadr)
+    final slot2Item = resolveNextTask(
+      'category_tahsin',
+      (i) => i.id != slot1Item?.id && (i.focus.toLowerCase().contains('mad') || i.id.contains('nasr')),
+    ) ?? (curriculumItems.length > 1 ? curriculumItems[1] : null);
+
+    // Slot 3: Latihan Makhraj (Makhraj Al-Halq & Lidah / At-Tin / Al-Humazah / Al-Adiyat)
+    final slot3Item = resolveNextTask(
+      'category_makhraj',
+      (i) => i.id != slot1Item?.id && i.id != slot2Item?.id && (i.focus.toLowerCase().contains('makhraj') || i.id.contains('tin')),
+    ) ?? (curriculumItems.length > 2 ? curriculumItems[2] : null);
+
+    // Slot 4: Tilawah Mandiri (Ghunnah, Ikhfa, Idgham / Al-Falaq / An-Nas / Al-Masad)
+    final slot4Item = resolveNextTask(
+      'category_tilawah',
+      (i) => i.id != slot1Item?.id && i.id != slot2Item?.id && i.id != slot3Item?.id && (i.focus.toLowerCase().contains('ghunnah') || i.id.contains('falaq')),
+    ) ?? (curriculumItems.length > 3 ? curriculumItems[3] : null);
+
+    // Slot 5: Daily Qira (Tartil & Kontinuitas Nafas / Al-Fatihah / Al-Mulk)
+    final slot5Item = resolveNextTask(
+      'category_tartil',
+      (i) => i.id != slot1Item?.id && i.id != slot2Item?.id && i.id != slot3Item?.id && i.id != slot4Item?.id && (i.id.contains('fatihah') || i.focus.toLowerCase().contains('tartil')),
+    ) ?? (curriculumItems.length > 4 ? curriculumItems[4] : null);
+
+    // Slot 6: Evaluasi Akustik (Qalqalah & Karakter Akustik / Al-Ikhlas / Al-Buruj / Ath-Thariq)
+    final slot6Item = resolveNextTask(
+      'category_akustik',
+      (i) => i.id != slot1Item?.id && i.id != slot2Item?.id && i.id != slot3Item?.id && i.id != slot4Item?.id && i.id != slot5Item?.id && (i.id.contains('ikhlas') || i.focus.toLowerCase().contains('qalqalah')),
+    ) ?? (curriculumItems.length > 5 ? curriculumItems[5] : null);
+
+    // Card 1
+    final card1 = PracticeCardItem(
+      id: continueItem?.practiceId ?? slot1Item?.id ?? summary.dailyQira.practiceItemId ?? 'ad_dhuha_1',
+      category: hasContinue ? 'CONTINUE LEARNING' : 'TARGET HARI INI',
+      title: hasContinue
+          ? '${continueItem?.surahName ?? summary.dailyQira.surahName}\n${continueItem?.ayahLabel ?? summary.dailyQira.ayahLabel}'
+          : (slot1Item != null ? '${slot1Item.surahName}\n${slot1Item.ayahLabel}' : 'Latihan Makhraj\nHuruf ص & ڠ'),
+      subtitle: hasContinue
+          ? 'Skor terakhir: ${continueItem?.lastMatch}% • Rekam ulang'
+          : (slot1Item != null
+              ? '${slot1Item.focus} • ${slot1Item.level}'
+              : '${summary.dailyQira.surahName} ${summary.dailyQira.ayahLabel} • Target 90% Kelancaran'),
+      phonemes: const ['ص', 'ڠ', 'ض'],
+      duration: '${slot1Item?.estimatedMinutes ?? 5} Menit',
+      isHighPriority: true,
+      drillArabic: slot1Item?.arabicText.isNotEmpty == true
+          ? slot1Item!.arabicText
+          : (summary.dailyQira.arabicText.isNotEmpty ? summary.dailyQira.arabicText : 'صَ - صِ - صُ - بَصْ'),
+      drillLatin: slot1Item?.latinHint ?? slot1Item?.translation ?? 'Sho - Shi - Shu - Bash',
+      score: continueItem?.lastMatch,
+      frontGradient: palettes[0].front,
+      backGradient: palettes[0].back,
+      shadowColor: palettes[0].shadow,
+    );
+
+    // Card 2
+    final card2 = PracticeCardItem(
+      id: slot2Item?.id ?? 'an_nasr_1',
+      category: 'TAHSIN HARAKAT',
+      title: slot2Item != null ? '${slot2Item.surahName}\n${slot2Item.ayahLabel}' : 'Mad Wajib Muttasil\nSurah An-Nasr',
+      subtitle: slot2Item != null ? '${slot2Item.focus} • ${slot2Item.level}' : 'Ayat 1–3 • Panjang 4–5 harakat presisi',
+      phonemes: const ['و', 'ي', 'ا'],
+      duration: '${slot2Item?.estimatedMinutes ?? 4} Menit',
+      isHighPriority: false,
+      drillArabic: slot2Item?.arabicText ?? 'إِذَا جَآءَ نَصْرُ اللّٰهِ وَالْفَتْحُ',
+      drillLatin: slot2Item?.latinHint ?? slot2Item?.translation ?? 'Idzaa jaaa-a nashrulloohi wal-fath',
+      score: completedIds.contains(slot2Item?.id) ? 95 : 91,
+      frontGradient: palettes[1].front,
+      backGradient: palettes[1].back,
+      shadowColor: palettes[1].shadow,
+    );
+
+    // Card 3
+    final card3 = PracticeCardItem(
+      id: slot3Item?.id ?? 'al_tin_1',
+      category: 'LATIHAN MAKHRAJ',
+      title: slot3Item != null ? '${slot3Item.surahName}\n${slot3Item.ayahLabel}' : 'Makhraj Al-Halq\nHuruf ح & خ',
+      subtitle: slot3Item != null ? '${slot3Item.focus} • ${slot3Item.level}' : 'At-Tin 1–8 • Fokus getaran tenggorokan',
+      phonemes: const ['ح', 'خ', 'ع'],
+      duration: '${slot3Item?.estimatedMinutes ?? 3} Menit',
+      isHighPriority: false,
+      drillArabic: slot3Item?.arabicText ?? 'وَالتِّيْنِ وَالزَّيْتُوْنِ',
+      drillLatin: slot3Item?.latinHint ?? slot3Item?.translation ?? 'Wat-tiini waz-zaituun',
+      score: completedIds.contains(slot3Item?.id) ? 92 : 82,
+      frontGradient: palettes[2].front,
+      backGradient: palettes[2].back,
+      shadowColor: palettes[2].shadow,
+    );
+
+    // Card 4
+    final card4 = PracticeCardItem(
+      id: slot4Item?.id ?? 'al_falaq_1',
+      category: 'TILAWAH MANDIRI',
+      title: slot4Item != null ? '${slot4Item.surahName}\n${slot4Item.ayahLabel}' : 'Ghunnah & Ikhfa\nSurah Al-Falaq',
+      subtitle: slot4Item != null ? '${slot4Item.focus} • ${slot4Item.level}' : 'Ayat 1–5 • Tempo konsisten & stabil',
+      phonemes: const ['ن', 'م', 'س'],
+      duration: '${slot4Item?.estimatedMinutes ?? 6} Menit',
+      isHighPriority: true,
+      drillArabic: slot4Item?.arabicText ?? 'قُلْ أَعُوْذُ بِرَبِّ الْفَلَقِ',
+      drillLatin: slot4Item?.latinHint ?? slot4Item?.translation ?? 'Qul a\'uudzu birobbil falaq',
+      score: completedIds.contains(slot4Item?.id) ? 94 : 88,
+      frontGradient: palettes[3].front,
+      backGradient: palettes[3].back,
+      shadowColor: palettes[3].shadow,
+    );
+
+    // Card 5
+    final card5 = PracticeCardItem(
+      id: slot5Item?.id ?? 'al_fatihah_1',
+      category: 'DAILY QIRA',
+      title: slot5Item != null ? '${slot5Item.surahName}\n${slot5Item.ayahLabel}' : 'Kelancaran Tartil\nSurah Al-Fatihah',
+      subtitle: slot5Item != null ? '${slot5Item.focus} • ${slot5Item.level}' : 'Ayat 1–7 • Sinkronisasi Waqaf & Ibtida',
+      phonemes: const ['ق', 'ط', 'د'],
+      duration: '${slot5Item?.estimatedMinutes ?? 4} Menit',
+      isHighPriority: false,
+      drillArabic: slot5Item?.arabicText ?? 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+      drillLatin: slot5Item?.latinHint ?? slot5Item?.translation ?? 'Bismillaahir-rohmaanir-rohiim',
+      score: completedIds.contains(slot5Item?.id) ? 96 : null,
+      frontGradient: palettes[4].front,
+      backGradient: palettes[4].back,
+      shadowColor: palettes[4].shadow,
+    );
+
+    // Card 6
+    final card6 = PracticeCardItem(
+      id: slot6Item?.id ?? 'al_ikhlas_1',
+      category: 'EVALUASI AKUSTIK',
+      title: slot6Item != null ? '${slot6Item.surahName}\n${slot6Item.ayahLabel}' : 'Qalqalah Kubra\nSurah Al-Ikhlas',
+      subtitle: slot6Item != null ? '${slot6Item.focus} • ${slot6Item.level}' : 'Ayat 1–4 • Pantulan tajam di waqaf',
+      phonemes: const ['ب', 'ج', 'د'],
+      duration: '${slot6Item?.estimatedMinutes ?? 5} Menit',
+      isHighPriority: true,
+      drillArabic: slot6Item?.arabicText ?? 'قُلْ هُوَ اللّٰهُ أَحَدٌ',
+      drillLatin: slot6Item?.latinHint ?? slot6Item?.translation ?? 'Qul huwalloohu ahad',
+      score: completedIds.contains(slot6Item?.id) ? 90 : 79,
+      frontGradient: palettes[5].front,
+      backGradient: palettes[5].back,
+      shadowColor: palettes[5].shadow,
+    );
+
+    return [card1, card2, card3, card4, card5, card6];
   }
 
   Widget _staggeredItem({
@@ -273,7 +401,13 @@ class _HomeContentState extends ConsumerState<_HomeContent>
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).valueOrNull?.user;
-    final allCards = _buildAllCards(widget.summary);
+    final practiceCatalog = ref.watch(practiceControllerProvider).valueOrNull?.items ?? const [];
+    final completedIds = ref.watch(completedPracticeIdsProvider).valueOrNull ?? const <String>{};
+    final allCards = _buildAllCards(
+      widget.summary,
+      remoteItems: practiceCatalog,
+      completedIds: completedIds,
+    );
     final dailyCards = allCards.where((c) =>
       c.category == 'CONTINUE LEARNING' ||
       c.category == 'TARGET HARI INI' ||
@@ -319,6 +453,11 @@ class _HomeContentState extends ConsumerState<_HomeContent>
         _GlassBentoGrid(
           snapshot: widget.summary.weeklySnapshot,
           streak: widget.summary.weeklySnapshot.streakDays,
+          focusLetter: widget.summary.recommendation != null
+              ? (RegExp(r'[\u0600-\u06FF]').stringMatch(
+                    '${widget.summary.recommendation!.title} ${widget.summary.recommendation!.reason}',
+                  ) ?? 'ض')
+              : 'ض',
           onOpenMushaf: () => context.go('/mushaf'),
           onOpenInsight: () => context.go('/insight'),
         ),
@@ -328,15 +467,19 @@ class _HomeContentState extends ConsumerState<_HomeContent>
         _MushafQuickResumeStrip(
           onOpen: () => context.go('/mushaf'),
         ),
+        const SizedBox(height: AppSpacing.sm),
+
+        // 4. Daily Inspiration Card (Hadits Keutamaan Quran)
+        const _DailyInspirationCard(),
       ],
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.md,
         AppSpacing.md,
-        400.0,
+        isWideTablet ? 40.0 : 108.0, // Clean clearance for bottom dock
       ),
       children: [
         // 1. Header: Avatar with Shod-Nga + User info (0.00 -> 0.45)
@@ -395,7 +538,8 @@ class _HomeContentState extends ConsumerState<_HomeContent>
                     dailyQira: widget.summary.dailyQira,
                     continuePractice: widget.summary.continuePractice,
                     height: 440.0,
-                    onStartPractice: (item) => _openPracticeItem(context, item),
+                    onStartPractice: (item) => _startQuickRecord(context, item),
+                    onOpenDetail: (item) => _openPracticeItem(context, item),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -407,35 +551,46 @@ class _HomeContentState extends ConsumerState<_HomeContent>
             ),
           )
         else ...[
-          // Phone Layout: Stacked Hero Card first
-          _staggeredItem(
-            start: 0.30,
-            end: 0.85,
-            slideY: 28.0,
-            child: StackedPracticeCards(
-              key: ValueKey('stacked_cards_filter_$_selectedFilterIndex'),
-              allCards: displayedCards,
-              dailyQira: widget.summary.dailyQira,
-              continuePractice: widget.summary.continuePractice,
-              onStartPractice: (item) => _openPracticeItem(context, item),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // Phone Layout: Side modules below card
-          _staggeredItem(
-            start: 0.48,
-            end: 1.00,
-            slideY: 28.0,
-            child: sideModules,
+          // Phone Layout: Stacked Hero Card first with guaranteed higher z-index over sideModules/bento
+          _HeroOverSideColumn(
+            children: [
+              _staggeredItem(
+                start: 0.30,
+                end: 0.85,
+                slideY: 28.0,
+                child: StackedPracticeCards(
+                  key: ValueKey('stacked_cards_filter_$_selectedFilterIndex'),
+                  allCards: displayedCards,
+                  dailyQira: widget.summary.dailyQira,
+                  continuePractice: widget.summary.continuePractice,
+                  onStartPractice: (item) => _startQuickRecord(context, item),
+                  onOpenDetail: (item) => _openPracticeItem(context, item),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _staggeredItem(
+                start: 0.48,
+                end: 1.00,
+                slideY: 28.0,
+                child: sideModules,
+              ),
+            ],
           ),
         ],
       ],
     );
   }
 
+  void _startQuickRecord(BuildContext context, PracticeCardItem item) {
+    HomeQuickRecordSheet.show(
+      context,
+      item: item,
+      onOpenDetail: () => _openPracticeItem(context, item),
+    );
+  }
+
   void _openPracticeItem(BuildContext context, PracticeCardItem item) {
-    if (item.id.isNotEmpty && item.id != 'c1' && item.id != 'c2' && item.id != 'c3' && item.id != 'c4') {
+    if (item.id.isNotEmpty && !item.id.startsWith('c')) {
       context.go('/practice/${item.id}');
     } else {
       final practiceId =
@@ -805,264 +960,373 @@ class _FilterPillsRow extends StatelessWidget {
   }
 }
 
-/// 4. Bento Grid (Tilawah Pekan Ini & Radar Huruf Lemah)
+/// 4. Bento Grid (Target Mengaji & Evaluasi Makhraj AI)
 class _GlassBentoGrid extends StatelessWidget {
   const _GlassBentoGrid({
     required this.snapshot,
     required this.streak,
     required this.onOpenMushaf,
     required this.onOpenInsight,
+    this.focusLetter,
   });
 
   final WeeklySnapshot snapshot;
   final int streak;
   final VoidCallback onOpenMushaf;
   final VoidCallback onOpenInsight;
+  final String? focusLetter;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        // Bento 1: Tilawah Pekan Ini
-        Expanded(
-          child: GestureDetector(
-            onTap: onOpenMushaf,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 140),
-              padding: const EdgeInsets.all(AppSpacing.sm + 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: const Color(0xFF1A56FF).withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1A56FF).withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.menu_book_rounded,
-                          size: 16,
-                          color: Color(0xFF1A56FF),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Target Mengaji',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${snapshot.sessionsDone}/${snapshot.sessionsTarget} Hari',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: snapshot.sessionsTarget > 0
-                              ? (snapshot.sessionsDone / snapshot.sessionsTarget).clamp(0.0, 1.0)
-                              : 0.0,
-                          backgroundColor: const Color(0xFFE2E8F0),
-                          valueColor: const AlwaysStoppedAnimation(Color(0xFF1A56FF)),
-                          minHeight: 5,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.local_fire_department_rounded,
-                        size: 14,
-                        color: AppColors.warning,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          '$streak Hari streak',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF64748B),
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
+    final effectiveTarget = snapshot.sessionsTarget > 0 ? snapshot.sessionsTarget : 5;
+    final progress = (snapshot.sessionsDone / effectiveTarget).clamp(0.0, 1.0);
+    final letter = (focusLetter != null && focusLetter!.isNotEmpty) ? focusLetter! : 'ض';
 
-        // Bento 2: Radar Huruf Lemah
-        Expanded(
-          child: GestureDetector(
-            onTap: onOpenInsight,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 140),
-              padding: const EdgeInsets.all(AppSpacing.sm + 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Bento 1: Target Mengaji Pekan Ini
+          Expanded(
+            child: GestureDetector(
+              onTap: onOpenMushaf,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFE2E8F0),
+                    width: 1.2,
                   ),
-                  BoxShadow(
-                    color: const Color(0xFF1A56FF).withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEA580C).withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.track_changes_rounded,
-                          size: 16,
-                          color: Color(0xFFEA580C),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Evaluasi Makhraj',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // 1. Top Section Header
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Target Mengaji',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF64748B),
+                              letterSpacing: 0.2,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Row(
-                    children: [
-                      Expanded(child: _LetterChip(letter: 'ض', score: '42%')),
-                      SizedBox(width: 4),
-                      Expanded(child: _LetterChip(letter: 'ح', score: '54%')),
-                      SizedBox(width: 4),
-                      Expanded(child: _LetterChip(letter: 'خ', score: '61%')),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '3 perlu perbaikan',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF64748B),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 11,
+                          color: Color(0xFF94A3B8),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // 2. Hero Metric: Sesi & Progress
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              '${snapshot.sessionsDone}',
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF0F172A),
+                                height: 1.0,
+                              ),
+                            ),
+                            Text(
+                              ' / $effectiveTarget Sesi',
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 7),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 5,
+                            backgroundColor: const Color(0xFFF1F5F9),
+                            valueColor: const AlwaysStoppedAnimation(
+                              Color(0xFF1A56FF),
+                            ),
                           ),
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 15,
-                        color: Color(0xFF1A56FF),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // 3. Bottom Status Note
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 13,
+                          color: streak > 0
+                              ? const Color(0xFFEA580C)
+                              : const Color(0xFF94A3B8),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            streak > 0
+                                ? '$streak hari konsisten'
+                                : 'Mulai tilawah pekan ini',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: streak > 0
+                                  ? const Color(0xFF0F172A)
+                                  : const Color(0xFF64748B),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: AppSpacing.sm),
+
+          // Bento 2: Evaluasi Makhraj AI
+          Expanded(
+            child: GestureDetector(
+              onTap: onOpenInsight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFE2E8F0),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // 1. Top Section Header
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Evaluasi Makhraj',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF64748B),
+                              letterSpacing: 0.2,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 11,
+                          color: Color(0xFF94A3B8),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
+                    // 2. Hero Letter & Diagnostic Details (Clean, no nested boxes)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Large Arabic Letter Glyph
+                        Text(
+                          letter,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: 'LPMQIsepMisbah',
+                            fontFamilyFallback: ['Noto Naskh Arabic', 'Amiri'],
+                            color: Color(0xFF0F172A),
+                            height: 1.0,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        // Accuracy & Articulation Spot
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Color(0xFFEA580C),
+                                    ),
+                                    child: SizedBox(width: 5, height: 5),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      '42% Akurasi',
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF0F172A),
+                                        letterSpacing: -0.2,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Tepi Lidah',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF64748B),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
+                    // 3. Bottom Direct Action
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Peta 29 Makhraj →',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF1A56FF),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _LetterChip extends StatelessWidget {
-  const _LetterChip({required this.letter, required this.score});
-
-  final String letter;
-  final String score;
+/// 5. Daily Inspiration Card (Hadits Keutamaan Quran)
+class _DailyInspirationCard extends StatelessWidget {
+  const _DailyInspirationCard();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
       ),
-      child: Column(
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Icon(
+                Icons.format_quote_rounded,
+                size: 15,
+                color: Color(0xFF64748B),
+              ),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Inspirasi Tilawah',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF64748B),
+                    letterSpacing: 0.2,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 6),
           Text(
-            letter,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'Amiri',
-              color: Color(0xFF0F172A),
+            '“Sebaik-baik kalian adalah orang yang mempelajari Al-Qur’an dan mengajarkannya.”',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 12,
+              height: 1.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF334155),
+              fontStyle: FontStyle.italic,
             ),
           ),
-          Text(
-            score,
-            style: const TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFFEA580C),
+          SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              'HR. Al-Bukhari no. 5027',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF64748B),
+              ),
             ),
           ),
         ],
@@ -1081,19 +1345,19 @@ class _MushafQuickResumeStrip extends StatelessWidget {
     return GestureDetector(
       onTap: onOpen,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.90),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white, width: 1.5),
+          border: Border.all(
+            color: const Color(0xFFE2E8F0),
+            width: 1.2,
+          ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -1103,13 +1367,17 @@ class _MushafQuickResumeStrip extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: const Color(0xFFDBEAFE),
+                  width: 1,
+                ),
               ),
               child: const Icon(
-                Icons.bookmark_added_rounded,
-                size: 20,
-                color: Color(0xFF059669),
+                Icons.bookmark_rounded,
+                size: 18,
+                color: Color(0xFF1A56FF),
               ),
             ),
             const SizedBox(width: 12),
@@ -1120,34 +1388,53 @@ class _MushafQuickResumeStrip extends StatelessWidget {
                   Text(
                     'Lanjutkan Tilawah Mushaf',
                     style: TextStyle(
+                      fontFamily: 'Inter',
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF0F172A),
+                      letterSpacing: -0.2,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: 2),
                   Text(
                     'Al-Baqarah • Halaman 4, Baris 1',
                     style: TextStyle(
+                      fontFamily: 'Inter',
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF64748B),
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
             Container(
-              width: 28,
-              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A56FF).withValues(alpha: 0.08),
-                shape: BoxShape.circle,
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
-                Icons.arrow_forward_rounded,
-                size: 15,
-                color: Color(0xFF1A56FF),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Buka',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1A56FF),
+                    ),
+                  ),
+                  SizedBox(width: 3),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 9,
+                    color: Color(0xFF1A56FF),
+                  ),
+                ],
               ),
             ),
           ],
@@ -1197,5 +1484,36 @@ class _HomeSkeleton extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Renders vertical children where lower siblings are painted first,
+/// ensuring the hero card (child[0]) is painted last and retains a higher z-index
+/// over the bento grid below it.
+class _HeroOverSideColumn extends MultiChildRenderObjectWidget {
+  const _HeroOverSideColumn({super.key, required super.children});
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) {
+    return _RenderHeroOverSideFlex();
+  }
+}
+
+class _RenderHeroOverSideFlex extends RenderFlex {
+  _RenderHeroOverSideFlex()
+      : super(
+          direction: Axis.vertical,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+        );
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    var child = lastChild;
+    while (child != null) {
+      final childParentData = child.parentData! as FlexParentData;
+      context.paintChild(child, childParentData.offset + offset);
+      child = childParentData.previousSibling;
+    }
   }
 }

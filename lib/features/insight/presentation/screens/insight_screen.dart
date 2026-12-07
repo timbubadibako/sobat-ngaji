@@ -219,11 +219,11 @@ class _InsightScreenState extends ConsumerState<InsightScreen>
             ];
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.md,
                 AppSpacing.md,
-                400.0, // Clearance for floating bottom dock
+                isWideTablet ? 40.0 : 108.0, // Clean clearance for floating bottom dock
               ),
               children: [
                 headerWidget,
