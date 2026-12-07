@@ -21,6 +21,18 @@ class LocalPhonemeMap {
       if (stripped.isNotEmpty && !map.containsKey(stripped)) {
         map[stripped] = entry.value.toString();
       }
+
+      // Also decompose verse into individual single-word phonemes
+      final rawArabicWords = stripped.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+      final phonemeWords = entry.value.toString().trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+      if (rawArabicWords.length == phonemeWords.length) {
+        for (var i = 0; i < rawArabicWords.length; i++) {
+          final wordKey = rawArabicWords[i];
+          if (!map.containsKey(wordKey)) {
+            map[wordKey] = phonemeWords[i];
+          }
+        }
+      }
     }
     return map;
   }
@@ -32,7 +44,14 @@ class LocalPhonemeMap {
     final direct = _values[_normalizeArabic(arabicText)];
     if (direct != null) return direct;
 
-    // 2. Diacritics-stripped skeleton match
+    // 2. Priority check: Dagger alif (\u0670) converted to regular alif 'ا' (e.g. مَـٰلِكِ -> مالك -> مَاالِكِ, ٱلْعَـٰلَمِينَ -> العالمين)
+    if (arabicText.contains('\u0670')) {
+      final daggerToAlif = stripArabicWithDagger(arabicText);
+      final daggerMatch = _stripped[daggerToAlif];
+      if (daggerMatch != null) return daggerMatch;
+    }
+
+    // 3. Diacritics-stripped skeleton match (standard diacritics removal)
     final stripped = stripArabic(arabicText);
     final strippedMatch = _stripped[stripped];
     if (strippedMatch != null) return strippedMatch;
@@ -73,6 +92,20 @@ class LocalPhonemeMap {
   static String stripArabic(String value) {
     return value
         .replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]'), '')
+        .replaceAll('\u0640', '')
+        .replaceAll(RegExp(r'[إأآٱ]'), 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ة', 'ه')
+        .replaceAll('ؤ', 'و')
+        .replaceAll('ئ', 'ي')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static String stripArabicWithDagger(String value) {
+    return value
+        .replaceAll('\u0670', 'ا')
+        .replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED]'), '')
         .replaceAll('\u0640', '')
         .replaceAll(RegExp(r'[إأآٱ]'), 'ا')
         .replaceAll('ى', 'ي')

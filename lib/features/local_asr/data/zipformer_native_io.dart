@@ -9,7 +9,9 @@ import 'zipformer_local_service.dart';
 
 ZipformerNative createZipformerNative() => SherpaZipformerNative();
 
-class SherpaZipformerNative implements ZipformerNative {
+/// Native Dart FFI + Dedicated Isolate implementation of Sherpa-ONNX Zipformer CTC.
+/// Exposes both `result.tokens` and `result.timestamps` for speaker-relative tempo normalization (d1).
+class SherpaZipformerNative implements ZipformerMetaNative {
   SendPort? _commands;
   Isolate? _isolate;
   ReceivePort? _exitPort;
@@ -53,14 +55,50 @@ class SherpaZipformerNative implements ZipformerNative {
 
   @override
   Future<String> acceptSamples(Float32List samples, int sampleRate) async {
-    final text = await _send('accept', [samples, sampleRate]);
-    return text as String;
+    final meta = await acceptSamplesWithMeta(samples, sampleRate);
+    return meta.text;
+  }
+
+  @override
+  Future<ZipformerDecodeResult> acceptSamplesWithMeta(
+    Float32List samples,
+    int sampleRate,
+  ) async {
+    final transferable = TransferableTypedData.fromList([samples]);
+    final raw = await _send('accept_meta', [transferable, sampleRate]);
+    return _parseDecodeResult(raw);
   }
 
   @override
   Future<String> finishStream() async {
-    final text = await _send('finish');
-    return text as String;
+    final meta = await finishStreamWithMeta();
+    return meta.text;
+  }
+
+  @override
+  Future<ZipformerDecodeResult> finishStreamWithMeta() async {
+    final raw = await _send('finish_meta');
+    return _parseDecodeResult(raw);
+  }
+
+  ZipformerDecodeResult _parseDecodeResult(Object? raw) {
+    if (raw is Map) {
+      final text = (raw['text'] as String?) ?? '';
+      final tokens = (raw['tokens'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList();
+      final timestamps = (raw['timestamps'] as List<dynamic>? ?? const [])
+          .map((e) => (e as num).toDouble())
+          .toList();
+      final latencyMs = (raw['latencyMs'] as int?) ?? 0;
+      return ZipformerDecodeResult(
+        text: text,
+        tokens: tokens,
+        timestamps: timestamps,
+        latencyMs: latencyMs,
+      );
+    }
+    return ZipformerDecodeResult(text: raw?.toString() ?? '');
   }
 
   @override
@@ -126,6 +164,10 @@ Future<void> _isolateEntry(List<Object?> arguments) async {
       }
     }
     sherpa.initBindings(nativePath);
+    final requestedThreads = arguments[5] as int;
+    final optimalThreads = requestedThreads > 0
+        ? requestedThreads
+        : (Platform.numberOfProcessors ~/ 2).clamp(2, 4);
     final recognizer = sherpa.OnlineRecognizer(
       sherpa.OnlineRecognizerConfig(
         feat: sherpa.FeatureConfig(
@@ -137,7 +179,7 @@ Future<void> _isolateEntry(List<Object?> arguments) async {
             model: arguments[1] as String,
           ),
           tokens: arguments[2] as String,
-          numThreads: arguments[5] as int,
+          numThreads: optimalThreads,
           provider: arguments[6] as String,
           debug: false,
           modelType: 'zipformer2_ctc',
@@ -149,6 +191,16 @@ Future<void> _isolateEntry(List<Object?> arguments) async {
     sherpa.OnlineStream? stream;
     final commands = ReceivePort();
     ready.send(commands.sendPort);
+
+    Map<String, Object> packResult(sherpa.OnlineRecognizerResult res, int latencyMs) {
+      return {
+        'text': res.text.trim(),
+        'tokens': res.tokens,
+        'timestamps': res.timestamps,
+        'latencyMs': latencyMs,
+      };
+    }
+
     commands.listen((message) {
       final request = message as List<Object?>;
       final command = request[0] as String;
@@ -162,26 +214,46 @@ Future<void> _isolateEntry(List<Object?> arguments) async {
             reply.send(true);
             return;
           case 'accept':
+          case 'accept_meta':
             final values = data as List<Object?>;
             final active = stream;
             if (active == null) throw StateError('Stream rekaman belum dimulai.');
+            final raw = values[0];
+            final samples = raw is TransferableTypedData
+                ? raw.materialize().asFloat32List()
+                : raw as Float32List;
+            final sw = Stopwatch()..start();
             active.acceptWaveform(
-              samples: values[0] as Float32List,
+              samples: samples,
               sampleRate: values[1] as int,
             );
             while (recognizer.isReady(active)) {
               recognizer.decode(active);
             }
-            reply.send(recognizer.getResult(active).text.trim());
+            final res = recognizer.getResult(active);
+            sw.stop();
+            reply.send(
+              command == 'accept_meta'
+                  ? packResult(res, sw.elapsedMilliseconds)
+                  : res.text.trim(),
+            );
             return;
           case 'finish':
+          case 'finish_meta':
             final active = stream;
             if (active == null) throw StateError('Stream rekaman belum dimulai.');
+            final sw = Stopwatch()..start();
             active.inputFinished();
             while (recognizer.isReady(active)) {
               recognizer.decode(active);
             }
-            reply.send(recognizer.getResult(active).text.trim());
+            final res = recognizer.getResult(active);
+            sw.stop();
+            reply.send(
+              command == 'finish_meta'
+                  ? packResult(res, sw.elapsedMilliseconds)
+                  : res.text.trim(),
+            );
             return;
           case 'free':
             stream?.free();

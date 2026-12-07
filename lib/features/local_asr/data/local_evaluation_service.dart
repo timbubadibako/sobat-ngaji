@@ -1,3 +1,7 @@
+import '../domain/algorithms/levenshtein_aligner.dart';
+import '../domain/algorithms/post_ctc_token_normalizer.dart';
+import '../domain/algorithms/tempo_normalizer.dart';
+import '../domain/algorithms/weighted_levenshtein_aligner.dart';
 import '../domain/entities/weighted_levenshtein_config.dart';
 
 class LocalEvaluationService {
@@ -71,7 +75,8 @@ class LocalEvaluationService {
     return result;
   }
 
-  /// Evaluasi murni Weighted Levenshtein dengan konfigurasi adaptif
+  /// [SUP 3.4.2 / Tabel 3.3 & 3.4] Evaluasi murni Weighted Levenshtein Distance
+  /// dengan konfigurasi bobot fonetis bertingkat dan predikat pedagogis (Mumtaz / Jayyid / Dha'if).
   Map<String, dynamic> evaluateWeighted(
     String targetPhoneme,
     String prediction, {
@@ -81,12 +86,14 @@ class LocalEvaluationService {
     final predictionClean = _normalize(prediction);
     final config = WeightedLevenshteinConfig.fromLevel(level);
     final alignment = _weightedAlign(targetClean, predictionClean, config);
+    final grade = TajweedGrade.fromSimilarity(alignment.weightedSimilarity);
     return {
       'target_clean': targetClean,
       'prediction_clean': predictionClean,
       'level': level.name,
       'weighted_distance': _round(alignment.weightedDistance, 3),
       'similarity': _round(alignment.weightedSimilarity, 2),
+      'grade': grade.label,
       'exact_match': targetClean == predictionClean,
       'passed': alignment.weightedSimilarity >= config.passedThreshold,
       'status': alignment.weightedSimilarity >= config.passedThreshold
@@ -98,12 +105,41 @@ class LocalEvaluationService {
     };
   }
 
+  Map<String, dynamic> evaluateTempoFromCtcTimestamps({
+    required List<String> tokens,
+    required List<double> timestamps,
+    double alphaMad = 1.7,
+    double alphaGhunnah = 1.7,
+  }) =>
+      TempoNormalizer.evaluateFromCtcTimestamps(
+        tokens: tokens,
+        timestamps: timestamps,
+        alphaMad: alphaMad,
+        alphaGhunnah: alphaGhunnah,
+      );
+
+  Map<String, dynamic> evaluateTempoNormalization({
+    required int phonemeCount,
+    required int elapsedMs,
+    List<int>? shortVowelDurationsMs,
+    List<int>? madVowelDurationsMs,
+  }) =>
+      TempoNormalizer.evaluateFromRate(
+        phonemeCount: phonemeCount,
+        elapsedMs: elapsedMs,
+        shortVowelDurationsMs: shortVowelDurationsMs,
+        madVowelDurationsMs: madVowelDurationsMs,
+      );
+
   List<Map<String, dynamic>> alignPartial({
     required String targetPhoneme,
     required String arabicText,
     required String prediction,
     bool finalResult = false,
+    RecitationLevel level = RecitationLevel.intermediate,
+    bool enableRepeatAware = false,
   }) {
+    final config = WeightedLevenshteinConfig.fromLevel(level);
     final targetWords = targetPhoneme
         .split(RegExp(r'\s+'))
         .map(_normalize)
@@ -113,10 +149,12 @@ class LocalEvaluationService {
         .allMatches(arabicText)
         .map((match) => (match.start, match.end))
         .toList();
-    var selected = _selectRepeatAware(
-      _normalize(targetPhoneme),
-      _normalize(prediction),
-    ).prediction;
+    final selected = enableRepeatAware
+        ? _selectRepeatAware(
+            _normalize(targetPhoneme),
+            _normalize(prediction),
+          ).prediction
+        : _normalize(prediction);
     final detectedWords = _splitPredictionByWords(targetWords, selected);
     final segments = <Map<String, dynamic>>[];
     var exactPrefix = '';
@@ -124,25 +162,66 @@ class LocalEvaluationService {
     for (var index = 0; index < arabicWords.length; index++) {
       final range = arabicWords[index];
       var status = 'pending';
+      var wordSim = 0.0;
+      var weightedCost = 0.0;
+
       if (index < targetWords.length && index < detectedWords.length) {
         final previousPrefixLength = exactPrefix.length;
         exactPrefix += targetWords[index];
         final detected = detectedWords[index];
-        final similarity = evaluate(targetWords[index], detected)['similarity'] as double;
+        final targetWord = targetWords[index];
+
+        var weightedEval = evaluateWeighted(targetWord, detected, level: level);
+        wordSim = (weightedEval['similarity'] as num?)?.toDouble() ?? 0.0;
+        weightedCost = (weightedEval['weighted_distance'] as num?)?.toDouble() ?? 0.0;
+
+        // Dynamic Hamzah Wasal & Iltiqa' Sakinain Tolerant Match:
+        // 1) Initial hamzah wasal (ءِ, ءَ, ءُ) or weak breathy 'ه' after hamzah wasal (e.g. اِهْدِنَا)
+        // 2) Trailing mad drop when connected to next word's alif-lam (e.g. اِهْدِنَا الصِّرَاطَ -> نَصِّرَاطَ)
+        final variants = <String>[];
+        if (targetWord.length > 2 &&
+            (targetWord.startsWith('ءِ') ||
+                targetWord.startsWith('ءَ') ||
+                targetWord.startsWith('ءُ'))) {
+          final noHamzah = targetWord.substring(2);
+          variants.add(noHamzah);
+          if (noHamzah.length > 2 && noHamzah.startsWith('ه')) {
+            variants.add(noHamzah.substring(1));
+          }
+        }
+        if (index < targetWords.length - 1 && targetWord.endsWith('اا') && targetWord.length > 3) {
+          variants.add(targetWord.substring(0, targetWord.length - 2));
+          for (final v in List<String>.from(variants)) {
+            if (v.endsWith('اا') && v.length > 3) {
+              variants.add(v.substring(0, v.length - 2));
+            }
+          }
+        }
+        for (final variant in variants) {
+          final variantEval = evaluateWeighted(variant, detected, level: level);
+          final variantSim = (variantEval['similarity'] as num?)?.toDouble() ?? 0.0;
+          if (variantSim > wordSim) {
+            wordSim = variantSim;
+            weightedCost = (variantEval['weighted_distance'] as num?)?.toDouble() ?? weightedCost;
+          }
+        }
+
         if (selected.length <= previousPrefixLength) {
           status = finalResult ? 'incorrect' : 'pending';
         } else if (selected.startsWith(exactPrefix)) {
           status = 'correct';
+          wordSim = 100.0;
+          weightedCost = 0.0;
         } else if (detected.isEmpty) {
           status = finalResult ? 'incorrect' : 'pending';
-        } else if (similarity >= 85) {
+        } else if (wordSim >= config.passedThreshold) {
           status = 'correct';
-        } else if (similarity < 35) {
+        } else if (wordSim < 35) {
           status = finalResult ? 'incorrect' : 'pending';
         } else if (finalResult || index < detectedWords.length - 1) {
-          status = similarity < 60 ? 'incorrect' : 'uncertain';
+          status = wordSim < config.tajweedWarnThreshold ? 'incorrect' : 'uncertain';
         } else {
-          status = similarity < 60 ? 'incorrect' : 'uncertain';
+          status = wordSim < config.tajweedWarnThreshold ? 'incorrect' : 'uncertain';
         }
       }
       segments.add({
@@ -151,17 +230,17 @@ class LocalEvaluationService {
         'status': status,
         'target': index < targetWords.length ? targetWords[index] : '',
         'detected': index < detectedWords.length ? detectedWords[index] : '',
-        'similarity': index < targetWords.length && index < detectedWords.length
-            ? (status == 'correct' && selected.startsWith(exactPrefix)
-                ? 100.0
-                : (evaluate(targetWords[index], detectedWords[index])['similarity'] as double))
-            : 0.0,
+        'similarity': wordSim,
+        'weighted_distance': weightedCost,
       });
     }
     return segments;
   }
 
-  String _normalize(String value) => value.split(RegExp(r'\s+')).join();
+  String normalizePostCtcTokens(String value) =>
+      PostCtcTokenNormalizer.normalize(value);
+
+  String _normalize(String value) => PostCtcTokenNormalizer.normalize(value);
 
   _RetrySelection _selectRepeatAware(String target, String prediction) {
     if (target.isEmpty || prediction.isEmpty || prediction.length <= target.length + 1) {
@@ -340,223 +419,15 @@ class LocalEvaluationService {
     return skipped.where((part) => part.isNotEmpty).toList();
   }
 
-  _Alignment _align(String reference, String hypothesis) {
-    final matrix = List.generate(reference.length + 1, (row) =>
-        List.generate(hypothesis.length + 1, (column) => row == 0 ? column : column == 0 ? row : 0));
-    for (var row = 1; row <= reference.length; row++) {
-      for (var column = 1; column <= hypothesis.length; column++) {
-        final replace = reference[row - 1] == hypothesis[column - 1] ? 0 : 1;
-        matrix[row][column] = [
-          matrix[row - 1][column] + 1,
-          matrix[row][column - 1] + 1,
-          matrix[row - 1][column - 1] + replace,
-        ].reduce((a, b) => a < b ? a : b);
-      }
-    }
-    final operations = <Map<String, dynamic>>[];
-    var row = reference.length;
-    var column = hypothesis.length;
-    while (row > 0 || column > 0) {
-      String type;
-      String target;
-      String detected;
-      if (row > 0 && column > 0 && reference[row - 1] == hypothesis[column - 1] &&
-          matrix[row][column] == matrix[row - 1][column - 1]) {
-        type = 'equal'; target = reference[row - 1]; detected = hypothesis[column - 1]; row--; column--;
-      } else if (row > 0 && column > 0 && matrix[row][column] == matrix[row - 1][column - 1] + 1) {
-        type = 'replace'; target = reference[row - 1]; detected = hypothesis[column - 1]; row--; column--;
-      } else if (row > 0 && matrix[row][column] == matrix[row - 1][column] + 1) {
-        type = 'delete'; target = reference[row - 1]; detected = ''; row--;
-      } else {
-        type = 'insert'; target = ''; detected = hypothesis[column - 1]; column--;
-      }
-      operations.add({
-        'type': type,
-        'target': target,
-        'detected': detected,
-        'target_index': row,
-        'prediction_index': column,
-      });
-    }
-    return _Alignment(matrix.last.last, operations.reversed.toList());
-  }
+  LevenshteinResult _align(String reference, String hypothesis) =>
+      LevenshteinAligner.align(reference, hypothesis);
 
-  /// Algoritma Weighted Levenshtein Distance dengan Matriks Bobot Fonetik Adaptif
-  _WeightedAlignment _weightedAlign(
+  WeightedAlignmentResult _weightedAlign(
     String reference,
     String hypothesis,
     WeightedLevenshteinConfig config,
-  ) {
-    final refLen = reference.length;
-    final hypLen = hypothesis.length;
-
-    // Matriks DP ukuran (refLen + 1) x (hypLen + 1)
-    final matrix = List.generate(
-      refLen + 1,
-      (row) => List<double>.filled(hypLen + 1, 0.0),
-    );
-
-    // Inisialisasi baris pertama (Insertion dari hipotesis)
-    for (var col = 1; col <= hypLen; col++) {
-      final hypChar = hypothesis[col - 1];
-      final insCost = _calculateInsCost(hypChar, config);
-      matrix[0][col] = matrix[0][col - 1] + insCost;
-    }
-
-    // Inisialisasi kolom pertama (Deletion dari referensi)
-    for (var row = 1; row <= refLen; row++) {
-      final refChar = reference[row - 1];
-      final delCost = _calculateDelCost(refChar, config);
-      matrix[row][0] = matrix[row - 1][0] + delCost;
-    }
-
-    // Dynamic Programming Matrix Fill
-    for (var row = 1; row <= refLen; row++) {
-      final refChar = reference[row - 1];
-      final delCost = _calculateDelCost(refChar, config);
-
-      for (var col = 1; col <= hypLen; col++) {
-        final hypChar = hypothesis[col - 1];
-        final insCost = _calculateInsCost(hypChar, config);
-        final subCost = _calculateSubCost(refChar, hypChar, config);
-
-        final deletion = matrix[row - 1][col] + delCost;
-        final insertion = matrix[row][col - 1] + insCost;
-        final substitution = matrix[row - 1][col - 1] + subCost;
-
-        matrix[row][col] = [deletion, insertion, substitution].reduce((a, b) => a < b ? a : b);
-      }
-    }
-
-    // Backtracking untuk mengidentifikasi operasi edit
-    final operations = <Map<String, dynamic>>[];
-    var row = refLen;
-    var col = hypLen;
-
-    while (row > 0 || col > 0) {
-      if (row > 0 && col > 0) {
-        final refChar = reference[row - 1];
-        final hypChar = hypothesis[col - 1];
-        final subCost = _calculateSubCost(refChar, hypChar, config);
-        final current = matrix[row][col];
-        final diag = matrix[row - 1][col - 1];
-
-        if ((current - (diag + subCost)).abs() < 1e-6) {
-          final isSame = refChar == hypChar;
-          operations.add({
-            'type': isSame ? 'equal' : 'replace',
-            'target': refChar,
-            'detected': hypChar,
-            'cost': subCost,
-            'target_index': row - 1,
-            'prediction_index': col - 1,
-          });
-          row--;
-          col--;
-          continue;
-        }
-      }
-
-      if (row > 0) {
-        final refChar = reference[row - 1];
-        final delCost = _calculateDelCost(refChar, config);
-        final current = matrix[row][col];
-        final up = matrix[row - 1][col];
-
-        if ((current - (up + delCost)).abs() < 1e-6) {
-          operations.add({
-            'type': 'delete',
-            'target': refChar,
-            'detected': '',
-            'cost': delCost,
-            'target_index': row - 1,
-            'prediction_index': col,
-          });
-          row--;
-          continue;
-        }
-      }
-
-      if (col > 0) {
-        final hypChar = hypothesis[col - 1];
-        final insCost = _calculateInsCost(hypChar, config);
-        operations.add({
-          'type': 'insert',
-          'target': '',
-          'detected': hypChar,
-          'cost': insCost,
-          'target_index': row,
-          'prediction_index': col - 1,
-        });
-        col--;
-      }
-    }
-
-    final totalDistance = matrix.last.last;
-    final denominator = refLen > 0 ? refLen.toDouble() : 1.0;
-    final similarity = ((1.0 - (totalDistance / denominator)).clamp(0.0, 1.0) * 100.0);
-
-    return _WeightedAlignment(
-      totalDistance,
-      similarity,
-      operations.reversed.toList(),
-    );
-  }
-
-  double _calculateSubCost(String ref, String hyp, WeightedLevenshteinConfig config) {
-    if (ref == hyp) return 0.0;
-
-    // Vokal / Harakat
-    if (_harakat.containsKey(ref) && _harakat.containsKey(hyp)) {
-      return config.vowelSubCost;
-    }
-
-    final relation = QuranPhoneticTaxonomy.classifyRelation(ref, hyp);
-    switch (relation) {
-      case PhoneticRelation.identical:
-        return 0.0;
-      case PhoneticRelation.vowelVariation:
-        return config.vowelSubCost;
-      case PhoneticRelation.mutajanisain:
-        return config.mutajanisainCost;
-      case PhoneticRelation.mutaqaribain:
-        return config.mutaqaribainCost;
-      case PhoneticRelation.tajweedMad:
-      case PhoneticRelation.tajweedGhunnah:
-        return config.tajweedRuleCost;
-      case PhoneticRelation.mutabaidain:
-        return config.mutabaidainCost;
-    }
-  }
-
-  double _calculateDelCost(String ref, WeightedLevenshteinConfig config) {
-    // Mad hilang
-    if (_longVowels.contains(ref) || ref == 'ٰ' || ref == 'ۦ' || ref == 'ۥ') {
-      return config.madDelCost;
-    }
-    // Harakat hilang
-    if (_harakat.containsKey(ref)) {
-      return config.vowelSubCost;
-    }
-    // Konsonan inti
-    return config.consonantDelCost;
-  }
-
-  double _calculateInsCost(String hyp, WeightedLevenshteinConfig config) {
-    // Noise / desah nafas
-    if (hyp == 'ه' || hyp == 'ء' || hyp == 'ـ' || hyp == ' ') {
-      return config.noiseInsCost;
-    }
-    // Mad ekstra
-    if (_longVowels.contains(hyp) || hyp == 'ٰ') {
-      return config.madInsCost;
-    }
-    // Harakat ekstra
-    if (_harakat.containsKey(hyp)) {
-      return config.vowelSubCost;
-    }
-    return config.repetitionInsCost;
-  }
+  ) =>
+      WeightedLevenshteinAligner.align(reference, hypothesis, config);
 
   List<Map<String, dynamic>> _compact(List<Map<String, dynamic>> operations) {
     final result = <Map<String, dynamic>>[];
@@ -618,19 +489,6 @@ class LocalEvaluationService {
 
   double _round(double value, int places) =>
       double.parse(value.toStringAsFixed(places));
-}
-
-class _Alignment {
-  const _Alignment(this.distance, this.operations);
-  final int distance;
-  final List<Map<String, dynamic>> operations;
-}
-
-class _WeightedAlignment {
-  const _WeightedAlignment(this.weightedDistance, this.weightedSimilarity, this.operations);
-  final double weightedDistance;
-  final double weightedSimilarity;
-  final List<Map<String, dynamic>> operations;
 }
 
 class _RetrySelection {
