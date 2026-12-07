@@ -14,8 +14,10 @@ class MushafPageCard extends StatelessWidget {
     required this.onWordTap,
     required this.currentReadingLocation,
     required this.wordEvaluations,
+    this.wordDetails = const {},
     required this.isOddPage,
     required this.onOpenTajweedLegend,
+    this.sheetAlignment = Alignment.center,
   });
 
   final QuranPageData data;
@@ -25,18 +27,20 @@ class MushafPageCard extends StatelessWidget {
   final ValueChanged<QuranWord> onWordTap;
   final String? currentReadingLocation;
   final Map<String, WordFeedbackStatus> wordEvaluations;
+  final Map<String, WordEvaluationDetail> wordDetails;
   final bool isOddPage;
   final VoidCallback onOpenTajweedLegend;
+  final Alignment sheetAlignment;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final outerFrame = Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF1A56FF).withValues(alpha: 0.12),
-          width: 1.2,
+          color: const Color(0xFFC29B38).withValues(alpha: 0.45),
+          width: 1.6,
         ),
         boxShadow: [
           BoxShadow(
@@ -46,7 +50,16 @@ class MushafPageCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
+      child: Container(
+        margin: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: const Color(0xFF1A56FF).withValues(alpha: 0.14),
+            width: 0.9,
+          ),
+        ),
+        child: Column(
         children: [
           // Top mushaf header bar (inside frame)
           Container(
@@ -142,6 +155,7 @@ class MushafPageCard extends StatelessWidget {
                 onWordTap: onWordTap,
                 currentReadingLocation: currentReadingLocation,
                 wordEvaluations: wordEvaluations,
+                wordDetails: wordDetails,
               ),
             ),
           ),
@@ -161,6 +175,76 @@ class MushafPageCard extends StatelessWidget {
           ),
         ],
       ),
+      ),
+    );
+
+    // Mushaf Pojok Kemenag outer-margin Ruku' / Hizb medallion (left on odd pages, right on even pages)
+    final sideMedallion = Container(
+      width: 22,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: const Color(0xFFC29B38).withValues(alpha: 0.65),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: const Text(
+        'ع',
+        style: TextStyle(
+          fontFamily: 'LPMQ',
+          fontSize: 13,
+          height: 1.0,
+          color: Color(0xFF92400E),
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Rasio proporsional Mushaf Pojok (~0.62x tinggi, max 440dp per lembar)
+        // agar jarak antar kata tetap rapat alami dan ruang berlebih jadi margin tepi layar.
+        final maxSheetWidth = constraints.hasBoundedHeight
+            ? (constraints.maxHeight * 0.62).clamp(290.0, 440.0)
+            : 440.0;
+
+        // Di kitab mushaf RTL: halaman ganjil ada di sisi KANAN (margin luar = kanan),
+        // halaman genap ada di sisi KIRI (margin luar = kiri).
+        return Align(
+          alignment: sheetAlignment,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxSheetWidth),
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: isOddPage ? 0 : 12,
+                right: isOddPage ? 12 : 0,
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  outerFrame,
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    left: isOddPage ? null : -11,
+                    right: isOddPage ? -11 : null,
+                    child: Center(child: sideMedallion),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 

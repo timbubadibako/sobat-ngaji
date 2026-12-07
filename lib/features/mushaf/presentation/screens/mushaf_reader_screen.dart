@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../shared/widgets/neo_glassy_ambient_background.dart';
 import '../../domain/entities/mushaf_bookmark.dart';
@@ -9,6 +13,8 @@ import '../../domain/entities/page_reading_state.dart';
 import '../../domain/entities/quran_page_model.dart';
 import '../../domain/services/tajweed_colorizer.dart';
 import '../../../local_asr/domain/entities/weighted_levenshtein_config.dart';
+import '../../../local_asr/domain/local_model_state.dart';
+import '../../../local_asr/presentation/local_model_controller.dart';
 import '../../../evaluation/domain/entities/evaluation_result.dart';
 import '../../../evaluation/presentation/widgets/word_detail_sheet.dart';
 import '../controllers/mushaf_page_controller.dart';
@@ -18,6 +24,7 @@ import '../widgets/discard_recitation_dialog.dart';
 import '../widgets/mushaf_page_card.dart';
 import '../widgets/mushaf_page_text_view.dart';
 import '../widgets/page_recitation_summary_sheet.dart';
+import '../widgets/research_telemetry_hud.dart';
 import '../widgets/surah_flow_view.dart';
 
 /// Full-screen Immersive Mushaf Reader:
@@ -39,6 +46,7 @@ class MushafReaderScreen extends ConsumerStatefulWidget {
 
 class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
   bool _showControls = true;
+  bool _showResearchHUD = false;
   late final PageController _pageController;
   late final AudioPlayer _audioPlayer;
   bool _isPlayingAudio = false;
@@ -55,6 +63,11 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
         });
       }
     });
+
+    // Pre-warm local ASR Zipformer engine & phoneme map
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(localModelControllerProvider.notifier).prepare();
+    });
   }
 
   @override
@@ -62,6 +75,97 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     _audioPlayer.dispose();
     _pageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _exportTelemetryCsv(
+    MushafPageState pageState,
+    PageReadingState readingState,
+    PageReadingController readingController,
+  ) async {
+    final now = DateTime.now();
+    final ts = now.toIso8601String();
+    final rows = <String>[
+      'timestamp,page,location,arabic_word,target_phoneme,detected_phoneme,similarity_pct,wld_cost,latency_ms,ram_mb,d1_sec,tempo_category,phonemes_per_sec,level,ai_status,teacher_label',
+    ];
+
+    String esc(String v) => '"${v.replaceAll('"', '""')}"';
+
+    if (readingState.wordDetails.isEmpty) {
+      rows.add([
+        ts,
+        pageState.pageNumber,
+        '-',
+        '-',
+        esc(readingState.liveTargetPhoneme),
+        esc(readingState.liveDetectedPhoneme),
+        readingState.compositeScore,
+        readingState.lastDpCost.toStringAsFixed(2),
+        readingState.lastLatencyMs,
+        readingState.ramUsageMb.toStringAsFixed(1),
+        readingState.baselineD1Sec.toStringAsFixed(4),
+        readingState.tempoCategory,
+        readingState.phonemesPerSecond.toStringAsFixed(2),
+        readingController.recitationLevel.name,
+        readingState.compositeScore >= 80 ? 'passed' : 'needs_drill',
+        '',
+      ].join(','));
+    } else {
+      for (final d in readingState.wordDetails.values) {
+        rows.add([
+          ts,
+          pageState.pageNumber,
+          esc(d.location),
+          esc(d.arabicText),
+          esc(d.targetPhonemes),
+          esc(d.detectedPhonemes),
+          d.similarity.toStringAsFixed(2),
+          readingState.lastDpCost.toStringAsFixed(2),
+          readingState.lastLatencyMs,
+          readingState.ramUsageMb.toStringAsFixed(1),
+          readingState.baselineD1Sec.toStringAsFixed(4),
+          readingState.tempoCategory,
+          readingState.phonemesPerSecond.toStringAsFixed(2),
+          readingController.recitationLevel.name,
+          d.status.name,
+          '',
+        ].join(','));
+      }
+    }
+
+    final csvContent = rows.join('\n');
+    final fileName = 'sobat_ngaji_eval_${now.millisecondsSinceEpoch}.csv';
+    String savedPath = '';
+
+    try {
+      Directory? targetDir;
+      if (Platform.isAndroid) {
+        final downloadDir = Directory('/storage/emulated/0/Download');
+        if (await downloadDir.exists()) {
+          targetDir = downloadDir;
+        }
+      }
+      targetDir ??= await getExternalStorageDirectory() ??
+          await getApplicationDocumentsDirectory();
+      final file = File('${targetDir.path}/$fileName');
+      await file.writeAsString(csvContent);
+      savedPath = file.path;
+    } catch (_) {
+      final fallbackDir = await getApplicationDocumentsDirectory();
+      final file = File('${fallbackDir.path}/$fileName');
+      await file.writeAsString(csvContent);
+      savedPath = file.path;
+    }
+
+    await Clipboard.setData(ClipboardData(text: csvContent));
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('CSV tersimpan & disalin: $savedPath'),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+      ),
+    );
   }
 
   Future<void> _playAudioUrl(String url) async {
@@ -437,6 +541,24 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 },
               ),
               const Divider(height: 24),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Terjemahan Bahasa Indonesia',
+                  style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'Tampilkan arti ayat di bawah teks mushaf alir',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                activeTrackColor: const Color(0xFF1A56FF),
+                value: state.showTranslation,
+                onChanged: (_) {
+                  controller.toggleTranslation();
+                  Navigator.pop(ctx);
+                },
+              ),
+              const Divider(height: 24),
               // Pemilih Level Kemahiran Tilawah (Adaptive Recitation Persona)
               const Text(
                 'Tingkat Evaluasi AI (Adaptive Persona)',
@@ -543,6 +665,16 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
 
     ref.listen<PageReadingState>(pageReadingControllerProvider, (prev, next) {
       if (prev?.status != PageReadingStatus.completed && next.status == PageReadingStatus.completed) {
+        if (next.emptyAudioWarning != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(next.emptyAudioWarning!),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: const Color(0xFFD97706),
+            ),
+          );
+          return;
+        }
         state.pageData.whenData((pageData) {
           showModalBottomSheet<void>(
             context: context,
@@ -620,16 +752,19 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                     ),
                   ),
 
-                  // 2. Swipeable Mushaf Canvas Area (Adaptive Single vs Open Book Spread for Tablet)
+                  // 2. Swipeable Mushaf Canvas Area (Adaptive Single vs Open Book Spread + Side Debug Panel)
                   Expanded(
                     child: Padding(
                       // Margin bawah dinamis: saat bar tersembunyi (mode baca full) diberi bantalan 14px agar tidak mepet dasar layar
                       padding: EdgeInsets.only(bottom: _showControls ? 0 : 14),
                       child: LayoutBuilder(
                         builder: (ctx, constraints) {
-                          final isDualSpread = constraints.maxWidth >= 840;
+                          final isWide = constraints.maxWidth >= 840;
+                          final isDualSpread = isWide &&
+                              !_showResearchHUD &&
+                              state.viewMode == MushafViewMode.mushafFrame;
 
-                          return Stack(
+                          final mushafStack = Stack(
                             children: [
                               Positioned.fill(
                                 child: GestureDetector(
@@ -651,38 +786,96 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                                 ),
                               ),
 
-                              // Floating Word Feedback Bubble (when word selected)
-                              if (state.selectedWord != null && !readingState.isActive)
+                              // Floating Word Feedback Bubble (hanya untuk mode Frame Mushaf Resmi)
+                              if (state.viewMode == MushafViewMode.mushafFrame &&
+                                  state.selectedWord != null &&
+                                  !readingState.isActive)
                                 Positioned(
-                                  bottom: 12,
+                                  bottom: 84,
                                   left: 16,
                                   right: 16,
                                   child: _buildFloatingWordBubble(state.selectedWord!, controller),
                                 ),
+
+                              // 3. True Floating Island Dock (Melayang Murni di Atas Canvas)
+                              Positioned(
+                                bottom: 18,
+                                left: 24,
+                                right: 24,
+                                child: AnimatedSlide(
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeOutCubic,
+                                  offset: _showControls ? Offset.zero : const Offset(0, 1.5),
+                                  child: AnimatedOpacity(
+                                    duration: const Duration(milliseconds: 200),
+                                    opacity: _showControls ? 1.0 : 0.0,
+                                    child: Center(
+                                      child: _buildFloatingBottomBar(
+                                        state,
+                                        controller,
+                                        readingState,
+                                        readingController,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+
+                          if (!_showResearchHUD) {
+                            return mushafStack;
+                          }
+
+                          final debugPanel = ResearchTelemetryHUD(
+                            isActive: readingState.isActive,
+                            latencyMs: readingState.lastLatencyMs,
+                            dpCost: readingState.lastDpCost,
+                            targetPhoneme: readingState.liveTargetPhoneme,
+                            livePhoneme: readingState.liveDetectedPhoneme,
+                            accuracyScore: readingState.compositeScore,
+                            level: readingController.recitationLevel,
+                            tempoCategory: readingState.tempoCategory,
+                            phonemesPerSecond: readingState.phonemesPerSecond,
+                            baselineD1Sec: readingState.baselineD1Sec,
+                            thresholdMadSec: readingState.thresholdMadSec,
+                            relativeMadRatio: readingState.relativeMadRatio,
+                            madDurationPassed: readingState.madDurationPassed,
+                            ramUsageMb: readingState.ramUsageMb,
+                            wordDetails: readingState.wordDetails,
+                            isSidePanel: isWide,
+                            onLevelChanged: (lvl) {
+                              readingController.setRecitationLevel(lvl);
+                              setState(() {});
+                            },
+                            onExportCsv: () => _exportTelemetryCsv(
+                              state,
+                              readingState,
+                              readingController,
+                            ),
+                            onClose: () => setState(() => _showResearchHUD = false),
+                          );
+
+                          if (isWide) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: mushafStack),
+                                debugPanel,
+                              ],
+                            );
+                          }
+
+                          return Column(
+                            children: [
+                              debugPanel,
+                              Expanded(child: mushafStack),
                             ],
                           );
                         },
                       ),
                     ),
                   ),
-
-                // 3. Bottom Nav styled like main app floating nav dock
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  height: _showControls ? 74 : 0,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: _showControls ? 1.0 : 0.0,
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-                        child: _buildFloatingBottomBar(state, controller, readingState, readingController),
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -706,15 +899,15 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
       color: Colors.transparent,
       child: Row(
         children: [
-          // 1. Back Button with discard dialog check
+          // 1. Back Button (Div Putih Rapi 42x42)
           Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+                color: const Color(0xFFE2E8F0),
                 width: 1,
               ),
               boxShadow: [
@@ -744,7 +937,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
           ),
           const SizedBox(width: 8),
 
-          // 2. Focused Center Surah / Quick Jump Selector
+          // 2. Focused Center Surah (Div Putih Rapi Terpusat)
           Expanded(
             child: InkWell(
               onTap: readingState.isActive
@@ -752,42 +945,61 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                   : () => _showQuickJumpSheet(context, controller),
               borderRadius: BorderRadius.circular(14),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: const Color(0xFFE2E8F0),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          surahName,
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
-                            letterSpacing: -0.3,
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            surahName,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0F172A),
+                              letterSpacing: -0.3,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        if (!readingState.isActive) ...[
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 18,
-                            color: Color(0xFF64748B),
+                          Text(
+                            'Halaman ${state.pageNumber} • Juz $juzNumber',
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF64748B),
+                            ),
                           ),
                         ],
-                      ],
-                    ),
-                    Text(
-                      'Halaman ${state.pageNumber} • Juz $juzNumber',
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF64748B),
                       ),
                     ),
+                    if (!readingState.isActive)
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 20,
+                        color: Color(0xFF64748B),
+                      ),
                   ],
                 ),
               ),
@@ -795,85 +1007,42 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
           ),
           const SizedBox(width: 8),
 
-          // Review controls when reading completed
-          if (readingState.isCompleted && state.pageData.valueOrNull != null) ...[
-            Container(
-              margin: const EdgeInsets.only(right: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF1A56FF).withValues(alpha: 0.28)),
+          // 3. Tombol Phoneme Debug HUD (Pameran / Riset)
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: _showResearchHUD
+                  ? const Color(0xFFEFF6FF)
+                  : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _showResearchHUD
+                    ? const Color(0xFF1A56FF).withValues(alpha: 0.4)
+                    : const Color(0xFFE2E8F0),
+                width: 1,
               ),
-              child: InkWell(
-                onTap: () {
-                  final pData = state.pageData.valueOrNull;
-                  if (pData != null) {
-                    showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => PageRecitationSummarySheet(
-                        pageData: pData,
-                        readingState: readingState,
-                        onClose: () => Navigator.pop(context),
-                        onNextPage: () {
-                          Navigator.pop(context);
-                          readingController.resetReading();
-                          controller.nextPage();
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOutCubic,
-                          );
-                        },
-                      ),
-                    );
-                  }
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.analytics_rounded, size: 16, color: Color(0xFF1A56FF)),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${readingState.compositeScore}',
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A56FF),
-                        ),
-                      ),
-                    ],
-                  ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
-              ),
+              ],
             ),
-            Container(
-              width: 40,
-              height: 40,
-              margin: const EdgeInsets.only(right: 6),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
-                  width: 1,
-                ),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.clear_rounded, size: 18),
-                color: const Color(0xFF64748B),
-                padding: EdgeInsets.zero,
-                tooltip: 'Selesai Review',
-                onPressed: () => readingController.resetReading(),
-              ),
+            child: IconButton(
+              icon: const Icon(Icons.biotech_rounded, size: 20),
+              color: _showResearchHUD
+                  ? const Color(0xFF1A56FF)
+                  : const Color(0xFF0F172A),
+              padding: EdgeInsets.zero,
+              tooltip: 'Panel Debug Fonem (Pameran)',
+              onPressed: () => setState(() => _showResearchHUD = !_showResearchHUD),
             ),
-          ],
+          ),
+          const SizedBox(width: 8),
 
-          // Bookmark Ribbon Action Button
+          // 4. Tombol Simpan / Bookmark (Div Putih Rapi 42x42)
           Builder(
             builder: (ctx) {
               final isBookmarked = ref.watch(mushafBookmarkProvider.select(
@@ -893,18 +1062,17 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                   : const Color(0xFF1A56FF);
 
               return Container(
-                width: 40,
-                height: 40,
-                margin: const EdgeInsets.only(right: 6),
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
                   color: isBookmarked
                       ? ribbonColor.withValues(alpha: 0.12)
-                      : Colors.white.withValues(alpha: 0.85),
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isBookmarked
                         ? ribbonColor.withValues(alpha: 0.4)
-                        : const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+                        : const Color(0xFFE2E8F0),
                     width: 1,
                   ),
                   boxShadow: [
@@ -937,16 +1105,17 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
               );
             },
           ),
+          const SizedBox(width: 8),
 
-          // 3. Right Action: Display / Quick Options
+          // 4. Tombol Settings / Pengaturan Tampilan Mushaf (Div Putih Rapi 42x42)
           Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+                color: const Color(0xFFE2E8F0),
                 width: 1,
               ),
               boxShadow: [
@@ -958,7 +1127,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
               ],
             ),
             child: IconButton(
-              icon: const Icon(Icons.tune_rounded, size: 19),
+              icon: const Icon(Icons.tune_rounded, size: 20),
               color: const Color(0xFF0F172A),
               padding: EdgeInsets.zero,
               tooltip: 'Pengaturan Tampilan',
@@ -1003,17 +1172,26 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 pageData: data,
                 wordColorOverrides: state.wordColorOverrides,
                 isTajweedAuto: state.isTajweedAuto,
+                showTranslation: state.showTranslation,
                 selectedWord: state.selectedWord,
                 onWordTap: (word) {
                   _onWordTapped(context, word, readingState, controller);
                 },
                 currentReadingLocation: readingState.currentWordLocation,
                 wordEvaluations: readingState.wordEvaluations,
+                wordDetails: readingState.wordDetails,
                 onPlayAudioVerse: (verse) {
                   final surahPad = verse.surahNumber.toString().padLeft(3, '0');
                   final ayahPad = verse.verseNumber.toString().padLeft(3, '0');
                   final url = 'https://everyayah.com/data/Alafasy_128kbps/$surahPad$ayahPad.mp3';
                   _playAudioUrl(url);
+                },
+                onDrillAyah: (verse) {
+                  if (readingState.isActive) {
+                    readingController.stopReading();
+                  } else {
+                    readingController.startReading(data, targetVerse: verse);
+                  }
                 },
               );
             }
@@ -1030,6 +1208,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 },
                 currentReadingLocation: readingState.currentWordLocation,
                 wordEvaluations: readingState.wordEvaluations,
+                wordDetails: readingState.wordDetails,
                 isOddPage: targetPage % 2 != 0,
                 onOpenTajweedLegend: () =>
                     _showTajweedLegendBottomSheet(context),
@@ -1070,10 +1249,10 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Sisi Kiri: Halaman Genap
+        // Sisi Kiri: Halaman Genap (rapat ke lipatan tengah buku)
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
+            padding: const EdgeInsets.fromLTRB(16, 4, 3, 4),
             child: leftAsync.when(
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Color(0xFF1A56FF)),
@@ -1091,7 +1270,9 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 },
                 currentReadingLocation: readingState.currentWordLocation,
                 wordEvaluations: readingState.wordEvaluations,
+                wordDetails: readingState.wordDetails,
                 isOddPage: false,
+                sheetAlignment: Alignment.centerRight,
                 onOpenTajweedLegend: () =>
                     _showTajweedLegendBottomSheet(context),
               ),
@@ -1099,10 +1280,10 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
           ),
         ),
 
-        // Sisi Kanan: Halaman Ganjil
+        // Sisi Kanan: Halaman Ganjil (rapat ke lipatan tengah buku)
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 4, 16, 4),
+            padding: const EdgeInsets.fromLTRB(3, 4, 16, 4),
             child: rightAsync.when(
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Color(0xFF1A56FF)),
@@ -1120,7 +1301,9 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 },
                 currentReadingLocation: readingState.currentWordLocation,
                 wordEvaluations: readingState.wordEvaluations,
+                wordDetails: readingState.wordDetails,
                 isOddPage: true,
+                sheetAlignment: Alignment.centerLeft,
                 onOpenTajweedLegend: () =>
                     _showTajweedLegendBottomSheet(context),
               ),
@@ -1295,7 +1478,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
+      builder: (ctx) => SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1375,7 +1558,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
+      builder: (ctx) => SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1481,6 +1664,10 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
   ) {
     final pageData = state.pageData.valueOrNull;
     final currentPage = state.pageNumber;
+    final modelState = ref.watch(localModelControllerProvider);
+    final isPreparingAi = readingState.isPreparing ||
+        modelState.phase == LocalModelPhase.downloading ||
+        modelState.phase == LocalModelPhase.verifying;
     // Pada mushaf standar RTL: halaman berikutnya bertambah (angka naik), mundur berkurang (angka turun)
     final canPrev = currentPage > 1;
     final canNext = currentPage < 604;
@@ -1522,7 +1709,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
 
           // 2. Tengah: Kapsul Latihan AI dengan Wave Visualizer mini saat aktif
           GestureDetector(
-            onTap: pageData != null
+            onTap: pageData != null && !isPreparingAi
                 ? () {
                     if (readingState.isActive) {
                       readingController.stopReading();
@@ -1537,14 +1724,18 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                color: readingState.isActive
-                    ? const Color(0xFFEF4444)
-                    : (readingState.isCompleted ? const Color(0xFF10B981) : const Color(0xFF1A56FF)),
+                color: isPreparingAi
+                    ? const Color(0xFF475569)
+                    : (readingState.isActive
+                        ? const Color(0xFFEF4444)
+                        : (readingState.isCompleted ? const Color(0xFF10B981) : const Color(0xFF1A56FF))),
                 boxShadow: [
                   BoxShadow(
-                    color: (readingState.isActive
-                            ? const Color(0xFFEF4444)
-                            : (readingState.isCompleted ? const Color(0xFF10B981) : const Color(0xFF1A56FF)))
+                    color: (isPreparingAi
+                            ? const Color(0xFF475569)
+                            : (readingState.isActive
+                                ? const Color(0xFFEF4444)
+                                : (readingState.isCompleted ? const Color(0xFF10B981) : const Color(0xFF1A56FF))))
                         .withValues(alpha: 0.38),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
@@ -1554,8 +1745,35 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (readingState.isActive) ...[
+                  if (isPreparingAi) ...[
+                    const SizedBox(
+                      width: 15,
+                      height: 15,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Menyiapkan AI...',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ] else if (readingState.isActive) ...[
                     _MiniWaveVisualizer(spectrum: readingState.spectrum),
+                    const SizedBox(width: 8),
+                    _MiniHarakatBeatPills(
+                      elapsed: readingState.elapsed,
+                      baselineD1Sec: readingState.baselineD1Sec,
+                      relativeMadRatio: readingState.relativeMadRatio,
+                      madDurationPassed: readingState.madDurationPassed,
+                    ),
                     const SizedBox(width: 8),
                     const Icon(
                       Icons.stop_circle_rounded,
@@ -1658,6 +1876,67 @@ class _MiniWaveVisualizer extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(2),
+      ),
+    );
+  }
+}
+
+/// Mini Adaptive Harakat Beat Pills di dalam kapsul kontrol reader.
+/// Kecepatan ketukan & status warna mengikuti normalisasi tempo pembaca (d1 & rasio mad >= 1.7x).
+class _MiniHarakatBeatPills extends StatelessWidget {
+  const _MiniHarakatBeatPills({
+    required this.elapsed,
+    this.baselineD1Sec = 0.0,
+    this.relativeMadRatio = 0.0,
+    this.madDurationPassed = true,
+  });
+
+  final Duration elapsed;
+  final double baselineD1Sec;
+  final double relativeMadRatio;
+  final bool madDurationPassed;
+
+  @override
+  Widget build(BuildContext context) {
+    // 1 ketukan = d1 riil pembaca (clamped 80ms..450ms; fallback 220ms sebelum terkalibrasi)
+    final beatMs = baselineD1Sec > 0
+        ? (baselineD1Sec * 1000).clamp(80.0, 450.0)
+        : 220.0;
+    final activeBeats = relativeMadRatio > 0
+        ? (relativeMadRatio * 2.0).clamp(1.0, 4.0)
+        : (((elapsed.inMilliseconds % (beatMs * 4).round()) / beatMs).clamp(0.0, 4.0));
+    final metThreshold = relativeMadRatio >= 1.7 && madDurationPassed;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: metThreshold
+              ? const Color(0xFF34D399).withValues(alpha: 0.7)
+              : Colors.white.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 4; i++) ...[
+            Container(
+              width: 5,
+              height: 10,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                color: (i + 1) <= activeBeats.ceil()
+                    ? (metThreshold
+                        ? const Color(0xFF34D399)
+                        : (i < 2 ? const Color(0xFF38BDF8) : const Color(0xFFFBBF24)))
+                    : Colors.white.withValues(alpha: 0.25),
+              ),
+            ),
+            if (i < 3) const SizedBox(width: 2.5),
+          ],
+        ],
       ),
     );
   }

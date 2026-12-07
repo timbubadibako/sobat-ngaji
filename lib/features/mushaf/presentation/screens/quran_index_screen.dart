@@ -488,7 +488,7 @@ class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen>
     final approxPage = _getSurahStartPage(surahNo);
 
     return InkWell(
-      onTap: () => _openReader(context, approxPage),
+      onTap: () => _openReader(context, approxPage, mode: MushafViewMode.ayahList),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -570,7 +570,7 @@ class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen>
         children: [
           // Featured Card: Juz 30 (Juz 'Amma)
           InkWell(
-            onTap: () => _openReader(context, 582),
+            onTap: () => _openReader(context, 582, mode: MushafViewMode.ayahList),
             borderRadius: BorderRadius.circular(18),
             child: Container(
               padding: const EdgeInsets.all(16),
@@ -757,7 +757,7 @@ class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen>
     final pageResolved = juzNo == 1 ? 1 : (startPage > 604 ? 604 : startPage);
 
     return InkWell(
-      onTap: () => _openReader(context, pageResolved),
+      onTap: () => _openReader(context, pageResolved, mode: MushafViewMode.ayahList),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -827,7 +827,7 @@ class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                onPressed: () => _openReader(context, pageTarget),
+                onPressed: () => _openReader(context, pageTarget, mode: MushafViewMode.ayahList),
                 icon: const Icon(Icons.menu_book_rounded, size: 18),
                 label: const Text('Buka Halaman Ini'),
               ),
@@ -946,8 +946,9 @@ class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen>
     );
   }
 
-  void _openReader(BuildContext context, int page) {
+  void _openReader(BuildContext context, int page, {MushafViewMode mode = MushafViewMode.ayahList}) {
     ref.read(mushafPageControllerProvider.notifier).loadPage(page);
+    ref.read(mushafPageControllerProvider.notifier).setViewMode(mode);
     context.push('/mushaf/reader?page=$page');
   }
 

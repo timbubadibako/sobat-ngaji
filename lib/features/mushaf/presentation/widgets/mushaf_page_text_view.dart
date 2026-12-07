@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../shared/widgets/per_letter_arabic_word.dart';
 import '../../domain/entities/page_reading_state.dart';
 import '../../domain/entities/quran_page_model.dart';
 import '../../domain/services/arabic_grapheme_segmenter.dart';
@@ -31,6 +32,7 @@ class MushafPageTextView extends StatefulWidget {
     this.currentReadingLocation,
     this.liveWordFeedback,
     this.wordEvaluations = const {},
+    this.wordDetails = const {},
     this.charColorOverrides = const {},
   });
 
@@ -42,6 +44,7 @@ class MushafPageTextView extends StatefulWidget {
   final String? currentReadingLocation;
   final Map<String, dynamic>? liveWordFeedback;
   final Map<String, WordFeedbackStatus> wordEvaluations;
+  final Map<String, WordEvaluationDetail> wordDetails;
   final Map<String, List<CharColorSpan>> charColorOverrides;
 
   static const Color kemenagGreen = Color(0xFF1E3A8A);
@@ -124,13 +127,102 @@ class _MushafPageTextViewState extends State<MushafPageTextView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxW = constraints.maxWidth;
-        // Gunakan tinggi slot tepat 1/15 dari total tinggi canvas yang tersedia
-        // sehingga 15 baris Mushaf Pojok mengisi penuh ruang vertikal secara konsisten (fixed height).
+
+        // Halaman 1 (Al-Fatihah) & Halaman 2 (Awal Al-Baqarah): Opening Illumination Layout
+        // Render hanya baris aktif terpusat vertikal di dalam bingkai dalam emas-cobalt
+        // dengan font lebih besar agar tidak menyisakan setengah halaman kosong di bawah.
+        if (pageNum == 1 || pageNum == 2) {
+          final activeIndices = <int>[];
+          for (var i = 0; i < _slots; i++) {
+            final lineNum = i + 1;
+            if (lines[i].isNotEmpty ||
+                _specialSlot(lineNum, wordsByLine, _baseFontSize) != null) {
+              activeIndices.add(i);
+            }
+          }
+          final activeCount = activeIndices.isEmpty ? 7 : activeIndices.length;
+          final innerMaxW = (maxW - 28).clamp(180.0, maxW);
+          final innerMaxH = (constraints.maxHeight - 28).clamp(200.0, constraints.maxHeight);
+          final openSlotH = (innerMaxH / (activeCount + 1.2)).clamp(28.0, 56.0);
+          final widest = naturalWidths.fold<double>(0, (a, b) => a > b ? a : b);
+          final widthFit = widest > innerMaxW
+              ? _baseFontSize * innerMaxW / widest
+              : _baseFontSize * 1.18;
+          final heightFit = openSlotH * 0.62;
+          final openFontSize = widthFit < heightFit ? widthFit : heightFit;
+          final openGap = openFontSize * 0.30;
+
+          return Center(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFDF7),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _gold.withValues(alpha: 0.55),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: _gold.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: _cobalt.withValues(alpha: 0.16),
+                    width: 0.9,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final idx in activeIndices)
+                      SizedBox(
+                        height: openSlotH,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: lines[idx].isEmpty
+                              ? (_specialSlot(idx + 1, wordsByLine, openFontSize) ??
+                                  const SizedBox())
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Directionality(
+                                    textDirection: TextDirection.rtl,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        for (var k = 0; k < lines[idx].length; k++) ...[
+                                          if (k > 0) SizedBox(width: openGap),
+                                          _buildItem(context, lines[idx][k], openFontSize),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        // Halaman 3-604: Mushaf Pojok 15 baris standar dengan Smart Justify
+        // (baris pendek <= 3 kata dipusatkan dengan gap alami agar tidak ketarik renggang).
         final slotH = constraints.maxHeight / _slots;
 
         final widest = naturalWidths.fold<double>(0, (a, b) => a > b ? a : b);
         final widthFit = widest > maxW ? _baseFontSize * maxW / widest : _baseFontSize;
-        // Kurangi line spacing / scaling slot agar teks tidak sesak dan proporsional
         final heightFit = slotH * 0.54;
         final fontSize = widthFit < heightFit ? widthFit : heightFit;
         final gap = fontSize * 0.28;
@@ -145,9 +237,9 @@ class _MushafPageTextViewState extends State<MushafPageTextView> {
             if (items.isEmpty) {
               child = _specialSlot(lineNum, wordsByLine, fontSize) ?? const SizedBox();
             } else {
-              final isForceCenter = pageNum == 1 ||
-                  pageNum == 2 ||
-                  (_centerAlignedLines[pageNum]?.contains(lineNum) ?? false);
+              final isForceCenter =
+                  (_centerAlignedLines[pageNum]?.contains(lineNum) ?? false) ||
+                  items.length <= 3;
               final justified = !isForceCenter;
 
               if (justified) {
@@ -420,9 +512,32 @@ class _MushafPageTextViewState extends State<MushafPageTextView> {
         );
       }
     } else {
-      // Word-level evaluation override (ASR general feedback)
+      // Word / Per-letter backtracking evaluation override (BB-05)
+      final detail = widget.wordDetails[word.location];
+      final bool renderedPerLetterEval = evalStatus != null &&
+          detail != null &&
+          (evalStatus == WordFeedbackStatus.tajweedWarn ||
+              evalStatus == WordFeedbackStatus.makhrajError);
+
       final Color wordColor;
-      if (evalStatus != null) {
+      if (renderedPerLetterEval) {
+        final letterStatuses = PerLetterArabicWord.diffFromPhonemes(
+          arabicWord: rawText,
+          targetPhonemes: detail.targetPhonemes,
+          detectedPhonemes: detail.detectedPhonemes,
+        );
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: PerLetterArabicWord(
+              word: rawText,
+              style: _wordStyle(fontSize, color: const Color(0xFF000000)),
+              letterStatuses: letterStatuses,
+            ),
+          ),
+        );
+        wordColor = const Color(0xFF000000);
+      } else if (evalStatus != null) {
         switch (evalStatus) {
           case WordFeedbackStatus.passed:
             wordColor = const Color(0xFF15803D); // Bold green
@@ -439,17 +554,42 @@ class _MushafPageTextViewState extends State<MushafPageTextView> {
       } else if (widget.wordColorOverrides.containsKey(word.location)) {
         wordColor = widget.wordColorOverrides[word.location]!;
       } else if (widget.isTajweedAuto) {
-        wordColor = TajweedColorizer.detectRule(rawText).color;
+        final letterColors = TajweedColorizer.resolveLetterColors(word, rawText);
+        if (letterColors.isNotEmpty) {
+          spans.add(
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: PerLetterArabicWord(
+                word: rawText,
+                style: _wordStyle(fontSize, color: const Color(0xFF000000)),
+                letterColors: letterColors,
+              ),
+            ),
+          );
+        } else {
+          spans.add(
+            TextSpan(
+              text: rawText,
+              style: _wordStyle(fontSize, color: const Color(0xFF000000)),
+            ),
+          );
+        }
+        wordColor = const Color(0xFF000000);
       } else {
         wordColor = const Color(0xFF000000);
       }
 
-      spans.add(
-        TextSpan(
-          text: rawText,
-          style: _wordStyle(fontSize, color: wordColor),
-        ),
-      );
+      if (!renderedPerLetterEval &&
+          (!widget.isTajweedAuto ||
+              evalStatus != null ||
+              widget.wordColorOverrides.containsKey(word.location))) {
+        spans.add(
+          TextSpan(
+            text: rawText,
+            style: _wordStyle(fontSize, color: wordColor),
+          ),
+        );
+      }
     }
 
     // Waqaf mark (rendered with space to eliminate dotted circle completely!)

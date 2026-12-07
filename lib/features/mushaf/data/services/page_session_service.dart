@@ -104,6 +104,39 @@ class PageSessionService {
     }
   }
 
+  /// Records single verse recitation score directly upon verse transition
+  Future<bool> commitVerseRecitation({
+    required int pageNumber,
+    required String verseKey,
+    required int verseNumber,
+    required int score,
+    required int wordsPassed,
+    required int totalWords,
+    required List<WordEvaluationDetail> failedWords,
+  }) async {
+    try {
+      final user = _effectiveClient.auth.currentUser;
+      if (user == null) return false;
+
+      // Upsert verse record to page_verse_recitations or log audit
+      await _effectiveClient.from('verse_recitations').insert({
+        'user_id': user.id,
+        'page_number': pageNumber,
+        'verse_key': verseKey,
+        'verse_number': verseNumber,
+        'score': score,
+        'words_passed': wordsPassed,
+        'total_words': totalWords,
+        'failed_count': failedWords.length,
+        'created_at': DateTime.now().toIso8601String(),
+      });
+      return true;
+    } catch (_) {
+      // Offline fallback: don't block recitation loop
+      return false;
+    }
+  }
+
   String? _extractWeakLetter(String arabicText) {
     final clean = arabicText.replaceAll(
       RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'),

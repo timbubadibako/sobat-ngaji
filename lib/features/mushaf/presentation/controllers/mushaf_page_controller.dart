@@ -16,7 +16,8 @@ class MushafPageState {
     required this.pageData,
     this.wordColorOverrides = const {},
     this.isTajweedAuto = true,
-    this.viewMode = MushafViewMode.mushafFrame,
+    this.showTranslation = true,
+    this.viewMode = MushafViewMode.ayahList,
     this.recitationLevel = RecitationLevel.intermediate,
     this.selectedWord,
   });
@@ -25,6 +26,7 @@ class MushafPageState {
   final AsyncValue<QuranPageData> pageData;
   final Map<String, Color> wordColorOverrides;
   final bool isTajweedAuto;
+  final bool showTranslation;
   final MushafViewMode viewMode;
   final RecitationLevel recitationLevel;
   final QuranWord? selectedWord;
@@ -34,6 +36,7 @@ class MushafPageState {
     AsyncValue<QuranPageData>? pageData,
     Map<String, Color>? wordColorOverrides,
     bool? isTajweedAuto,
+    bool? showTranslation,
     MushafViewMode? viewMode,
     RecitationLevel? recitationLevel,
     QuranWord? selectedWord,
@@ -44,6 +47,7 @@ class MushafPageState {
       pageData: pageData ?? this.pageData,
       wordColorOverrides: wordColorOverrides ?? this.wordColorOverrides,
       isTajweedAuto: isTajweedAuto ?? this.isTajweedAuto,
+      showTranslation: showTranslation ?? this.showTranslation,
       viewMode: viewMode ?? this.viewMode,
       recitationLevel: recitationLevel ?? this.recitationLevel,
       selectedWord: clearSelectedWord ? null : (selectedWord ?? this.selectedWord),
@@ -159,6 +163,11 @@ class MushafPageController extends StateNotifier<MushafPageState> {
   /// Toggle automatic Tajweed detection rule coloring.
   void toggleTajweedAuto() {
     state = state.copyWith(isTajweedAuto: !state.isTajweedAuto);
+  }
+
+  /// Toggle terjemahan ayat bahasa Indonesia.
+  void toggleTranslation() {
+    state = state.copyWith(showTranslation: !state.showTranslation);
   }
 
   /// Clear all custom colors.
