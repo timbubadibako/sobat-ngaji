@@ -55,12 +55,13 @@ void main() {
     expect(find.text('Ya-Sin'), findsOneWidget);
     expect(find.text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'), findsOneWidget);
     expect(find.text('DAFTAR AYAT MENGALIR'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('36:1'), findsOneWidget);
+    expect(find.text('١'), findsOneWidget); // Nomor ayat Arab di octagon
 
+    // Tap kartu ayat untuk membuka action sheet
     await tester.tap(find.text('يسٓ'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(tappedWord?.location, '36:1:1');
+    expect(find.text('Latih Ayat'), findsOneWidget);
+    expect(find.text('Dengarkan'), findsOneWidget);
   });
 }

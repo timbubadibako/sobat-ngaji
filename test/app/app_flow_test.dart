@@ -90,10 +90,10 @@ void main() {
     }
     expect(find.text('CONTINUE LEARNING'), findsOneWidget);
 
-    await tester.tap(find.text('Al-Fatihah\nAyat 1-3'));
+    await tester.tap(find.text('Al-Fatihah • Ayat 1-3'));
     await _pumpUntilFound(tester, find.text('Dengar referensi'));
     expect(find.text('Dengar referensi'), findsOneWidget);
-    expect(find.text('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'), findsOneWidget);
+    expect(find.text('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'), findsWidgets);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SobatNgajiApp)),
     );
@@ -162,17 +162,17 @@ void main() {
     await _pumpUntilFound(tester, find.text('Al-Qur\'an'));
     expect(find.text('Al-Qur\'an'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Latihan'));
-    await _pumpUntilFound(tester, find.text('Latihan'));
-    expect(find.text('Latihan'), findsWidgets);
-
     await tester.tap(find.byTooltip('Insight'));
     await _pumpUntilFound(tester, find.text('Insight'));
     expect(find.text('Insight'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Mushaf'));
-    await _pumpUntilFound(tester, find.text('Al-Qur\'an'));
-    expect(find.text('Al-Qur\'an'), findsOneWidget);
+    await tester.tap(find.byTooltip('Profile'));
+    await _pumpUntilFound(tester, find.text('Keluar dari Akun'));
+    expect(find.text('Keluar dari Akun'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Home'));
+    await _pumpUntilFound(tester, find.text('CONTINUE LEARNING'));
+    expect(find.text('CONTINUE LEARNING'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();

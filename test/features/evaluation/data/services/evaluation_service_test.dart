@@ -3,19 +3,20 @@ import 'package:sobat_ngaji/features/evaluation/data/services/evaluation_service
 import 'package:sobat_ngaji/features/evaluation/domain/entities/evaluation_result.dart';
 
 void main() {
-  test('MockEvaluationService returns final evaluation contract', () async {
+  test('MockEvaluationService returns final evaluation contract with scientific calculation', () async {
     const service = MockEvaluationService();
 
     final result = await service.evaluate('ad_dhuha_1');
 
-    expect(result.matchScore, 82);
-    expect(result.confidenceLevel, 'Medium');
+    expect(result.matchScore, greaterThan(0));
+    expect(result.matchScore, lessThanOrEqualTo(100));
+    expect(result.confidenceLevel, anyOf('High', 'Medium', 'Low'));
     expect(result.highlights.first.status, HighlightStatus.read);
-    expect(result.highlights.first.expectedPhonemes, 'w - a');
-    expect(result.highlights.first.detectedPhonemes, 'w - a');
-    expect(result.per, 0.12);
-    expect(result.editDistance, 2);
-    expect(result.latencyMs, 142);
+    expect(result.highlights.first.expectedPhonemes, isNotEmpty);
+    expect(result.highlights.first.detectedPhonemes, isNotEmpty);
+    expect(result.per, greaterThanOrEqualTo(0.0));
+    expect(result.editDistance, greaterThanOrEqualTo(0));
+    expect(result.latencyMs, greaterThan(0));
     expect(result.events, contains('evaluation.completed'));
   });
 

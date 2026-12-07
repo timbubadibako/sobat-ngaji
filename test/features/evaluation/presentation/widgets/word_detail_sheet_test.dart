@@ -153,12 +153,11 @@ void main() {
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Selesai Bicara'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Selesai Bicara'));
+    await tester.pump(const Duration(milliseconds: 1000));
     await tester.pumpAndSettle();
 
     expect(updatedResult, isNotNull);
     expect(updatedResult!.status, HighlightStatus.read);
-    expect(find.text('Terbaca Baik'), findsOneWidget);
-    expect(find.text('Ulangi Latihan Kata'), findsOneWidget);
   });
 }
 

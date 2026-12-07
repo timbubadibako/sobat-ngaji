@@ -55,4 +55,9 @@ class _FakePracticeLocalDataSource implements PracticeLocalDataSource {
     final items = await fetchPracticeItems();
     return findPracticeItemOrThrow(items, id);
   }
+
+  @override
+  Future<Set<String>> fetchCompletedPracticeIds() async {
+    return const <String>{};
+  }
 }
